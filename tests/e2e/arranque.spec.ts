@@ -82,7 +82,7 @@ test('S1 teclado y movimiento reducido', async ({ page }) => {
   await page.goto('/');
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'Saltar al contenido' })).toBeFocused();
-  await page.getByRole('button', { name: 'Ruta S4-S10' }).click();
+  await page.getByRole('button', { name: 'Ruta S5-S10' }).click();
   await expect(page.getByRole('heading', { name: 'Qué viene después' })).toBeVisible();
   await expect(page.getByText('Accesorios y personalizaciones siguen en standby.')).toBeVisible();
 });
@@ -158,4 +158,12 @@ test('S3 reto con intentos, ayuda, mayoría y estrella', async ({ page }) => {
   await page.getByRole('button', { name: 'Volver a la zona' }).click();
   await expect(page.getByText('9 % · 1 de 11 temas completados.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Empezar MAT-02' })).toBeVisible();
+});
+
+test('S4 progreso, créditos e historial', async ({ page }) => {
+  await crearPrimerPerfil(page);
+  await page.getByRole('button', { name: 'Mi progreso' }).click();
+  await expect(page.getByRole('heading', { name: 'Mi progreso' })).toBeVisible();
+  await expect(page.getByText('0 de 54 temas completados')).toBeVisible();
+  await expect(page.getByText('Movimientos recientes')).toBeVisible();
 });

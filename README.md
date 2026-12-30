@@ -2,9 +2,9 @@
 
 Aplicación web educativa de Matemáticas de 6.º en desarrollo incremental S0-S10.
 
-## Estado actual: Sprint 3
+## Estado actual: Sprint 4
 
-Este repositorio contiene perfiles y PIN de adulto de S1, mapa y zonas de S2 y motor matemático de S3: explicación breve provisional, reto por tema con 332 ejercicios brutos no validados, 3 intentos, ayuda progresiva, completar por mayoría y 1 estrella por tema, con huecos para las 13 imágenes pendientes de S2 y S3. Todavía **no** contiene héroes, villanos ni Omega Prime; llegan en S6-S8 y no se fingen.
+Este repositorio contiene perfiles y PIN de adulto de S1, mapa y zonas S2, motor matemático S3 y progreso y economía S4: estrellas por temas, créditos 10 por acierto y 2 al repetir, progreso del alumno y detalle en panel de adulto, con huecos para las 17 imágenes pendientes de S2-S4. Todavía **no** contiene corazones, héroes, villanos ni Omega Prime; llegan en S5-S8 y no se fingen.
 
 El motor de accesorios y personalizaciones está **en standby** por decisión de Juanjo.
 

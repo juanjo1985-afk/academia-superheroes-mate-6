@@ -2,6 +2,8 @@ import { IMAGENES } from '../activos/imagenes';
 import { IMAGENES_ZONA } from '../activos/imagenes-s2';
 import { IMAGEN_ACIERTO, IMAGEN_FALLO, IMAGEN_TEMA_COMPLETADO } from '../activos/imagenes-s3';
 import { ejerciciosDeTema } from '../dominio/ejercicios';
+import { IMAGEN_CREDITOS, IMAGEN_ZONA_COMPLETADA } from '../activos/imagenes-s4';
+import { resumenProgreso } from '../dominio/progreso';
 import { MAX_INTENTOS, ayudasProgresivas, cerrarSesion, esCorrecta, mayoria, type ResultadoSesion } from '../dominio/motor';
 import { avatarHtml, descripcionAvatar } from '../componentes/avatar';
 import {
@@ -31,7 +33,7 @@ import {
   type ConfigAdulto,
 } from '../dominio/seguridad';
 
-type Vista = 'selector' | 'editor' | 'pin-inicial' | 'clave' | 'pin' | 'recuperar' | 'pin-nuevo' | 'panel' | 'mapa' | 'zona' | 'tema' | 'reto' | 'resultado' | 'ruta';
+type Vista = 'selector' | 'editor' | 'pin-inicial' | 'clave' | 'pin' | 'recuperar' | 'pin-nuevo' | 'panel' | 'mapa' | 'zona' | 'tema' | 'reto' | 'resultado' | 'progreso' | 'ruta';
 type AccionSensible = { tipo: 'borrar' | 'reiniciar'; perfil: PerfilAlumno; paso: 1 | 2 };
 
 interface Estado {
@@ -100,13 +102,13 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
     return `<header class="cabecera">
       <img class="escudo" src="${IMAGENES.escudo}" alt="Escudo hexagonal de la Academia con una A dorada" />
       <div><p class="marca">Academia de Superhéroes</p><h1>Mate 6.º</h1>
-      <p>Sprint 3 · Motor matemático. Sin cuentas: todo queda en este dispositivo.</p></div>
+      <p>Sprint 4 · Progreso y economía. Sin cuentas: todo queda en este dispositivo.</p></div>
     </header>
     <nav class="nav" aria-label="Navegación principal">
       <button type="button" data-nav="selector" ${estado.vista === 'selector' ? 'aria-current="page"' : ''}>Perfiles</button>
-      ${estado.activoId ? `<button type="button" data-nav="mapa" ${['mapa','zona','tema','reto','resultado'].includes(estado.vista) ? 'aria-current="page"' : ''}>Mapa</button>` : ''}
+      ${estado.activoId ? `<button type="button" data-nav="progreso" ${estado.vista === 'progreso' ? 'aria-current="page"' : ''}>Mi progreso</button><button type="button" data-nav="mapa" ${['mapa','zona','tema','reto','resultado'].includes(estado.vista) ? 'aria-current="page"' : ''}>Mapa</button>` : ''}
       <button type="button" data-nav="panel">Panel de adulto</button>
-      <button type="button" data-nav="ruta" ${estado.vista === 'ruta' ? 'aria-current="page"' : ''}>Ruta S4-S10</button>
+      <button type="button" data-nav="ruta" ${estado.vista === 'ruta' ? 'aria-current="page"' : ''}>Ruta S5-S10</button>
     </nav>`;
   }
 
@@ -213,6 +215,12 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       <h2 id="titulo-vista" tabindex="-1">Panel de adulto</h2>${avisos()}
       <h3>Perfiles (${estado.perfiles.length}/${MAX_PERFILES})</h3><div class="filas">${filas || '<p>No hay perfiles.</p>'}</div>
       ${estado.perfiles.length < MAX_PERFILES ? '<p><button class="accion" type="button" data-crear>Crear otro perfil</button></p>' : ''}
+      ${estado.perfiles.map((p) => { const r = resumenProgreso(p); return `<article class="tarjeta"><h3>Progreso de ${esc(p.alias)}</h3>
+        <p>${r.porcentaje} % · ${r.temasCompletados} de ${r.temasTotal} temas · ⭐ ${r.estrellasSaldo} en saldo (${r.estrellasHistoricas} ganadas) · ⚡ ${r.creditosEnergia} créditos</p>
+        ${barraProgreso(r.porcentaje, `Progreso total de ${p.alias}: ${r.porcentaje} por ciento`)}
+        <ul>${ZONAS.map((z) => { const pz = progresoZona(p, z); return `<li>${esc(z.nombre)}: ${pz.porcentaje} % (${pz.completados}/${pz.total})</li>`; }).join('')}</ul>
+        <details><summary>Detalle por temas</summary><ul>${ZONAS.flatMap((z) => z.temas.map((t) => { const pt = p.progresoTemas[t.codigo]; return `<li>${t.codigo} ${esc(t.titulo)}: ${pt ? `${pt.estado}, ${pt.aciertos} aciertos, ${pt.intentos} intentos` : 'sin empezar'}</li>`; })).join('')}</ul></details>
+        <h4>Historial reciente</h4><ul>${[...p.historial].slice(-5).reverse().map((h) => `<li>${esc(h.detalle)}</li>`).join('') || '<li>Sin movimientos todavía.</li>'}</ul></article>`; }).join('')}
       <div class="rejilla">
         <article class="tarjeta"><h3>Ajustes de accesibilidad</h3>
           ${ajuste('movimientoReducido', 'Movimiento reducido')}${ajuste('contrasteAlto', 'Contraste alto')}
@@ -225,7 +233,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
           <button class="accion" type="submit">Cambiar PIN</button></form></article>
         <article class="tarjeta"><h3>Datos en este dispositivo</h3>
           <p>${estado.perfiles.length} perfil(es) guardados en IndexedDB. Sin cuentas ni envío a servidor.</p>
-          <p><strong>Progreso detallado:</strong> llega en S4. <strong>Exportar/importar JSON:</strong> llega en S9. Aquí no se fingen.</p></article>
+          <p><strong>Exportar/importar JSON:</strong> llega en S9. Aquí no se finge.</p></article>
       </div>
       <p><button type="button" data-cerrar-sesion>Cerrar sesión de adulto</button></p></section>`;
   }
@@ -268,9 +276,9 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       <div class="mapa-cabecera">${avatarHtml(p.avatar, p.alias, 'mini')}
         <div><p class="eyebrow">Mapa de la Academia</p>
         <h2 id="titulo-vista" tabindex="-1">Hola, ${esc(p.alias)}</h2>
-        <p class="saldo" aria-label="Saldo de estrellas">⭐ ${p.economia.estrellasSaldo} estrellas</p></div>
+        <p class="saldo" aria-label="Saldos">⭐ ${p.economia.estrellasSaldo} estrellas · ⚡ ${p.economia.creditosEnergia} créditos</p></div>
       </div>${avisos()}
-      <p class="intro">La primera zona está abierta. Las demás se abren gastando estrellas; ganar estrellas llega en S4.</p>
+      <p class="intro">La primera zona está abierta. Las demás se abren gastando estrellas; ganas estrellas completando temas; repaso y villanos darán más en S5 y S7.</p>
       <div class="zonas">${tarjetas}</div>
       <div class="acciones"><button type="button" data-editar="${p.id}">Editar avatar</button>
       <button type="button" data-nav="selector">Cambiar de perfil</button>
@@ -378,10 +386,39 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       ${r.completado ? imagenResultado('completado') : imagenResultado('fallo')}
       <p class="intro">Has acertado <strong>${r.aciertos} de ${r.total}</strong>. ${r.completado ? `Necesitabas ${mayoria(r.total)}.` : `Necesitas ${mayoria(r.total)} para completar el tema; repítelo cuando quieras.`}</p>
       ${r.estrellaNueva ? '<p class="saldo">⭐ +1 estrella</p>' : r.completado ? '<p>La estrella de este tema ya la tenías; no se duplica.</p>' : ''}
-      <p>Saldo actual: <strong>⭐ ${p.economia.estrellasSaldo} estrellas</strong></p>
+      <p>⚡ +${r.creditosGanados} Créditos de Energía</p><p>Saldos: <strong>⭐ ${p.economia.estrellasSaldo} estrellas · ⚡ ${p.economia.creditosEnergia} créditos</strong></p>
       <div class="acciones"><button class="accion" type="button" data-zona="${zona.id}">Volver a la zona</button>
       <button type="button" data-nav="mapa">Volver al mapa</button>
       <button type="button" data-tema="${tema.codigo}">Repetir tema</button></div>
+    </section>`;
+  }
+
+  function vistaProgreso(): string {
+    const p = activo();
+    if (!p) return vistaSelector();
+    const r = resumenProgreso(p);
+    const creditos = IMAGEN_CREDITOS.src
+      ? `<img class="resultado-imagen" src="${IMAGEN_CREDITOS.src}" alt="Créditos de Energía" />`
+      : `<div class="resultado-imagen resultado-pendiente" role="img" aria-label="Créditos de Energía. Imagen pendiente de entregar"><span aria-hidden="true">⚡</span><small>Imagen pendiente</small></div>`;
+    const zonaCompleta = IMAGEN_ZONA_COMPLETADA.src
+      ? `<img class="resultado-imagen" src="${IMAGEN_ZONA_COMPLETADA.src}" alt="Zona completada" />`
+      : `<div class="resultado-imagen resultado-pendiente" role="img" aria-label="Zona completada. Imagen pendiente de entregar"><span aria-hidden="true">🏆</span><small>Imagen pendiente</small></div>`;
+    return `<section aria-labelledby="titulo-vista"><p class="eyebrow">${esc(p.alias)} · Mi progreso</p>
+      <h2 id="titulo-vista" tabindex="-1">Mi progreso</h2>${avisos()}
+      <div class="rejilla">
+        <article class="tarjeta"><h3>Temas</h3><p class="saldo">${r.porcentaje} %</p>
+        <p>${r.temasCompletados} de ${r.temasTotal} temas completados</p>
+        ${barraProgreso(r.porcentaje, `Progreso total: ${r.porcentaje} por ciento`)}</article>
+        <article class="tarjeta"><h3>Estrellas</h3><p class="saldo">⭐ ${r.estrellasSaldo}</p>
+        <p>${r.estrellasHistoricas} ganadas en total. Abrir zonas las gasta.</p></article>
+        <article class="tarjeta"><h3>Créditos de Energía</h3>${creditos}<p class="saldo">⚡ ${r.creditosEnergia}</p>
+        <p>10 por acierto; al repetir un tema, 2 por acierto.</p></article>
+        <article class="tarjeta"><h3>Zonas</h3>${zonaCompleta}<p>${r.zonasAbiertas} de 6 abiertas · ${r.zonasCompletadas} completadas</p>
+        <ul>${ZONAS.map((z) => { const pz = progresoZona(p, z); return `<li>${esc(z.nombre)}: ${pz.porcentaje} % (${pz.completados}/${pz.total})</li>`; }).join('')}</ul></article>
+      </div>
+      <article class="tarjeta"><h3>Movimientos recientes</h3>
+      <ul>${[...p.historial].slice(-8).reverse().map((h) => `<li>${esc(h.detalle)}</li>`).join('') || '<li>Completa tu primer tema para ganar estrella y créditos.</li>'}</ul></article>
+      <div class="acciones"><button class="accion" type="button" data-nav="mapa">Volver al mapa</button></div>
     </section>`;
   }
 
@@ -390,8 +427,8 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       ['S0', 'Gobierno y base técnica', 'Aceptado'],
       ['S1', 'Perfiles y PIN', 'Aceptado'],
       ['S2', 'Mapa y zonas', 'Entregado'],
-      ['S3', 'Motor matemático', 'Esta entrega'],
-      ['S4', 'Progreso y economía', 'Futuro'],
+      ['S3', 'Motor matemático', 'Aceptado'],
+      ['S4', 'Progreso y economía', 'Esta entrega'],
       ['S5', 'Corazones y repaso', 'Futuro'],
       ['S6', 'Héroes y habilidades', 'Futuro'],
       ['S7', 'Villanos', 'Futuro'],
@@ -451,9 +488,10 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       : estado.vista === 'tema' ? vistaTema()
       : estado.vista === 'reto' ? vistaReto()
       : estado.vista === 'resultado' ? vistaResultado()
+      : estado.vista === 'progreso' ? vistaProgreso()
       : vistaRuta();
     raiz.innerHTML = `${cabecera()}<main id="contenido" class="contenido">${contenido}</main>
-      <footer class="pie">Sprint 3 · Datos solo en este dispositivo · Código MIT · Imágenes y contenido no licenciados</footer>${dialogoSensible()}${dialogoAbrirZona()}`;
+      <footer class="pie">Sprint 4 · Datos solo en este dispositivo · Código MIT · Imágenes y contenido no licenciados</footer>${dialogoSensible()}${dialogoAbrirZona()}`;
     enlazar();
     if (estado.sensible || estado.abrirZonaId) {
       raiz.querySelector<HTMLElement>('.dialogo button, .dialogo input')?.focus();

@@ -1,5 +1,6 @@
 import type { Ejercicio } from './ejercicios';
 import type { PerfilAlumno } from './modelo';
+import { CREDITOS_POR_ACIERTO, CREDITOS_POR_ACIERTO_REPETIDO } from './progreso';
 
 export const MAX_INTENTOS = 3;
 
@@ -59,6 +60,7 @@ export interface ResultadoSesion {
   aciertos: number;
   completado: boolean;
   estrellaNueva: boolean;
+  creditosGanados: number;
 }
 
 export function mayoria(total: number): number {
@@ -97,6 +99,16 @@ export function cerrarSesion(
       detalle: `1 estrella por completar ${codigoMat}`,
     });
   }
+  const creditosGanados = aciertos * (yaCompletado ? CREDITOS_POR_ACIERTO_REPETIDO : CREDITOS_POR_ACIERTO);
+  copia.economia.creditosEnergia += creditosGanados;
+  if (creditosGanados > 0) {
+    copia.historial.push({
+      id: crypto.randomUUID(),
+      tipo: 'creditos-tema',
+      fecha: ahora.toISOString(),
+      detalle: `${creditosGanados} créditos por ${codigoMat}${yaCompletado ? ' (repetición)' : ''}`,
+    });
+  }
   copia.actualizadoEn = ahora.toISOString();
-  return { perfil: copia, resultado: { total, aciertos, completado, estrellaNueva } };
+  return { perfil: copia, resultado: { total, aciertos, completado, estrellaNueva, creditosGanados } };
 }

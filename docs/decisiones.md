@@ -66,3 +66,14 @@ Todas las decisiones siguientes fueron tomadas por Juanjo el **30 de diciembre d
 | D-S3-05 | Explicación breve antes del reto | «Explicación breve antes del reto» | Provisional no validada |
 | D-S3-06 | 1 estrella al completar tema | «1 estrella al completar tema» | Implementada, una sola vez |
 | D-S3-07 | Construir S3 igual que S2 | «Vamos a construir el S3 igual que hemos realizado el S2» | Autorizada; imágenes pendientes |
+
+## Decisiones S4, 30 de diciembre de 2026
+
+| ID | Decisión | Texto | Estado |
+|---|---|---|---|
+| D-S4-01 | Estrellas por temas, repaso y villanos | «Temas, repaso y villanos» | Temas sí; S5/S7 el resto |
+| D-S4-02 | Mantener costes 5/8/11/14/18 | «Mantener costes 5/8/11/14/18» | Implementada |
+| D-S4-03 | Créditos desde S4 | «Créditos desde S4» | Implementada |
+| D-S4-04 | Progreso alumno y adulto | «Ambos: alumno y adulto» | Implementada |
+| D-S4-05 | Repetir da créditos reducidos | «Repetir da créditos reducidos» | Implementada |
+| D-S4-06 | Agrupar imágenes y desarrollar igual que antes | «Agrupa las imagenes y comienza el desarrollo igual que antes» | Autorizada |
