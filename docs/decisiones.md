@@ -42,3 +42,15 @@ Todas las decisiones siguientes fueron tomadas por Juanjo el **30 de diciembre d
 | D-S1-07 | Borrar o reiniciar con PIN y doble confirmación | «PIN y doble confirmación» | Implementada |
 | D-S1-08 | Usar las 21 imágenes aportadas para S1 | Decisiones imagen a imagen en chat | Implementadas con conversión |
 | D-S1-09 | Empezar S1 | «Comienza» | Autorizada |
+
+## Decisiones S2, 30 de diciembre de 2026
+
+| ID | Decisión | Texto o evidencia | Estado |
+|---|---|---|---|
+| D-S2-01 | Primera zona abierta, resto por estrellas | «Primera abierta, resto por estrellas» | Implementada |
+| D-S2-02 | Las estrellas se gastan al abrir zona | «Estrellas se gastan al abrir zona» | Implementada; costes provisionales |
+| D-S2-03 | Temas en orden dentro de la zona | «Temas en orden dentro de la zona» | Implementada |
+| D-S2-04 | Mapa con fondo ilustrado y tarjetas accesibles | «Fondo ilustrado y tarjetas accesibles» | Implementada con fondo S1 |
+| D-S2-05 | Vista de zona con temas, estado y progreso | «Temas con estado y progreso» | Implementada |
+| D-S2-06 | Progreso con porcentaje y temas completados | «Porcentaje y temas completados» | Implementada |
+| D-S2-07 | Empezar S2 preparado para imágenes | «Empiezalo y déjalo preparado para cuando te de las imagenes» | Autorizada; 8 imágenes pendientes |

@@ -15,7 +15,7 @@ describe('modelo de perfil S0', () => {
     const perfil = crearPerfilSintetico();
     const valida = validarExportacion({
       formato: 'academia-superheroes-mate-6',
-      versionExportacion: 2,
+      versionExportacion: 3,
       exportadoEn: new Date().toISOString(),
       perfiles: [perfil],
     });
@@ -23,7 +23,7 @@ describe('modelo de perfil S0', () => {
 
     const duplicada = validarExportacion({
       formato: 'academia-superheroes-mate-6',
-      versionExportacion: 2,
+      versionExportacion: 3,
       exportadoEn: new Date().toISOString(),
       perfiles: [perfil, perfil],
     });

@@ -1,4 +1,5 @@
 import { IMAGENES } from '../activos/imagenes';
+import { IMAGENES_ZONA } from '../activos/imagenes-s2';
 import { avatarHtml, descripcionAvatar } from '../componentes/avatar';
 import {
   borrarPerfil,
@@ -11,7 +12,8 @@ import {
   listarPerfiles,
   type AjustesGlobales,
 } from '../datos/indexeddb';
-import type { AvatarPerfil, BaseAvatar, PerfilAlumno, TonoPiel } from '../dominio/modelo';
+import type { AvatarPerfil, BaseAvatar, IdZona, PerfilAlumno, TonoPiel } from '../dominio/modelo';
+import { ZONAS, abrirZona, estadoTema, progresoZona, siguienteTema, zonaAbierta, zonaPorId } from '../dominio/zonas';
 import { MAX_PERFILES, PEINADOS, TRAJES, crearPerfil, reiniciarProgreso, validarAlias, validarAvatar } from '../dominio/perfiles';
 import {
   SESION_ADULTO_MS,
@@ -26,7 +28,7 @@ import {
   type ConfigAdulto,
 } from '../dominio/seguridad';
 
-type Vista = 'selector' | 'editor' | 'pin-inicial' | 'clave' | 'pin' | 'recuperar' | 'pin-nuevo' | 'panel' | 'perfil' | 'ruta';
+type Vista = 'selector' | 'editor' | 'pin-inicial' | 'clave' | 'pin' | 'recuperar' | 'pin-nuevo' | 'panel' | 'mapa' | 'zona' | 'tema' | 'ruta';
 type AccionSensible = { tipo: 'borrar' | 'reiniciar'; perfil: PerfilAlumno; paso: 1 | 2 };
 
 interface Estado {
@@ -45,6 +47,9 @@ interface Estado {
   mensaje: string;
   error: string;
   sensible: AccionSensible | null;
+  zonaId: IdZona;
+  temaCodigo: string | null;
+  abrirZonaId: IdZona | null;
 }
 
 const avatarDefecto: AvatarPerfil = { base: 'heroe', peinado: 'corto', tonoPiel: 2, traje: 'azul' };
@@ -71,6 +76,9 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
     mensaje: '',
     error: perfilesRes.ok ? '' : perfilesRes.mensaje,
     sensible: null,
+    zonaId: 'zona-1',
+    temaCodigo: null,
+    abrirZonaId: null,
   };
 
   const activo = () => estado.perfiles.find((p) => p.id === estado.activoId) ?? null;
@@ -85,12 +93,13 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
     return `<header class="cabecera">
       <img class="escudo" src="${IMAGENES.escudo}" alt="Escudo hexagonal de la Academia con una A dorada" />
       <div><p class="marca">Academia de Superhéroes</p><h1>Mate 6.º</h1>
-      <p>Sprint 1 · Perfiles y PIN de adulto. Sin cuentas: todo queda en este dispositivo.</p></div>
+      <p>Sprint 2 · Mapa y zonas. Sin cuentas: todo queda en este dispositivo.</p></div>
     </header>
     <nav class="nav" aria-label="Navegación principal">
       <button type="button" data-nav="selector" ${estado.vista === 'selector' ? 'aria-current="page"' : ''}>Perfiles</button>
+      ${estado.activoId ? `<button type="button" data-nav="mapa" ${['mapa','zona','tema'].includes(estado.vista) ? 'aria-current="page"' : ''}>Mapa</button>` : ''}
       <button type="button" data-nav="panel">Panel de adulto</button>
-      <button type="button" data-nav="ruta" ${estado.vista === 'ruta' ? 'aria-current="page"' : ''}>Ruta S2-S10</button>
+      <button type="button" data-nav="ruta" ${estado.vista === 'ruta' ? 'aria-current="page"' : ''}>Ruta S3-S10</button>
     </nav>`;
   }
 
@@ -214,23 +223,103 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       <p><button type="button" data-cerrar-sesion>Cerrar sesión de adulto</button></p></section>`;
   }
 
-  function vistaPerfil(): string {
+  function barraProgreso(porcentaje: number, etiqueta: string): string {
+    return `<div class="barra" role="progressbar" aria-label="${esc(etiqueta)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${porcentaje}"><span style="width:${porcentaje}%"></span></div>`;
+  }
+
+  function imagenZona(zonaId: IdZona, nombre: string): string {
+    const imagen = IMAGENES_ZONA[zonaId];
+    const zona = zonaPorId(zonaId);
+    if (imagen.src) return `<img class="zona-imagen" src="${imagen.src}" alt="Ilustración de ${esc(nombre)}" />`;
+    return `<div class="zona-imagen zona-pendiente ${zona.claseColor}" role="img" aria-label="Imagen de ${esc(nombre)} pendiente de entregar"><span aria-hidden="true">${zona.icono}</span><small>Imagen pendiente</small></div>`;
+  }
+
+  function vistaMapa(): string {
     const p = activo();
     if (!p) return vistaSelector();
-    return `<section aria-labelledby="titulo-vista"><p class="eyebrow">Perfil activo</p>
-      <h2 id="titulo-vista" tabindex="-1">Hola, ${esc(p.alias)}</h2>${avisos()}
-      <div class="editor"><div class="previa">${avatarHtml(p.avatar, p.alias, 'grande')}<p>${esc(descripcionAvatar(p.avatar))}</p></div>
-      <div><article class="tarjeta"><h3>La aventura llega en S2</h3><p>Mapa, zonas, ejercicios, corazones, héroes y villanos todavía no están implementados. En S1 tu perfil y tu avatar ya quedan guardados en este dispositivo.</p></article>
-      <div class="acciones"><button class="accion" type="button" data-editar="${p.id}">Editar avatar</button>
+    const tarjetas = ZONAS.map((zona) => {
+      const abierta = zonaAbierta(p, zona.id);
+      const progreso = progresoZona(p, zona);
+      const completada = progreso.completados === progreso.total;
+      const estadoZona = completada ? 'Completada' : abierta ? 'Abierta' : 'Bloqueada';
+      const faltan = zona.costeEstrellas - p.economia.estrellasSaldo;
+      return `<article class="zona-tarjeta ${abierta ? '' : 'bloqueada'}">
+        ${imagenZona(zona.id, zona.nombre)}
+        <div class="zona-cuerpo">
+          <p class="estado">${abierta ? (completada ? '✓ Completada' : '● Abierta') : '🔒 Bloqueada'}</p>
+          <h3>${esc(zona.nombre)}</h3>
+          <p>${zona.desde} a ${zona.hasta} · ${progreso.porcentaje} % · ${progreso.completados} de ${progreso.total} temas</p>
+          ${barraProgreso(progreso.porcentaje, `Progreso de ${zona.nombre}: ${progreso.porcentaje} por ciento`)}
+          ${abierta
+            ? `<button class="accion" type="button" data-zona="${zona.id}">Entrar en ${esc(zona.nombre)}</button>`
+            : `<p>Cuesta <strong>${zona.costeEstrellas} estrellas</strong>.${faltan > 0 ? ` Te faltan ${faltan}.` : ' Puedes abrirla ahora.'}</p>
+               <button class="accion" type="button" data-abrir-zona="${zona.id}" ${faltan > 0 ? 'disabled' : ''}>Abrir por ${zona.costeEstrellas} estrellas</button>`}
+          <span class="sr-solo">Estado: ${estadoZona}</span>
+        </div></article>`;
+    }).join('');
+    return `<section aria-labelledby="titulo-vista">
+      <div class="mapa-cabecera">${avatarHtml(p.avatar, p.alias, 'mini')}
+        <div><p class="eyebrow">Mapa de la Academia</p>
+        <h2 id="titulo-vista" tabindex="-1">Hola, ${esc(p.alias)}</h2>
+        <p class="saldo" aria-label="Saldo de estrellas">⭐ ${p.economia.estrellasSaldo} estrellas</p></div>
+      </div>${avisos()}
+      <p class="intro">La primera zona está abierta. Las demás se abren gastando estrellas; ganar estrellas llega en S4.</p>
+      <div class="zonas">${tarjetas}</div>
+      <div class="acciones"><button type="button" data-editar="${p.id}">Editar avatar</button>
       <button type="button" data-nav="selector">Cambiar de perfil</button>
-      <button type="button" data-nav="panel">Panel de adulto</button></div></div></div></section>`;
+      <button type="button" data-nav="panel">Panel de adulto</button></div>
+    </section>`;
+  }
+
+  function vistaZona(): string {
+    const p = activo();
+    if (!p) return vistaSelector();
+    const zona = zonaPorId(estado.zonaId);
+    if (!zonaAbierta(p, zona.id)) return vistaMapa();
+    const progreso = progresoZona(p, zona);
+    const siguiente = siguienteTema(p, zona);
+    const temas = zona.temas.map((tema, indice) => {
+      const estadoT = estadoTema(p, zona, indice);
+      const etiqueta = estadoT === 'completado' ? '✓ Completado' : estadoT === 'disponible' ? (siguiente?.codigo === tema.codigo ? '▶ Siguiente tema' : '● Disponible') : '🔒 Bloqueado';
+      return `<li class="tema ${estadoT}">
+        <div><strong>${tema.codigo}</strong><span>${esc(tema.titulo)}</span><em>${etiqueta}</em></div>
+        ${estadoT === 'bloqueado'
+          ? `<button type="button" disabled aria-label="${tema.codigo} bloqueado">Bloqueado</button>`
+          : `<button class="accion" type="button" data-tema="${tema.codigo}">${estadoT === 'completado' ? 'Repasar' : 'Empezar'} ${tema.codigo}</button>`}
+      </li>`;
+    }).join('');
+    return `<section aria-labelledby="titulo-vista">
+      ${imagenZona(zona.id, zona.nombre)}
+      <p class="eyebrow">${zona.desde} a ${zona.hasta}</p>
+      <h2 id="titulo-vista" tabindex="-1">${esc(zona.nombre)}</h2>${avisos()}
+      <p class="intro">${progreso.porcentaje} % · ${progreso.completados} de ${progreso.total} temas completados.</p>
+      ${barraProgreso(progreso.porcentaje, `Progreso de ${zona.nombre}: ${progreso.porcentaje} por ciento`)}
+      <p class="nota">Temas en orden: completa uno para abrir el siguiente. Contenido bruto no validado todavía.</p>
+      <ol class="temas">${temas}</ol>
+      <p><button type="button" data-nav="mapa">Volver al mapa</button></p>
+    </section>`;
+  }
+
+  function vistaTema(): string {
+    const p = activo();
+    if (!p) return vistaSelector();
+    const zona = zonaPorId(estado.zonaId);
+    const tema = zona.temas.find((t) => t.codigo === estado.temaCodigo) ?? zona.temas[0]!;
+    return `<section aria-labelledby="titulo-vista">
+      <p class="eyebrow">${esc(zona.nombre)} · ${tema.codigo}</p>
+      <h2 id="titulo-vista" tabindex="-1">${esc(tema.titulo)}</h2>${avisos()}
+      <article class="tarjeta"><h3>El reto llega en S3</h3>
+      <p>En S2 el mapa, las zonas y el orden de temas ya funcionan. Los ejercicios, las ayudas y la corrección se implementan en el Sprint 3, así que aquí no se finge ningún reto.</p></article>
+      <div class="acciones"><button type="button" data-zona="${zona.id}">Volver a la zona</button>
+      <button type="button" data-nav="mapa">Volver al mapa</button></div>
+    </section>`;
   }
 
   function vistaRuta(): string {
     const filas: Array<[string, string, string]> = [
       ['S0', 'Gobierno y base técnica', 'Aceptado'],
-      ['S1', 'Perfiles y PIN', 'Esta entrega'],
-      ['S2', 'Mapa y zonas', 'Futuro'],
+      ['S1', 'Perfiles y PIN', 'Aceptado'],
+      ['S2', 'Mapa y zonas', 'Esta entrega'],
       ['S3', 'Motor matemático', 'Futuro'],
       ['S4', 'Progreso y economía', 'Futuro'],
       ['S5', 'Corazones y repaso', 'Futuro'],
@@ -263,6 +352,19 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
     </div></div>`;
   }
 
+  function dialogoAbrirZona(): string {
+    const p = activo();
+    if (!p || !estado.abrirZonaId) return '';
+    const zona = zonaPorId(estado.abrirZonaId);
+    const restante = p.economia.estrellasSaldo - zona.costeEstrellas;
+    return `<div class="fondo-dialogo"><div class="dialogo" role="dialog" aria-modal="true" aria-labelledby="dialogo-titulo">
+      <h2 id="dialogo-titulo">Abrir ${esc(zona.nombre)}</h2>
+      <p>Cuesta <strong>${zona.costeEstrellas} estrellas</strong>. Tienes ${p.economia.estrellasSaldo} y te quedarán ${restante}. Las estrellas se gastan y no se devuelven.</p>
+      <div class="acciones"><button type="button" data-abrir-cancelar>Cancelar</button>
+      <button class="accion" type="button" data-abrir-confirmar>Abrir zona</button></div>
+    </div></div>`;
+  }
+
   function pintar(moverFoco = true): void {
     aplicarAjustes();
     const contenido =
@@ -274,12 +376,14 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       : estado.vista === 'recuperar' ? vistaRecuperar()
       : estado.vista === 'pin-nuevo' ? formularioPin('Crea un PIN nuevo', 'La clave anterior dejará de valer y se generará una clave de recuperación nueva.', 'form-pin-nuevo', 'Guardar PIN nuevo', true)
       : estado.vista === 'panel' ? vistaPanel()
-      : estado.vista === 'perfil' ? vistaPerfil()
+      : estado.vista === 'mapa' ? vistaMapa()
+      : estado.vista === 'zona' ? vistaZona()
+      : estado.vista === 'tema' ? vistaTema()
       : vistaRuta();
     raiz.innerHTML = `${cabecera()}<main id="contenido" class="contenido">${contenido}</main>
-      <footer class="pie">Sprint 1 · Datos solo en este dispositivo · Código MIT · Imágenes y contenido no licenciados</footer>${dialogoSensible()}`;
+      <footer class="pie">Sprint 2 · Datos solo en este dispositivo · Código MIT · Imágenes y contenido no licenciados</footer>${dialogoSensible()}${dialogoAbrirZona()}`;
     enlazar();
-    if (estado.sensible) {
+    if (estado.sensible || estado.abrirZonaId) {
       raiz.querySelector<HTMLElement>('.dialogo button, .dialogo input')?.focus();
     } else if (moverFoco) {
       raiz.querySelector<HTMLElement>('#titulo-vista')?.focus();
@@ -341,9 +445,45 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
     raiz.querySelectorAll<HTMLButtonElement>('[data-entrar]').forEach((b) =>
       b.addEventListener('click', () => {
         estado.activoId = b.dataset.entrar ?? null;
-        ir('perfil');
+        ir('mapa');
       }),
     );
+    raiz.querySelectorAll<HTMLButtonElement>('[data-zona]').forEach((b) =>
+      b.addEventListener('click', () => {
+        estado.zonaId = (b.dataset.zona as IdZona) ?? 'zona-1';
+        ir('zona');
+      }),
+    );
+    raiz.querySelectorAll<HTMLButtonElement>('[data-tema]').forEach((b) =>
+      b.addEventListener('click', () => {
+        estado.temaCodigo = b.dataset.tema ?? null;
+        ir('tema');
+      }),
+    );
+    raiz.querySelectorAll<HTMLButtonElement>('[data-abrir-zona]').forEach((b) =>
+      b.addEventListener('click', () => {
+        estado.abrirZonaId = (b.dataset.abrirZona as IdZona) ?? null;
+        estado.error = '';
+        pintar();
+      }),
+    );
+    raiz.querySelector<HTMLButtonElement>('[data-abrir-cancelar]')?.addEventListener('click', () => {
+      estado.abrirZonaId = null;
+      pintar();
+    });
+    raiz.querySelector<HTMLButtonElement>('[data-abrir-confirmar]')?.addEventListener('click', async () => {
+      const perfil = activo();
+      if (!perfil || !estado.abrirZonaId) return;
+      const zona = zonaPorId(estado.abrirZonaId);
+      const resultado = abrirZona(perfil, zona.id);
+      estado.abrirZonaId = null;
+      if (!resultado.ok) return ir('mapa', '', resultado.mensaje);
+      const guardado = await guardarPerfil(resultado.valor);
+      if (!guardado.ok) return ir('mapa', '', guardado.mensaje);
+      estado.perfiles = estado.perfiles.map((x) => (x.id === perfil.id ? resultado.valor : x));
+      estado.zonaId = zona.id;
+      ir('zona', `${zona.nombre} abierta por ${zona.costeEstrellas} estrellas.`);
+    });
     raiz.querySelectorAll<HTMLButtonElement>('[data-crear]').forEach((b) =>
       b.addEventListener('click', () => {
         if (estado.perfiles.length >= MAX_PERFILES) return ir('selector', '', 'Ya hay 5 perfiles.');
@@ -377,7 +517,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       if (estado.pendientePrimerPerfil) {
         estado.activoId = estado.pendientePrimerPerfil.id;
         estado.pendientePrimerPerfil = null;
-        ir('perfil', 'Perfil creado y PIN de adulto configurado.');
+        ir('mapa', 'Perfil creado y PIN de adulto configurado.');
       } else {
         ir('panel', 'PIN nuevo y clave de recuperación nueva guardados.');
       }
@@ -425,7 +565,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
           const guardado = await guardarPerfil(perfil);
           if (!guardado.ok) return ir('editor', '', guardado.mensaje);
           estado.activoId = perfil.id;
-          return ir('perfil', 'Perfil actualizado.');
+          return ir('mapa', 'Perfil actualizado.');
         }
         if (estado.perfiles.length >= MAX_PERFILES) return ir('selector', '', 'Ya hay 5 perfiles.');
         const perfil = crearPerfil(validado.valor, estado.borradorAvatar);
@@ -437,7 +577,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
         if (!guardado.ok) return ir('editor', '', guardado.mensaje);
         estado.perfiles.push(perfil);
         estado.activoId = perfil.id;
-        ir('perfil', 'Perfil creado.');
+        ir('mapa', 'Perfil creado.');
       });
     }
 

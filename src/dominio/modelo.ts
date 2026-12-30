@@ -1,5 +1,5 @@
-export const VERSION_ESQUEMA = 2 as const;
-export const VERSION_EXPORTACION = 2 as const;
+export const VERSION_ESQUEMA = 3 as const;
+export const VERSION_EXPORTACION = 3 as const;
 
 export type IdZona = 'zona-1' | 'zona-2' | 'zona-3' | 'zona-4' | 'zona-5' | 'zona-6';
 export type IdHeroe = 'voltix' | 'fractia' | 'quantor' | 'metron' | 'geometrix' | 'nebula';
@@ -101,6 +101,7 @@ export interface PerfilAlumno {
   preferencias: Preferencias;
   corazones: Corazones;
   progresoTemas: Record<string, ProgresoTema>;
+  zonasAbiertas: IdZona[];
   economia: Economia;
   heroes: Record<IdHeroe, HeroeEstado>;
   villanos: Record<IdVillano, VillanoEstado>;
@@ -160,6 +161,7 @@ export function crearPerfilSintetico(ahora = new Date()): PerfilAlumno {
       perdidaEvitadaFecha: null,
     },
     progresoTemas: {},
+    zonasAbiertas: ['zona-1'],
     economia: {
       estrellasSaldo: 0,
       estrellasHistoricas: 0,
@@ -215,6 +217,7 @@ function esPerfil(valor: unknown): valor is PerfilAlumno {
     esObjeto(valor.preferencias) &&
     esObjeto(valor.corazones) &&
     esObjeto(valor.progresoTemas) &&
+    Array.isArray(valor.zonasAbiertas) &&
     esObjeto(valor.economia) &&
     esObjeto(valor.heroes) &&
     esObjeto(valor.villanos) &&
@@ -228,8 +231,11 @@ export function migrarPerfil(valor: unknown): PerfilAlumno | null {
   if (!esObjeto(valor)) return null;
   const copia = structuredClone(valor) as Record<string, unknown>;
   if (copia.versionEsquema === 1) {
-    copia.versionEsquema = VERSION_ESQUEMA;
     copia.avatar = { base: 'heroe', peinado: 'corto', tonoPiel: 2, traje: 'azul' };
+  }
+  if (copia.versionEsquema === 1 || copia.versionEsquema === 2) {
+    copia.versionEsquema = VERSION_ESQUEMA;
+    if (!Array.isArray(copia.zonasAbiertas)) copia.zonasAbiertas = ['zona-1'];
   }
   return esPerfil(copia) ? (copia as unknown as PerfilAlumno) : null;
 }

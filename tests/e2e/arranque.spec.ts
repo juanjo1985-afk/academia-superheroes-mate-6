@@ -30,7 +30,8 @@ test('S1 crea perfil con avatar, PIN y clave; persiste tras recarga', async ({ p
   await expect(page.getByRole('heading', { name: 'Elige tu perfil' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Entrar como Nova' })).toBeVisible();
   await page.getByRole('button', { name: 'Entrar como Nova' }).click();
-  await expect(page.getByText('La aventura llega en S2')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Centro de Poder Numérico' })).toBeVisible();
+  await expect(page.getByText('0 % · 0 de 11 temas')).toBeVisible();
 });
 
 test('S1 panel adulto, editar, reiniciar y borrar con doble confirmación', async ({ page }) => {
@@ -81,7 +82,54 @@ test('S1 teclado y movimiento reducido', async ({ page }) => {
   await page.goto('/');
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'Saltar al contenido' })).toBeFocused();
-  await page.getByRole('button', { name: 'Ruta S2-S10' }).click();
+  await page.getByRole('button', { name: 'Ruta S3-S10' }).click();
   await expect(page.getByRole('heading', { name: 'Qué viene después' })).toBeVisible();
   await expect(page.getByText('Accesorios y personalizaciones siguen en standby.')).toBeVisible();
+});
+
+test('S2 mapa, zona, temas en orden y gasto de estrellas', async ({ page }) => {
+  await crearPrimerPerfil(page);
+  await expect(page.getByRole('heading', { name: 'Hola, Nova' })).toBeVisible();
+  await expect(page.getByText('⭐ 0 estrellas')).toBeVisible();
+  await page.getByRole('button', { name: 'Entrar en Centro de Poder Numérico' }).click();
+  await expect(page.getByRole('heading', { name: 'Centro de Poder Numérico' })).toBeVisible();
+  await expect(page.getByText('0 % · 0 de 11 temas completados.')).toBeVisible();
+  await page.getByRole('button', { name: 'Empezar MAT-01' }).click();
+  await expect(page.getByText('El reto llega en S3')).toBeVisible();
+  await page.getByRole('button', { name: 'Volver al mapa' }).click();
+
+  // Saldo sintético de prueba: ganar estrellas es S4.
+  await page.evaluate(async () => {
+    const bd = await new Promise<IDBDatabase>((resolve, reject) => {
+      const peticion = indexedDB.open('academia-superheroes-mate-6', 2);
+      peticion.onsuccess = () => resolve(peticion.result);
+      peticion.onerror = () => reject(peticion.error);
+    });
+    const perfiles = await new Promise<any[]>((resolve, reject) => {
+      const peticion = bd.transaction('perfiles').objectStore('perfiles').getAll();
+      peticion.onsuccess = () => resolve(peticion.result);
+      peticion.onerror = () => reject(peticion.error);
+    });
+    perfiles[0].economia.estrellasSaldo = 10;
+    await new Promise<void>((resolve, reject) => {
+      const tx = bd.transaction('perfiles', 'readwrite');
+      tx.objectStore('perfiles').put(perfiles[0]);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+    bd.close();
+  });
+  await page.reload();
+  await page.getByRole('button', { name: 'Entrar como Nova' }).click();
+  await expect(page.getByText('⭐ 10 estrellas')).toBeVisible();
+  await page.getByRole('button', { name: 'Abrir por 5 estrellas' }).click();
+  await expect(page.getByRole('dialog')).toContainText('te quedarán 5');
+  await page.getByRole('button', { name: 'Abrir zona' }).click();
+  await expect(page.getByRole('heading', { name: 'Laboratorio de Fracciones' })).toBeVisible();
+  await page.getByRole('button', { name: 'Volver al mapa' }).click();
+  await expect(page.getByText('⭐ 5 estrellas')).toBeVisible();
+  await page.reload();
+  await page.getByRole('button', { name: 'Entrar como Nova' }).click();
+  await expect(page.getByText('⭐ 5 estrellas')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Entrar en Laboratorio de Fracciones' })).toBeVisible();
 });

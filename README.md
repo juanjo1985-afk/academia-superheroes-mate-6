@@ -2,9 +2,9 @@
 
 Aplicación web educativa de Matemáticas de 6.º en desarrollo incremental S0-S10.
 
-## Estado actual: Sprint 1
+## Estado actual: Sprint 2
 
-Este repositorio contiene perfiles locales y PIN de adulto de S1: máximo 5 perfiles, alias inventado, avatar con 128 combinaciones, panel de adulto, ajustes y borrado o reinicio con doble confirmación. Todavía **no** contiene mapa jugable, motor matemático, héroes, villanos ni Omega Prime; llegan en S2-S8 y no se fingen.
+Este repositorio contiene perfiles y PIN de adulto de S1, más mapa y zonas de S2: 6 zonas, 54 temas en orden, primera zona abierta y resto por estrellas que se gastan, con huecos preparados para las 8 imágenes S2 que Juanjo entregará. Todavía **no** contiene motor matemático, héroes, villanos ni Omega Prime; llegan en S3-S8 y no se fingen.
 
 El motor de accesorios y personalizaciones está **en standby** por decisión de Juanjo.
 
@@ -23,7 +23,7 @@ Comprobación completa local:
 npm run check
 ```
 
-Eso ejecuta tipos, pruebas unitarias, build de producción y E2E de perfiles, PIN, recuperación, panel y borrado/reinicio. No sustituye prueba con lector de pantalla, dispositivos reales, alumnado ni validación docente.
+Eso ejecuta tipos, pruebas unitarias, build de producción y E2E de perfiles, PIN, recuperación, panel, mapa, zonas y gasto de estrellas. No sustituye prueba con lector de pantalla, dispositivos reales, alumnado ni validación docente.
 
 ## Estructura
 
