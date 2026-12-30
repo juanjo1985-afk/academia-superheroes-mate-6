@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { crearPerfilSintetico, migrarPerfil } from '../../src/dominio/modelo';
 import { reiniciarProgreso } from '../../src/dominio/perfiles';
+import { FONDO_MAPA_ESCRITORIO, FONDO_MAPA_MOVIL, IMAGENES_ZONA } from '../../src/activos/imagenes-s2';
 import { ZONAS, abrirZona, estadoTema, progresoZona, zonaAbierta, zonaPorId } from '../../src/dominio/zonas';
 
 describe('S2 mapa y zonas', () => {
@@ -65,5 +66,15 @@ describe('S2 mapa y zonas', () => {
     expect(reiniciado.zonasAbiertas).toEqual(['zona-1']);
     expect(reiniciado.economia.estrellasSaldo).toBe(0);
     expect(reiniciado.alias).toBe(perfil.alias);
+  });
+});
+
+describe('imágenes S2 integradas', () => {
+  it('fondo del mapa y zonas 1-6 tienen WebP (S2 completo 8/8)', () => {
+    for (const img of [FONDO_MAPA_ESCRITORIO, FONDO_MAPA_MOVIL, IMAGENES_ZONA['zona-1'], IMAGENES_ZONA['zona-2'], IMAGENES_ZONA['zona-3'], IMAGENES_ZONA['zona-4'], IMAGENES_ZONA['zona-5'], IMAGENES_ZONA['zona-6']]) {
+      expect(img.src).toMatch(/^data:image\/webp;base64,/);
+    }
+    expect([FONDO_MAPA_ESCRITORIO.ancho, FONDO_MAPA_ESCRITORIO.alto]).toEqual([1920, 1080]);
+    expect([FONDO_MAPA_MOVIL.ancho, FONDO_MAPA_MOVIL.alto]).toEqual([1080, 1920]);
   });
 });

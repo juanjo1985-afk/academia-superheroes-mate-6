@@ -1,10 +1,16 @@
-# Imágenes de S2: huecos preparados
+# Imágenes de S2: 8/8 integradas
 
-Juanjo aún no ha entregado las imágenes de S2. La interfaz funciona con
-fallback por código (color e icono de zona) y el registro central está en
-`src/activos/imagenes-s2.ts`. Para sustituirlas no hay que tocar la lógica:
-se convierte cada imagen a WebP del tamaño indicado, se añade su `src` en
-ese registro y se comprueba el recorrido.
+Juanjo entregó el 30 de diciembre de 2026 `fondo-mapa-escritorio.webp`,
+`fondo-mapa-movil.webp`, `zona-1-poder-numerico.webp` y
+`zona-2-fracciones.webp`, `zona-3-recursos.webp` y
+`zona-4-medidas.webp` y
+`zona-5-geometrico.webp` y
+`zona-6-desafio-supremo.webp`. Están convertidas a WebP del tamaño objetivo
+(recorte centrado si hacía falta), optimizadas e integradas en
+`src/activos/imagenes-s2.ts` como data URL; el fondo del mapa se usa en
+escritorio y móvil. S2 queda completo 8/8.
+Limitación: en `zona-3-recursos.webp` se ven símbolos % pequeños pintados;
+se acepta así por ahora y queda anotado.
 
 | Archivo previsto | Tamaño | Uso |
 |---|---:|---|

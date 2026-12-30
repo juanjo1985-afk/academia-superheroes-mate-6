@@ -12,5 +12,5 @@ tocar la lógica. Mientras tanto hay fallback por código.
 | `fallo-amable.webp` | 800 × 800 transparente | Feedback de fallo |
 | `tema-completado-estrella.webp` | 800 × 800 transparente | Resultado al completar tema |
 
-Sin texto pintado. Junto a las 8 de S2 quedan 13 imágenes pendientes.
+Sin texto pintado. S2 está completo; quedan 5 imágenes pendientes de S3.
 Imágenes no licenciadas MIT hasta cerrar derechos.

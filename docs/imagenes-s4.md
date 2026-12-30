@@ -9,4 +9,4 @@ Registro en `src/activos/imagenes-s4.ts`; fallback por código hasta entregarlas
 | `creditos-energia.webp` | 800 × 800 transparente | Créditos de Energía |
 | `zona-completada.webp` | 800 × 800 transparente | Zona completada |
 
-Sin texto pintado. Total pendiente S2+S3+S4: 17 imágenes.
+Sin texto pintado. Total pendiente S3+S4: 9 imágenes (S2 completo).

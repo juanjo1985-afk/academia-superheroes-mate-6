@@ -10,7 +10,7 @@ const pagina = await navegador.newPage({ viewport: { width: 1280, height: 820 } 
 const capturas = [];
 async function captura(titulo, descripcion) {
   await pagina.waitForTimeout(350);
-  const buffer = await pagina.screenshot({ type: 'jpeg', quality: 40, fullPage: true });
+  const buffer = await pagina.screenshot({ type: 'jpeg', quality: 30, fullPage: true });
   capturas.push({ titulo, descripcion, src: `data:image/jpeg;base64,${buffer.toString('base64')}` });
 }
 try {
@@ -31,7 +31,7 @@ try {
   await captura('4. Clave de recuperación', 'Clave sintética de esta captura, mostrada una sola vez y guardada solo como verificador.');
   await pagina.getByLabel('La he guardado en un lugar seguro').check();
   await pagina.getByRole('button', { name: 'Terminar' }).click();
-  await captura('5. Mapa de la Academia', '6 zonas, primera abierta, resto bloqueadas por estrellas, saldo y progreso. Imágenes de zona pendientes con fallback por código.');
+  await captura('5. Mapa de la Academia', '6 zonas, primera abierta, resto bloqueadas por estrellas, saldo y progreso. Fondo del mapa y las 6 zonas con imagen real (S2 completo 8/8).');
   await pagina.getByRole('button', { name: 'Entrar en Centro de Poder Numérico' }).click();
   await captura('6. Zona abierta y temas en orden', 'MAT-01 disponible, siguientes bloqueados, progreso 0 % y 0 de 11 temas.');
   await pagina.getByRole('button', { name: 'Empezar MAT-01' }).click();
@@ -115,7 +115,7 @@ try {
   await pagina.setViewportSize({ width: 390, height: 844 });
   await pagina.getByRole('button', { name: 'Perfiles' }).click();
   await pagina.getByRole('button', { name: 'Entrar como Nova' }).click();
-  await captura('31. Mapa móvil', 'Corazones, saldos y tarjetas responsive; fondos pendientes con fallback.');
+  await captura('31. Mapa móvil', 'Corazones, saldos y tarjetas responsive con fondo de mapa móvil real.');
 } finally {
   await navegador.close();
   servidor.kill();
@@ -126,7 +126,7 @@ const secciones = capturas
 const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Recorrido Sprint 5 — Academia de Superhéroes Mate 6.º</title>
 <style>body{font-family:system-ui,sans-serif;margin:0;background:#eef6ff;color:#10233f}main{width:min(1100px,calc(100% - 2rem));margin:auto;padding:2rem 0}section{background:#fff;border:2px solid #b9d4ef;border-radius:1.2rem;padding:1.2rem;margin:1.2rem 0}img{width:100%;height:auto;border:1px solid #b9d4ef;border-radius:.8rem}h1{font-size:clamp(2rem,6vw,4rem)}</style></head>
-<body><main><h1>Recorrido del Sprint 5</h1><p>Capturas reales de la aplicación en Chromium con datos sintéticos. Pasa por todas las pantallas y estados de S5: corazones, bloqueo sin corazones, teoría abierta y repaso de errores y refuerzo con recompensa diaria. Las 22 imágenes de S2-S5 están pendientes de entregar y se muestran con fallback por código. Héroes, villanos, Omega y JSON son sprints futuros y no se fingen. Accesorios en standby.</p>${secciones}</main></body></html>`;
+<body><main><h1>Recorrido del Sprint 5</h1><p>Capturas reales de la aplicación en Chromium con datos sintéticos. Pasa por todas las pantallas y estados de S5: corazones, bloqueo sin corazones, teoría abierta y repaso de errores y refuerzo con recompensa diaria. Integradas las 8 imágenes de S2 (fondo del mapa escritorio/móvil y zonas 1-6); las 14 restantes de S3-S5 se muestran con fallback por código. Héroes, villanos, Omega y JSON son sprints futuros y no se fingen. Accesorios en standby.</p>${secciones}</main></body></html>`;
 writeFileSync(new URL('../docs/recorrido-s5.html', import.meta.url), html);
 mkdirSync('/home/hatch/workspace/your_files/academia-superheroes-mate-6-s5', { recursive: true });
 writeFileSync('/home/hatch/workspace/your_files/academia-superheroes-mate-6-s5/recorrido-s5.html', html);

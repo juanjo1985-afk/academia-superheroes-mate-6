@@ -1,5 +1,5 @@
 import { IMAGENES } from '../activos/imagenes';
-import { IMAGENES_ZONA } from '../activos/imagenes-s2';
+import { FONDO_MAPA_ESCRITORIO, FONDO_MAPA_MOVIL, IMAGENES_ZONA } from '../activos/imagenes-s2';
 import { IMAGEN_ACIERTO, IMAGEN_FALLO, IMAGEN_TEMA_COMPLETADO } from '../activos/imagenes-s3';
 import { ejerciciosDeTema, type Ejercicio } from '../dominio/ejercicios';
 import { IMAGEN_CORAZON_LLENO, IMAGEN_CORAZON_RECUPERADO, IMAGEN_CORAZON_VACIO } from '../activos/imagenes-s5';
@@ -299,7 +299,9 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
           <span class="sr-solo">Estado: ${estadoZona}</span>
         </div></article>`;
     }).join('');
-    return `<section aria-labelledby="titulo-vista">
+    const fondoMapa = FONDO_MAPA_ESCRITORIO.src && FONDO_MAPA_MOVIL.src
+      ? ` style="--fondo-mapa:url(${FONDO_MAPA_ESCRITORIO.src});--fondo-mapa-movil:url(${FONDO_MAPA_MOVIL.src})"` : '';
+    return `<section class="mapa-vista" aria-labelledby="titulo-vista"${fondoMapa}>
       <div class="mapa-cabecera">${avatarHtml(p.avatar, p.alias, 'mini')}
         <div><p class="eyebrow">Mapa de la Academia</p>
         <h2 id="titulo-vista" tabindex="-1">Hola, ${esc(p.alias)}</h2>
