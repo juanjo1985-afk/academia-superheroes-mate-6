@@ -37,10 +37,12 @@ Fecha: 30 de diciembre de 2026.
 | Progreso porcentaje y temas | Cumplido | Barra con rol progressbar |
 | Imágenes S2 | Pendiente de Juanjo | 8 huecos preparados con fallback |
 | Accesibilidad | Parcial | Teclado y estados no solo por color; falta lector de pantalla y dispositivos reales |
-| GitHub y CI | Pendiente de verificación tras subida | No declarar verde sin ejecución real |
+| GitHub y CI | Cumplido | Commits `ca683e9` y `8deba05`; Actions n.º 7 Success en 59 s |
 
 ## No probado
 
 Lector de pantalla, dispositivos físicos, otros navegadores, alumnado,
 validación docente, catalán, derechos de imágenes y publicación.
 Contenido MAT sigue NO_VALIDADO.
+
+Actions n.º 7: https://github.com/juanjo1985-afk/academia-superheroes-mate-6/actions/runs/52790392583
