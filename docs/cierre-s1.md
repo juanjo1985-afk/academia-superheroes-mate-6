@@ -36,7 +36,7 @@ Fecha: 30 de diciembre de 2026.
 | Accesibilidad | Parcial | Teclado, foco, contraste y movimiento reducido; falta lector de pantalla y dispositivos reales |
 | Seguridad/privacidad | Cumplido en S1 | Sin datos reales en repo ni pruebas |
 | Recorrido HTML | Cumplido | Capturas reales de todas las pantallas S1 |
-| GitHub y CI | Pendiente de verificación tras subida | No declarar verde sin ejecución real |
+| GitHub y CI | Cumplido | Commit `bfd4561`, Actions n.º 4 Success en 48 s: https://github.com/juanjo1985-afk/academia-superheroes-mate-6/actions/runs/52777070630 |
 
 ## No probado
 
