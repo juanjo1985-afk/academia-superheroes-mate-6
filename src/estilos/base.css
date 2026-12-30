@@ -182,6 +182,10 @@ body.movimiento-reducido *, body.movimiento-reducido *::before, body.movimiento-
 @media (max-width:640px) { .tema { grid-template-columns:1fr; } .mapa-cabecera { align-items:flex-start; } }
 
 /* S3 motor matemático */
+.reto-vista { background-image:var(--fondo-reto); background-size:cover; background-position:center; border-radius:1.2rem; padding:clamp(1rem,3vw,2rem); }
+.reto-vista > .eyebrow, .reto-vista > h2, .reto-vista > p { background:rgb(255 255 255 / .88); border-radius:.75rem; padding:.5rem .75rem; }
+.reto-vista .pregunta { background:rgb(255 255 255 / .94); }
+@media (max-width:760px) { .reto-vista { background-image:var(--fondo-reto-movil); } }
 .pregunta h3 { font-size:1.35rem; }
 .chips-columna { display:grid; gap:.6rem; }
 .chips-columna label { cursor:pointer; }

@@ -22,7 +22,7 @@ aceptar S4.
   duplica recompensa. El repaso no da créditos.
 - Corazones visibles en mapa, tema, reto, progreso, repaso y panel de
   adulto, con minutos para el siguiente corazón.
-- Huecos de imagen S5 con fallback; 14 pendientes entre S3 y S5 tras integrar las 8 de S2 entregadas por Juanjo el 30-12-2026 (fondo del mapa escritorio/móvil y zonas 1-6, S2 completo 8/8; en zona-3 se ven símbolos % pequeños pintados, limitación anotada).
+- Huecos de imagen S5 con fallback; 10 pendientes entre S3 y S5 tras integrar las 8 de S2 y fondo del reto escritorio/móvil, acierto y fallo amable de S3 entregados por Juanjo el 30-12-2026 (S2 completo 8/8; en zona-3 se ven símbolos % pequeños pintados, limitación anotada).
 
 ## Evidencia
 
@@ -43,7 +43,7 @@ aceptar S4.
 | Sin corazones: repaso y teoría | Cumplido | Retos nuevos bloqueados |
 | Repaso errores y refuerzo | Cumplido | 108 refuerzo NO_VALIDADO |
 | Repaso completo: corazón y estrella | Cumplido | Una vez al día, idempotente |
-| Imágenes S5 | Pendiente de Juanjo | 5 huecos; 14 con S3-S4 |
+| Imágenes S5 | Pendiente de Juanjo | 5 huecos; 10 con S3-S4 |
 | Accesibilidad | Parcial | Falta lector de pantalla y dispositivos |
 | GitHub y CI | Pendiente de verificación tras subida | No declarar verde sin ejecución real |
 

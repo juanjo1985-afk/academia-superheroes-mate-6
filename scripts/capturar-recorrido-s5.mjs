@@ -37,7 +37,7 @@ try {
   await pagina.getByRole('button', { name: 'Empezar MAT-01' }).click();
   await captura('7. Explicación breve del tema', 'Explicación provisional no validada y reglas del reto.');
   await pagina.getByRole('button', { name: 'Empezar el reto' }).click();
-  await captura('8. Reto, primera pregunta', 'Respuesta escrita, 3 intentos y progreso de la sesión.');
+  await captura('8. Reto, primera pregunta', 'Fondo del reto real, respuesta escrita, 3 intentos y progreso de la sesión.');
   await pagina.getByLabel('Tu respuesta').fill('999');
   await pagina.getByRole('button', { name: 'Comprobar respuesta' }).click();
   await captura('9. Fallo con ayuda progresiva', 'Pista suave y −1 corazón tras el fallo; imagen de fallo pendiente.');
@@ -126,7 +126,7 @@ const secciones = capturas
 const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Recorrido Sprint 5 — Academia de Superhéroes Mate 6.º</title>
 <style>body{font-family:system-ui,sans-serif;margin:0;background:#eef6ff;color:#10233f}main{width:min(1100px,calc(100% - 2rem));margin:auto;padding:2rem 0}section{background:#fff;border:2px solid #b9d4ef;border-radius:1.2rem;padding:1.2rem;margin:1.2rem 0}img{width:100%;height:auto;border:1px solid #b9d4ef;border-radius:.8rem}h1{font-size:clamp(2rem,6vw,4rem)}</style></head>
-<body><main><h1>Recorrido del Sprint 5</h1><p>Capturas reales de la aplicación en Chromium con datos sintéticos. Pasa por todas las pantallas y estados de S5: corazones, bloqueo sin corazones, teoría abierta y repaso de errores y refuerzo con recompensa diaria. Integradas las 8 imágenes de S2 (fondo del mapa escritorio/móvil y zonas 1-6); las 14 restantes de S3-S5 se muestran con fallback por código. Héroes, villanos, Omega y JSON son sprints futuros y no se fingen. Accesorios en standby.</p>${secciones}</main></body></html>`;
+<body><main><h1>Recorrido del Sprint 5</h1><p>Capturas reales de la aplicación en Chromium con datos sintéticos. Pasa por todas las pantallas y estados de S5: corazones, bloqueo sin corazones, teoría abierta y repaso de errores y refuerzo con recompensa diaria. Integradas las 8 imágenes de S2 (fondo del mapa escritorio/móvil y zonas 1-6) y fondo del reto escritorio/móvil, acierto y fallo amable de S3; las 10 restantes de S3-S5 se muestran con fallback por código. Héroes, villanos, Omega y JSON son sprints futuros y no se fingen. Accesorios en standby.</p>${secciones}</main></body></html>`;
 writeFileSync(new URL('../docs/recorrido-s5.html', import.meta.url), html);
 mkdirSync('/home/hatch/workspace/your_files/academia-superheroes-mate-6-s5', { recursive: true });
 writeFileSync('/home/hatch/workspace/your_files/academia-superheroes-mate-6-s5/recorrido-s5.html', html);

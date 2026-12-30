@@ -1,6 +1,6 @@
 import { IMAGENES } from '../activos/imagenes';
 import { FONDO_MAPA_ESCRITORIO, FONDO_MAPA_MOVIL, IMAGENES_ZONA } from '../activos/imagenes-s2';
-import { IMAGEN_ACIERTO, IMAGEN_FALLO, IMAGEN_TEMA_COMPLETADO } from '../activos/imagenes-s3';
+import { FONDO_RETO_ESCRITORIO, FONDO_RETO_MOVIL, IMAGEN_ACIERTO, IMAGEN_FALLO, IMAGEN_TEMA_COMPLETADO } from '../activos/imagenes-s3';
 import { ejerciciosDeTema, type Ejercicio } from '../dominio/ejercicios';
 import { IMAGEN_CORAZON_LLENO, IMAGEN_CORAZON_RECUPERADO, IMAGEN_CORAZON_VACIO } from '../activos/imagenes-s5';
 import { MAX_CORAZONES, PREGUNTAS_REPASO, aplicarRecuperacion, cerrarRepaso, minutosParaSiguienteCorazon, perderCorazon, resolverError, seleccionarRepaso, type ResultadoRepaso } from '../dominio/corazones';
@@ -389,7 +389,9 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
     const opciones = ejercicio.opciones
       ? `<fieldset class="opciones"><legend>Elige una respuesta</legend><div class="chips-columna">${ejercicio.opciones.map((opcion) => `<label><input type="radio" name="respuesta" value="${esc(opcion)}" ${resuelta ? 'disabled' : ''} /> <span>${esc(opcion)}</span></label>`).join('')}</div></fieldset>`
       : `<label class="campo">Tu respuesta<input name="respuesta" autocomplete="off" ${resuelta ? 'disabled' : ''} /></label>`;
-    return `<section aria-labelledby="titulo-vista">
+    const fondoReto = FONDO_RETO_ESCRITORIO.src && FONDO_RETO_MOVIL.src
+      ? ` style="--fondo-reto:url(${FONDO_RETO_ESCRITORIO.src});--fondo-reto-movil:url(${FONDO_RETO_MOVIL.src})"` : '';
+    return `<section class="reto-vista" aria-labelledby="titulo-vista"${fondoReto}>
       <p class="eyebrow">${tema.codigo} · Pregunta ${estado.sesion.indice + 1} de ${ejercicios.length}</p>
       <h2 id="titulo-vista" tabindex="-1">${esc(tema.titulo)}</h2>
       ${barraProgreso(Math.round((estado.sesion.indice / ejercicios.length) * 100), `Progreso del reto: pregunta ${estado.sesion.indice + 1} de ${ejercicios.length}`)}
