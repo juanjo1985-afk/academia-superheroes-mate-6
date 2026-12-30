@@ -31,8 +31,8 @@ Alcance: Chromium automatizado local. No probado: lector de pantalla, dispositiv
 | 6 | Compila | Cumplido | Vite build |
 | 7 | TypeScript estricto | Cumplido | `tsc --noEmit` |
 | 8 | Unitarias iniciales | Cumplido | 5/5 |
-| 9 | E2E en CI | Pendiente | E2E local 3/3; workflow no subido por permiso de la GitHub App |
-| 10 | Actions con ejecución real | Pendiente | Sin workflow en el repo no hay ejecución que declarar |
+| 9 | E2E en CI | Cumplido | Ejecución CI S0 n.º 1 en verde, con Playwright Chromium |
+| 10 | Actions con ejecución real | Cumplido | https://github.com/juanjo1985-afk/academia-superheroes-mate-6/actions/runs/52766183872, Success en 46 s |
 | 11 | IndexedDB tras recarga | Cumplido en Chromium E2E | Dato sintético recuperado tras `reload` |
 | 12 | Modelo de perfil y JSON aprobados | Parcial | Implementado y probado; aprobación PO específica pendiente |
 | 13 | QA ausente de producción | Cumplido | Verificador automático del build |
@@ -50,9 +50,9 @@ Alcance: Chromium automatizado local. No probado: lector de pantalla, dispositiv
 - La primera subida inicializó el repo con un commit inicial y README vacío.
 - Commit S0 verificado: `fb149858ad821cad6a03e101f31210fd6e920d15`.
 - Árbol remoto verificado archivo a archivo: 41/41 idénticos a local.
-- `.github/workflows/ci.yml` no pudo subirse por el conector: la GitHub App devolvió 403 al crear el árbol con workflow. El archivo queda preparado para subida manual a `.github/workflows/`.
-- Actions: sin workflow en el repo, no hay ejecución real ni CI verde que declarar.
+- `.github/workflows/ci.yml` no pudo subirse por el conector: la GitHub App devolvió 403 al crear el árbol con workflow. Se subió después por la web de GitHub en el commit `5be1e478e9b7e9ea44655bcb644356a11b3ad4a3`.
+- Actions: ejecución CI S0 n.º 1 en verde, Success en 46 s: https://github.com/juanjo1985-afk/academia-superheroes-mate-6/actions/runs/52766183872.
 
 ## Dictamen de cierre
 
-S0 queda técnicamente construido, probado localmente y subido a GitHub sin el workflow. No se declara cerrado al 100 % hasta subir el workflow, verificar Actions y obtener la aceptación de Juanjo tras el recorrido HTML. No se empieza S1 en esta entrega.
+S0 queda técnicamente construido, probado localmente, subido a GitHub y con CI verde. Criterios: 15 cumplidos, 4 parciales y 1 pendiente, la firma o aceptación de Juanjo tras el recorrido HTML. No se empieza S1 en esta entrega.
