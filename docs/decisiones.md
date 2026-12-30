@@ -89,3 +89,14 @@ Todas las decisiones siguientes fueron tomadas por Juanjo el **30 de diciembre d
 | D-S5-05 | Repaso de errores y refuerzo | «Repaso de errores y refuerzo» | Implementada, 108 refuerzo |
 | D-S5-06 | Repaso completo: corazón y estrella | «Repaso completo: corazón y estrella» | Implementada, una vez al día |
 | D-S5-07 | Empezar S5 tras aceptar S4 | «Empieza» | Autorizada |
+
+## Decisiones S6, 30 de diciembre de 2026
+
+| ID | Decisión | Texto | Estado |
+|---|---|---|---|
+| D-S6-01 | Héroe por 2 estrellas | «Héroe por 2 estrellas» | Implementada |
+| D-S6-02 | Elegir 1 héroe activo | «Elegir 1 héroe activo» | Implementada |
+| D-S6-03 | Habilidades aceptadas | «Acepto S5 y habilidades S6» | Implementadas, solo activo |
+| D-S6-04 | Cambiar activo cuando quiera | «Cambiar activo cuando quiera» | Implementada fuera de reto |
+| D-S6-05 | Imágenes pendientes agrupadas sin entregadas | «Agrupalas con el prompt y las que quedan, no las ya entregadas» | 18 pendientes S3-S6 |
+| D-S6-06 | Empezar S6 | «Autorizoo S6» | Autorizada |

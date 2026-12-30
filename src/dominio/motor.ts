@@ -1,6 +1,7 @@
 import type { Ejercicio } from './ejercicios';
 import type { PerfilAlumno } from './modelo';
 import { CREDITOS_POR_ACIERTO, CREDITOS_POR_ACIERTO_REPETIDO } from './progreso';
+import { heroeActivo } from './heroes';
 
 export const MAX_INTENTOS = 3;
 
@@ -46,6 +47,13 @@ export function esCorrecta(ejercicio: Ejercicio, respuestaAlumno: string): boole
   return false;
 }
 
+/** Nébula activa añade una pista extra al principio. */
+export function ayudasConHeroe(perfil: PerfilAlumno, ejercicio: Ejercicio): string[] {
+  const base = ayudasProgresivas(ejercicio);
+  if (heroeActivo(perfil)?.id !== 'nebula') return base;
+  return ['Pista extra de Nébula: di en voz alta qué dato conoces, qué te piden y qué operación conecta ambos.', ...base];
+}
+
 export function ayudasProgresivas(ejercicio: Ejercicio): string[] {
   const pista = ejercicio.pista?.trim();
   return [
@@ -61,6 +69,7 @@ export interface ResultadoSesion {
   completado: boolean;
   estrellaNueva: boolean;
   creditosGanados: number;
+  bonusQuantor: boolean;
 }
 
 export function mayoria(total: number): number {
@@ -99,16 +108,18 @@ export function cerrarSesion(
       detalle: `1 estrella por completar ${codigoMat}`,
     });
   }
-  const creditosGanados = aciertos * (yaCompletado ? CREDITOS_POR_ACIERTO_REPETIDO : CREDITOS_POR_ACIERTO);
+  const bonusQuantor = heroeActivo(copia)?.id === 'quantor';
+  const baseCreditos = aciertos * (yaCompletado ? CREDITOS_POR_ACIERTO_REPETIDO : CREDITOS_POR_ACIERTO);
+  const creditosGanados = bonusQuantor ? Math.round(baseCreditos * 1.5) : baseCreditos;
   copia.economia.creditosEnergia += creditosGanados;
   if (creditosGanados > 0) {
     copia.historial.push({
       id: crypto.randomUUID(),
       tipo: 'creditos-tema',
       fecha: ahora.toISOString(),
-      detalle: `${creditosGanados} créditos por ${codigoMat}${yaCompletado ? ' (repetición)' : ''}`,
+      detalle: `${creditosGanados} créditos por ${codigoMat}${yaCompletado ? ' (repetición)' : ''}${bonusQuantor ? ' (Quantor +50 %)' : ''}`,
     });
   }
   copia.actualizadoEn = ahora.toISOString();
-  return { perfil: copia, resultado: { total, aciertos, completado, estrellaNueva, creditosGanados } };
+  return { perfil: copia, resultado: { total, aciertos, completado, estrellaNueva, creditosGanados, bonusQuantor } };
 }

@@ -82,7 +82,7 @@ test('S1 teclado y movimiento reducido', async ({ page }) => {
   await page.goto('/');
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'Saltar al contenido' })).toBeFocused();
-  await page.getByRole('button', { name: 'Ruta S6-S10' }).click();
+  await page.getByRole('button', { name: 'Ruta S7-S10' }).click();
   await expect(page.getByRole('heading', { name: 'Qué viene después' })).toBeVisible();
   await expect(page.getByText('Accesorios y personalizaciones siguen en standby.')).toBeVisible();
 });
@@ -225,4 +225,44 @@ test('S5 corazones, bloqueo sin corazones y repaso con recompensa diaria', async
   await expect(page.getByText('⭐ +1 estrella')).toBeVisible();
   await expect(page.getByText('1 de 5 corazones')).toBeVisible();
   await expect(page.getByText('Errores pendientes:')).toBeVisible();
+});
+
+test('S6 equipo: recluta por 2 estrellas, cambia activo y persiste', async ({ page }) => {
+  await crearPrimerPerfil(page);
+  await page.evaluate(async () => {
+    const bd = await new Promise<IDBDatabase>((resolve, reject) => {
+      const q = indexedDB.open('academia-superheroes-mate-6', 2);
+      q.onsuccess = () => resolve(q.result); q.onerror = () => reject(q.error);
+    });
+    const perfiles = await new Promise<any[]>((resolve, reject) => {
+      const q = bd.transaction('perfiles').objectStore('perfiles').getAll();
+      q.onsuccess = () => resolve(q.result); q.onerror = () => reject(q.error);
+    });
+    perfiles[0].economia.estrellasSaldo = 5;
+    await new Promise<void>((resolve, reject) => {
+      const tx = bd.transaction('perfiles', 'readwrite');
+      tx.objectStore('perfiles').put(perfiles[0]);
+      tx.oncomplete = () => resolve(); tx.onerror = () => reject(tx.error);
+    });
+    bd.close();
+  });
+  await page.reload();
+  await page.getByRole('button', { name: 'Entrar como Nova' }).click();
+  await page.getByRole('button', { name: 'Equipo', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Tu equipo de héroes' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Voltix/ })).toBeVisible();
+  await page.locator('[data-reclutar-heroe="voltix"]').click();
+  await expect(page.getByRole('dialog')).toContainText('Cuesta 2 estrellas');
+  await page.getByRole('button', { name: 'Reclutar héroe' }).click();
+  await expect(page.getByText(/Voltix reclutado por 2 estrellas/)).toBeVisible();
+  await expect(page.getByText('Héroe activo: Voltix')).toBeVisible();
+  await page.locator('[data-reclutar-heroe="quantor"]').click();
+  await page.getByRole('button', { name: 'Reclutar héroe' }).click();
+  await page.getByRole('button', { name: 'Activar a Quantor' }).click();
+  await expect(page.getByText('Quantor es ahora tu héroe activo.')).toBeVisible();
+  await page.getByRole('button', { name: 'Volver al mapa' }).click();
+  await expect(page.getByText(/Héroe activo: Quantor/)).toBeVisible();
+  await page.reload();
+  await page.getByRole('button', { name: 'Entrar como Nova' }).click();
+  await expect(page.getByText(/Héroe activo: Quantor/)).toBeVisible();
 });

@@ -1,9 +1,11 @@
 import { EJERCICIOS_REFUERZO, ejercicioPorId, type Ejercicio } from './ejercicios';
 import type { PerfilAlumno } from './modelo';
+import { heroeActivo, maxCorazones, msPorCorazon } from './heroes';
 import { mayoria } from './motor';
 
 export const MAX_CORAZONES = 5;
 export const MS_POR_CORAZON = 60 * 60 * 1000;
+export { maxCorazones, msPorCorazon };
 export const PREGUNTAS_REPASO = 5;
 
 export function fechaLocal(ahora = new Date()): string {
@@ -18,22 +20,24 @@ export function aplicarRecuperacion(
   ahora = new Date(),
 ): { perfil: PerfilAlumno; recuperados: number } {
   const copia = structuredClone(perfil);
-  copia.corazones.maximos = MAX_CORAZONES;
-  copia.corazones.actuales = Math.max(0, Math.min(MAX_CORAZONES, copia.corazones.actuales));
-  if (copia.corazones.actuales >= MAX_CORAZONES) {
+  const maximo = maxCorazones(copia);
+  const intervalo = msPorCorazon(copia);
+  copia.corazones.maximos = maximo;
+  copia.corazones.actuales = Math.max(0, Math.min(maximo, copia.corazones.actuales));
+  if (copia.corazones.actuales >= maximo) {
     copia.corazones.ultimaRecuperacionEn = ahora.toISOString();
     return { perfil: copia, recuperados: 0 };
   }
   const desde = Date.parse(copia.corazones.ultimaRecuperacionEn);
   if (!Number.isFinite(desde) || ahora.getTime() <= desde) return { perfil: copia, recuperados: 0 };
-  const posibles = Math.floor((ahora.getTime() - desde) / MS_POR_CORAZON);
-  const recuperados = Math.min(posibles, MAX_CORAZONES - copia.corazones.actuales);
+  const posibles = Math.floor((ahora.getTime() - desde) / intervalo);
+  const recuperados = Math.min(posibles, maximo - copia.corazones.actuales);
   if (recuperados <= 0) return { perfil: copia, recuperados: 0 };
   copia.corazones.actuales += recuperados;
   copia.corazones.ultimaRecuperacionEn =
-    copia.corazones.actuales >= MAX_CORAZONES
+    copia.corazones.actuales >= maximo
       ? ahora.toISOString()
-      : new Date(desde + recuperados * MS_POR_CORAZON).toISOString();
+      : new Date(desde + recuperados * intervalo).toISOString();
   copia.historial.push({
     id: crypto.randomUUID(),
     tipo: 'corazones-recuperados',
@@ -45,22 +49,34 @@ export function aplicarRecuperacion(
 }
 
 export function minutosParaSiguienteCorazon(perfil: PerfilAlumno, ahora = new Date()): number | null {
-  if (perfil.corazones.actuales >= MAX_CORAZONES) return null;
+  if (perfil.corazones.actuales >= maxCorazones(perfil)) return null;
   const desde = Date.parse(perfil.corazones.ultimaRecuperacionEn);
-  if (!Number.isFinite(desde)) return 60;
-  const restante = desde + MS_POR_CORAZON - ahora.getTime();
+  if (!Number.isFinite(desde)) return Math.round(msPorCorazon(perfil) / 60000);
+  const restante = desde + msPorCorazon(perfil) - ahora.getTime();
   return Math.max(1, Math.ceil(restante / 60000));
 }
 
-/** Pierde 1 corazón por fallo y registra el ejercicio como error pendiente. */
-export function perderCorazon(
+export interface ResultadoPerdida { perfil: PerfilAlumno; perdidaEvitada: boolean; }
+
+/** Pierde 1 corazón por fallo; Geometrix activo evita la primera del día. */
+export function perderCorazonConResultado(
   perfil: PerfilAlumno,
   ejercicioId: string,
   ahora = new Date(),
-): PerfilAlumno {
+): ResultadoPerdida {
   const copia = aplicarRecuperacion(perfil, ahora).perfil;
-  if (copia.corazones.actuales > 0) {
-    if (copia.corazones.actuales === MAX_CORAZONES) {
+  const hoy = fechaLocal(ahora);
+  if (copia.marcasDiarias.fechaLocal !== hoy) {
+    copia.marcasDiarias = { ...copia.marcasDiarias, fechaLocal: hoy, primerRepasoCompletado: false, repasosCompletados: 0, recompensaQuantorAplicada: false, perdidaEvitadaPorGeometrix: false };
+  }
+  let perdidaEvitada = false;
+  if (heroeActivo(copia)?.id === 'geometrix' && !copia.marcasDiarias.perdidaEvitadaPorGeometrix && copia.corazones.perdidaEvitadaFecha !== hoy) {
+    perdidaEvitada = true;
+    copia.marcasDiarias.perdidaEvitadaPorGeometrix = true;
+    copia.corazones.perdidaEvitadaFecha = hoy;
+    copia.historial.push({ id: crypto.randomUUID(), tipo: 'perdida-evitada-geometrix', fecha: ahora.toISOString(), detalle: `Geometrix evitó perder 1 corazón por fallo en ${ejercicioId}` });
+  } else if (copia.corazones.actuales > 0) {
+    if (copia.corazones.actuales === maxCorazones(copia)) {
       copia.corazones.ultimaRecuperacionEn = ahora.toISOString();
     }
     copia.corazones.actuales -= 1;
@@ -73,7 +89,11 @@ export function perderCorazon(
   }
   if (!copia.erroresPendientes.includes(ejercicioId)) copia.erroresPendientes.push(ejercicioId);
   copia.actualizadoEn = ahora.toISOString();
-  return copia;
+  return { perfil: copia, perdidaEvitada };
+}
+
+export function perderCorazon(perfil: PerfilAlumno, ejercicioId: string, ahora = new Date()): PerfilAlumno {
+  return perderCorazonConResultado(perfil, ejercicioId, ahora).perfil;
 }
 
 export function resolverError(perfil: PerfilAlumno, ejercicioId: string): PerfilAlumno {
@@ -116,6 +136,7 @@ export interface ResultadoRepaso {
   aciertos: number;
   completado: boolean;
   corazonGanado: boolean;
+  corazonesGanados: number;
   estrellaGanada: boolean;
   recompensaYaDadaHoy: boolean;
 }
@@ -149,6 +170,7 @@ export function cerrarRepaso(
     copia.marcasDiarias.primerRepasoCompletado ||
     copia.economia.operacionesAplicadas.includes(operacion);
   let corazonGanado = false;
+  let corazonesGanados = 0;
   let estrellaGanada = false;
   if (completado) {
     copia.marcasDiarias.repasosCompletados += 1;
@@ -158,10 +180,12 @@ export function cerrarRepaso(
       estrellaGanada = true;
       copia.economia.estrellasSaldo += 1;
       copia.economia.estrellasHistoricas += 1;
-      if (copia.corazones.actuales < MAX_CORAZONES) {
-        copia.corazones.actuales += 1;
+      const premio = heroeActivo(copia)?.id === 'fractia' ? 2 : 1;
+      corazonesGanados = Math.min(premio, Math.max(0, maxCorazones(copia) - copia.corazones.actuales));
+      if (corazonesGanados > 0) {
+        copia.corazones.actuales += corazonesGanados;
         corazonGanado = true;
-        if (copia.corazones.actuales >= MAX_CORAZONES) {
+        if (copia.corazones.actuales >= maxCorazones(copia)) {
           copia.corazones.ultimaRecuperacionEn = ahora.toISOString();
         }
       }
@@ -169,7 +193,7 @@ export function cerrarRepaso(
         id: crypto.randomUUID(),
         tipo: 'repaso-completado',
         fecha: ahora.toISOString(),
-        detalle: `Repaso completo: ${corazonGanado ? '+1 corazón y ' : ''}+1 estrella`,
+        detalle: `Repaso completo: ${corazonGanado ? `+${corazonesGanados} corazón(es) y ` : ''}+1 estrella`,
       });
     } else {
       copia.historial.push({
@@ -188,6 +212,7 @@ export function cerrarRepaso(
       aciertos,
       completado,
       corazonGanado,
+      corazonesGanados,
       estrellaGanada,
       recompensaYaDadaHoy: completado && yaDada,
     },

@@ -57,7 +57,7 @@ describe('S2 mapa y zonas', () => {
     const antiguo = { ...crearPerfilSintetico(), versionEsquema: 2 } as Record<string, unknown>;
     delete antiguo.zonasAbiertas;
     const migrado = migrarPerfil(antiguo);
-    expect(migrado?.versionEsquema).toBe(4);
+    expect(migrado?.versionEsquema).toBe(5);
     expect(migrado?.zonasAbiertas).toEqual(['zona-1']);
     const perfil = crearPerfilSintetico();
     perfil.zonasAbiertas = ['zona-1', 'zona-2'];

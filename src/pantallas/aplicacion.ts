@@ -3,10 +3,12 @@ import { FONDO_MAPA_ESCRITORIO, FONDO_MAPA_MOVIL, IMAGENES_ZONA } from '../activ
 import { FONDO_RETO_ESCRITORIO, FONDO_RETO_MOVIL, IMAGEN_ACIERTO, IMAGEN_FALLO, IMAGEN_TEMA_COMPLETADO } from '../activos/imagenes-s3';
 import { ejerciciosDeTema, type Ejercicio } from '../dominio/ejercicios';
 import { IMAGEN_CORAZON_LLENO, IMAGEN_CORAZON_RECUPERADO, IMAGEN_CORAZON_VACIO } from '../activos/imagenes-s5';
-import { MAX_CORAZONES, PREGUNTAS_REPASO, aplicarRecuperacion, cerrarRepaso, minutosParaSiguienteCorazon, perderCorazon, resolverError, seleccionarRepaso, type ResultadoRepaso } from '../dominio/corazones';
+import { PREGUNTAS_REPASO, aplicarRecuperacion, cerrarRepaso, maxCorazones, minutosParaSiguienteCorazon, perderCorazonConResultado, resolverError, seleccionarRepaso, type ResultadoRepaso } from '../dominio/corazones';
+import { COSTE_HEROE_ESTRELLAS, HEROES, activarHeroe, heroeActivo, heroePorId, reclutarHeroe } from '../dominio/heroes';
+import { FONDO_EQUIPO_ESCRITORIO, FONDO_EQUIPO_MOVIL, IMAGENES_HEROE } from '../activos/imagenes-s6';
 import { IMAGEN_CREDITOS, IMAGEN_ZONA_COMPLETADA } from '../activos/imagenes-s4';
 import { resumenProgreso } from '../dominio/progreso';
-import { MAX_INTENTOS, ayudasProgresivas, cerrarSesion, esCorrecta, mayoria, type ResultadoSesion } from '../dominio/motor';
+import { MAX_INTENTOS, ayudasConHeroe, cerrarSesion, esCorrecta, mayoria, type ResultadoSesion } from '../dominio/motor';
 import { avatarHtml, descripcionAvatar } from '../componentes/avatar';
 import {
   borrarPerfil,
@@ -19,7 +21,7 @@ import {
   listarPerfiles,
   type AjustesGlobales,
 } from '../datos/indexeddb';
-import type { AvatarPerfil, BaseAvatar, IdZona, PerfilAlumno, TonoPiel } from '../dominio/modelo';
+import type { AvatarPerfil, BaseAvatar, IdHeroe, IdZona, PerfilAlumno, TonoPiel } from '../dominio/modelo';
 import { ZONAS, abrirZona, estadoTema, progresoZona, siguienteTema, zonaAbierta, zonaPorId } from '../dominio/zonas';
 import { MAX_PERFILES, PEINADOS, TRAJES, crearPerfil, reiniciarProgreso, validarAlias, validarAvatar } from '../dominio/perfiles';
 import {
@@ -35,7 +37,7 @@ import {
   type ConfigAdulto,
 } from '../dominio/seguridad';
 
-type Vista = 'selector' | 'editor' | 'pin-inicial' | 'clave' | 'pin' | 'recuperar' | 'pin-nuevo' | 'panel' | 'mapa' | 'zona' | 'tema' | 'reto' | 'resultado' | 'progreso' | 'repaso' | 'repaso-reto' | 'repaso-resultado' | 'ruta';
+type Vista = 'selector' | 'editor' | 'pin-inicial' | 'clave' | 'pin' | 'recuperar' | 'pin-nuevo' | 'panel' | 'mapa' | 'zona' | 'tema' | 'reto' | 'resultado' | 'progreso' | 'equipo' | 'repaso' | 'repaso-reto' | 'repaso-resultado' | 'ruta';
 type AccionSensible = { tipo: 'borrar' | 'reiniciar'; perfil: PerfilAlumno; paso: 1 | 2 };
 
 interface Estado {
@@ -57,6 +59,7 @@ interface Estado {
   zonaId: IdZona;
   temaCodigo: string | null;
   abrirZonaId: IdZona | null;
+  reclutarHeroeId: IdHeroe | null;
   sesion: { codigoMat: string; indice: number; intentosPregunta: number; intentosTotal: number; aciertos: number; feedback: string; feedbackOk: boolean | null; mostrarSolucion: boolean } | null;
   resultado: ResultadoSesion | null;
   repaso: { ejercicios: Ejercicio[]; indice: number; intentosPregunta: number; aciertos: number; resueltos: string[]; feedback: string; feedbackOk: boolean | null; mostrarSolucion: boolean } | null;
@@ -90,6 +93,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
     zonaId: 'zona-1',
     temaCodigo: null,
     abrirZonaId: null,
+    reclutarHeroeId: null,
     sesion: null,
     resultado: null,
     repaso: null,
@@ -118,13 +122,13 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
     return `<header class="cabecera">
       <img class="escudo" src="${IMAGENES.escudo}" alt="Escudo hexagonal de la Academia con una A dorada" />
       <div><p class="marca">Academia de Superhéroes</p><h1>Mate 6.º</h1>
-      <p>Sprint 5 · Corazones y repaso. Sin cuentas: todo queda en este dispositivo.</p></div>
+      <p>Sprint 6 · Héroes y habilidades. Sin cuentas: todo queda en este dispositivo.</p></div>
     </header>
     <nav class="nav" aria-label="Navegación principal">
       <button type="button" data-nav="selector" ${estado.vista === 'selector' ? 'aria-current="page"' : ''}>Perfiles</button>
-      ${estado.activoId ? `<button type="button" data-nav="progreso" ${estado.vista === 'progreso' ? 'aria-current="page"' : ''}>Mi progreso</button><button type="button" data-nav="mapa" ${['mapa','zona','tema','reto','resultado'].includes(estado.vista) ? 'aria-current="page"' : ''}>Mapa</button><button type="button" data-nav="repaso" ${['repaso','repaso-reto','repaso-resultado'].includes(estado.vista) ? 'aria-current="page"' : ''}>Repaso</button>` : ''}
+      ${estado.activoId ? `<button type="button" data-nav="progreso" ${estado.vista === 'progreso' ? 'aria-current="page"' : ''}>Mi progreso</button><button type="button" data-nav="mapa" ${['mapa','zona','tema','reto','resultado'].includes(estado.vista) ? 'aria-current="page"' : ''}>Mapa</button><button type="button" data-nav="equipo" ${estado.vista === 'equipo' ? 'aria-current="page"' : ''}>Equipo</button><button type="button" data-nav="repaso" ${['repaso','repaso-reto','repaso-resultado'].includes(estado.vista) ? 'aria-current="page"' : ''}>Repaso</button>` : ''}
       <button type="button" data-nav="panel">Panel de adulto</button>
-      <button type="button" data-nav="ruta" ${estado.vista === 'ruta' ? 'aria-current="page"' : ''}>Ruta S6-S10</button>
+      <button type="button" data-nav="ruta" ${estado.vista === 'ruta' ? 'aria-current="page"' : ''}>Ruta S7-S10</button>
     </nav>`;
   }
 
@@ -232,7 +236,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       <h3>Perfiles (${estado.perfiles.length}/${MAX_PERFILES})</h3><div class="filas">${filas || '<p>No hay perfiles.</p>'}</div>
       ${estado.perfiles.length < MAX_PERFILES ? '<p><button class="accion" type="button" data-crear>Crear otro perfil</button></p>' : ''}
       ${estado.perfiles.map((p) => { const r = resumenProgreso(p); return `<article class="tarjeta"><h3>Progreso de ${esc(p.alias)}</h3>
-        <p>${r.porcentaje} % · ${r.temasCompletados} de ${r.temasTotal} temas · ⭐ ${r.estrellasSaldo} en saldo (${r.estrellasHistoricas} ganadas) · ⚡ ${r.creditosEnergia} créditos · ❤️ ${p.corazones.actuales}/${MAX_CORAZONES} corazones · ${p.erroresPendientes.length} errores pendientes de repaso</p>
+        <p>${r.porcentaje} % · ${r.temasCompletados} de ${r.temasTotal} temas · ⭐ ${r.estrellasSaldo} en saldo (${r.estrellasHistoricas} ganadas) · ⚡ ${r.creditosEnergia} créditos · ❤️ ${p.corazones.actuales}/${maxCorazones(p)} corazones · Héroe activo: ${heroeActivo(p) ? esc(heroeActivo(p)!.nombre) : 'ninguno'} (${HEROES.filter((h) => p.heroes[h.id].reclutado).length}/6 reclutados) · ${p.erroresPendientes.length} errores pendientes de repaso</p>
         ${barraProgreso(r.porcentaje, `Progreso total de ${p.alias}: ${r.porcentaje} por ciento`)}
         <ul>${ZONAS.map((z) => { const pz = progresoZona(p, z); return `<li>${esc(z.nombre)}: ${pz.porcentaje} % (${pz.completados}/${pz.total})</li>`; }).join('')}</ul>
         <details><summary>Detalle por temas</summary><ul>${ZONAS.flatMap((z) => z.temas.map((t) => { const pt = p.progresoTemas[t.codigo]; return `<li>${t.codigo} ${esc(t.titulo)}: ${pt ? `${pt.estado}, ${pt.aciertos} aciertos, ${pt.intentos} intentos` : 'sin empezar'}</li>`; })).join('')}</ul></details>
@@ -258,15 +262,23 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
     return `<div class="barra" role="progressbar" aria-label="${esc(etiqueta)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${porcentaje}"><span style="width:${porcentaje}%"></span></div>`;
   }
 
+  function heroeActivoHtml(p: PerfilAlumno): string {
+    const h = heroeActivo(p);
+    return h
+      ? `<p class="heroe-activo">${h.icono} Héroe activo: <strong>${esc(h.nombre)}</strong> · ${esc(h.habilidad)}</p>`
+      : '<p class="heroe-activo">Sin héroe activo. Recluta uno en Equipo por 2 estrellas.</p>';
+  }
+
   function corazonesHtml(p: PerfilAlumno): string {
+    const maximo = maxCorazones(p);
     const llenos = '❤️'.repeat(p.corazones.actuales);
-    const vacios = '🤍'.repeat(Math.max(0, MAX_CORAZONES - p.corazones.actuales));
+    const vacios = '🤍'.repeat(Math.max(0, maximo - p.corazones.actuales));
     const minutos = minutosParaSiguienteCorazon(p);
     const imagen = p.corazones.actuales > 0 ? IMAGEN_CORAZON_LLENO : IMAGEN_CORAZON_VACIO;
     const visual = imagen.src
       ? `<img class="corazon-imagen" src="${imagen.src}" alt="" />`
       : `<span class="corazon-pendiente" role="img" aria-label="Imagen de corazón pendiente de entregar"><span aria-hidden="true">${llenos}${vacios}</span><small>Imagen pendiente</small></span>`;
-    return `<p class="corazones">${visual} <strong>${p.corazones.actuales} de ${MAX_CORAZONES} corazones</strong>${minutos ? ` · siguiente en ${minutos} min o completando el repaso` : ''}</p>`;
+    return `<p class="corazones">${visual} <strong>${p.corazones.actuales} de ${maximo} corazones</strong>${minutos ? ` · siguiente en ${minutos} min o completando el repaso` : ''}</p>`;
   }
 
   function imagenZona(zonaId: IdZona, nombre: string): string {
@@ -305,9 +317,9 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       <div class="mapa-cabecera">${avatarHtml(p.avatar, p.alias, 'mini')}
         <div><p class="eyebrow">Mapa de la Academia</p>
         <h2 id="titulo-vista" tabindex="-1">Hola, ${esc(p.alias)}</h2>
-        <p class="saldo" aria-label="Saldos">⭐ ${p.economia.estrellasSaldo} estrellas · ⚡ ${p.economia.creditosEnergia} créditos</p>${corazonesHtml(p)}</div>
+        <p class="saldo" aria-label="Saldos">⭐ ${p.economia.estrellasSaldo} estrellas · ⚡ ${p.economia.creditosEnergia} créditos</p>${corazonesHtml(p)}${heroeActivoHtml(p)}</div>
       </div>${avisos()}
-      <p class="intro">La primera zona está abierta. Las demás se abren gastando estrellas; ganas estrellas completando temas y el repaso diario; villanos darán más en S7. Cada fallo cuesta 1 corazón.</p>
+      <p class="intro">La primera zona está abierta. Las demás se abren gastando estrellas; ganas estrellas completando temas y el repaso diario; villanos darán más en S7. Cada fallo cuesta 1 corazón. En Equipo reclutas héroes por 2 estrellas.</p>
       <div class="zonas">${tarjetas}</div>
       <div class="acciones"><button type="button" data-editar="${p.id}">Editar avatar</button>
       <button type="button" data-nav="selector">Cambiar de perfil</button>
@@ -384,7 +396,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
     const tema = zona.temas.find((t) => t.codigo === estado.sesion!.codigoMat) ?? zona.temas[0]!;
     const ejercicios = ejerciciosDeTema(tema.codigo);
     const ejercicio = ejercicios[estado.sesion.indice]!;
-    const ayudas = ayudasProgresivas(ejercicio).slice(0, estado.sesion.intentosPregunta);
+    const ayudas = ayudasConHeroe(p, ejercicio).slice(0, estado.sesion.intentosPregunta + (heroeActivo(p)?.id === 'nebula' ? 1 : 0));
     const resuelta = estado.sesion.feedbackOk === true || estado.sesion.mostrarSolucion;
     const opciones = ejercicio.opciones
       ? `<fieldset class="opciones"><legend>Elige una respuesta</legend><div class="chips-columna">${ejercicio.opciones.map((opcion) => `<label><input type="radio" name="respuesta" value="${esc(opcion)}" ${resuelta ? 'disabled' : ''} /> <span>${esc(opcion)}</span></label>`).join('')}</div></fieldset>`
@@ -395,12 +407,12 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       <p class="eyebrow">${tema.codigo} · Pregunta ${estado.sesion.indice + 1} de ${ejercicios.length}</p>
       <h2 id="titulo-vista" tabindex="-1">${esc(tema.titulo)}</h2>
       ${barraProgreso(Math.round((estado.sesion.indice / ejercicios.length) * 100), `Progreso del reto: pregunta ${estado.sesion.indice + 1} de ${ejercicios.length}`)}
-      <p>Aciertos: <strong>${estado.sesion.aciertos}</strong> · Intentos en esta pregunta: <strong>${estado.sesion.intentosPregunta} de ${MAX_INTENTOS}</strong></p>${corazonesHtml(p)}
+      ${heroeActivoHtml(p)}<p>Aciertos: <strong>${estado.sesion.aciertos}</strong> · Intentos en esta pregunta: <strong>${estado.sesion.intentosPregunta} de ${MAX_INTENTOS}</strong></p>${corazonesHtml(p)}
       <article class="tarjeta pregunta"><h3>${esc(ejercicio.enunciado)}</h3>
       <form id="form-reto">${opciones}
       ${resuelta ? '' : '<button class="accion" type="submit">Comprobar respuesta</button>'}</form>
       ${estado.sesion.feedback ? `<div class="${estado.sesion.feedbackOk ? 'resultado' : 'error'}" role="${estado.sesion.feedbackOk ? 'status' : 'alert'}">${estado.sesion.feedbackOk ? imagenResultado('acierto') : imagenResultado('fallo')}<p>${esc(estado.sesion.feedback)}</p></div>` : ''}
-      ${ayudas.length && !resuelta ? `<div class="ayudas"><h4>Ayudas</h4><ol>${ayudas.map((a) => `<li>${esc(a)}</li>`).join('')}</ol></div>` : ''}
+      ${ayudas.length && !resuelta ? `<div class="ayudas"><h4>Ayudas${heroeActivo(p)?.id === 'nebula' ? ' (con pista extra de Nébula)' : ''}</h4><ol>${ayudas.map((a) => `<li>${esc(a)}</li>`).join('')}</ol></div>` : ''}
       ${estado.sesion.mostrarSolucion ? `<p class="resultado">Respuesta correcta: <strong>${esc(ejercicio.respuesta)}</strong></p>` : ''}
       ${resuelta ? `<p><button class="accion" type="button" data-siguiente>${p.corazones.actuales === 0 ? 'Ir al repaso' : estado.sesion.indice + 1 >= ejercicios.length ? 'Ver resultado' : 'Siguiente pregunta'}</button></p>` : ''}
       </article>
@@ -420,7 +432,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       ${r.completado ? imagenResultado('completado') : imagenResultado('fallo')}
       <p class="intro">Has acertado <strong>${r.aciertos} de ${r.total}</strong>. ${r.completado ? `Necesitabas ${mayoria(r.total)}.` : `Necesitas ${mayoria(r.total)} para completar el tema; repítelo cuando quieras.`}</p>
       ${r.estrellaNueva ? '<p class="saldo">⭐ +1 estrella</p>' : r.completado ? '<p>La estrella de este tema ya la tenías; no se duplica.</p>' : ''}
-      <p>⚡ +${r.creditosGanados} Créditos de Energía</p><p>Saldos: <strong>⭐ ${p.economia.estrellasSaldo} estrellas · ⚡ ${p.economia.creditosEnergia} créditos</strong></p>
+      <p>⚡ +${r.creditosGanados} Créditos de Energía${r.bonusQuantor ? ' (Quantor +50 %)' : ''}</p><p>Saldos: <strong>⭐ ${p.economia.estrellasSaldo} estrellas · ⚡ ${p.economia.creditosEnergia} créditos</strong></p>
       <div class="acciones"><button class="accion" type="button" data-zona="${zona.id}">Volver a la zona</button>
       <button type="button" data-nav="mapa">Volver al mapa</button>
       <button type="button" data-tema="${tema.codigo}">Repetir tema</button></div>
@@ -447,7 +459,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
         <p>${r.estrellasHistoricas} ganadas en total. Abrir zonas las gasta.</p></article>
         <article class="tarjeta"><h3>Créditos de Energía</h3>${creditos}<p class="saldo">⚡ ${r.creditosEnergia}</p>
         <p>10 por acierto; al repetir un tema, 2 por acierto.</p></article>
-        <article class="tarjeta"><h3>Corazones y repaso</h3>${corazonesHtml(p)}
+        <article class="tarjeta"><h3>Corazones y repaso</h3>${corazonesHtml(p)}${heroeActivoHtml(p)}
         <p>${p.erroresPendientes.length} errores pendientes. Repaso completo: +1 corazón y 1 estrella una vez al día.</p>
         <button class="accion" type="button" data-nav="repaso">Ir al repaso</button></article>
         <article class="tarjeta"><h3>Zonas</h3>${zonaCompleta}<p>${r.zonasAbiertas} de 6 abiertas · ${r.zonasCompletadas} completadas</p>
@@ -470,7 +482,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       <article class="tarjeta"><h3>Cómo funciona</h3>
       <p>Sesión de <strong>${PREGUNTAS_REPASO} preguntas</strong>: primero tus errores pendientes y después ejercicios de refuerzo. En el repaso <strong>no pierdes corazones</strong>.</p>
       <p>Errores pendientes: <strong>${p.erroresPendientes.length}</strong> · En esta sesión: ${deErrores} de tus errores y ${sesion.length - deErrores} de refuerzo.</p>
-      <p>Completarlo acertando la mayoría da <strong>+1 corazón y 1 estrella una vez al día</strong>.</p>
+      <p>Completarlo acertando la mayoría da <strong>+1 corazón y 1 estrella una vez al día</strong>${heroeActivo(p)?.id === 'fractia' ? ' — con Fractia activa, <strong>+2 corazones</strong>' : ''}.</p>
       <p class="nota">Ejercicios del banco bruto no validado. Fondo de repaso pendiente de entregar, con fallback por código.</p></article>
       <div class="acciones"><button class="accion" type="button" data-empezar-repaso>Empezar el repaso</button>
       <button type="button" data-nav="mapa">Volver al mapa</button></div>
@@ -481,7 +493,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
     const p = activo();
     if (!p || !estado.repaso) return vistaRepaso();
     const ejercicio = estado.repaso.ejercicios[estado.repaso.indice]!;
-    const ayudas = ayudasProgresivas(ejercicio).slice(0, estado.repaso.intentosPregunta);
+    const ayudas = ayudasConHeroe(p, ejercicio).slice(0, estado.repaso.intentosPregunta + (heroeActivo(p)?.id === 'nebula' ? 1 : 0));
     const resuelta = estado.repaso.feedbackOk === true || estado.repaso.mostrarSolucion;
     const opciones = ejercicio.opciones
       ? `<fieldset class="opciones"><legend>Elige una respuesta</legend><div class="chips-columna">${ejercicio.opciones.map((opcion) => `<label><input type="radio" name="respuesta" value="${esc(opcion)}" ${resuelta ? 'disabled' : ''} /> <span>${esc(opcion)}</span></label>`).join('')}</div></fieldset>`
@@ -496,11 +508,11 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       <form id="form-repaso">${opciones}
       ${resuelta ? '' : '<button class="accion" type="submit">Comprobar respuesta</button>'}</form>
       ${estado.repaso.feedback ? `<div class="${estado.repaso.feedbackOk ? 'resultado' : 'error'}" role="${estado.repaso.feedbackOk ? 'status' : 'alert'}">${estado.repaso.feedbackOk ? imagenResultado('acierto') : imagenResultado('fallo')}<p>${esc(estado.repaso.feedback)}</p></div>` : ''}
-      ${ayudas.length && !resuelta ? `<div class="ayudas"><h4>Ayudas</h4><ol>${ayudas.map((a) => `<li>${esc(a)}</li>`).join('')}</ol></div>` : ''}
+      ${ayudas.length && !resuelta ? `<div class="ayudas"><h4>Ayudas${heroeActivo(p)?.id === 'nebula' ? ' (con pista extra de Nébula)' : ''}</h4><ol>${ayudas.map((a) => `<li>${esc(a)}</li>`).join('')}</ol></div>` : ''}
       ${estado.repaso.mostrarSolucion ? `<p class="resultado">Respuesta correcta: <strong>${esc(ejercicio.respuesta)}</strong></p>` : ''}
       ${resuelta ? `<p><button class="accion" type="button" data-siguiente-repaso>${estado.repaso.indice + 1 >= estado.repaso.ejercicios.length ? 'Ver resultado del repaso' : 'Siguiente pregunta'}</button></p>` : ''}
       </article>
-      <p><button type="button" data-nav="repaso">Salir del repaso</button></p>
+      <p><button type="button" data-nav="equipo" ${estado.vista === 'equipo' ? 'aria-current="page"' : ''}>Equipo</button><button type="button" data-nav="repaso">Salir del repaso</button></p>
     </section>`;
   }
 
@@ -515,13 +527,57 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       <h2 id="titulo-vista" tabindex="-1">${r.completado ? '¡Repaso completado!' : 'Repaso sin completar'}</h2>${avisos()}
       ${r.completado ? recuperado : imagenResultado('fallo')}
       <p class="intro">Has acertado <strong>${r.aciertos} de ${r.total}</strong>. ${r.completado ? 'Mayoría superada.' : `Necesitas ${mayoria(r.total)} para completarlo y ganar la recompensa diaria.`}</p>
-      ${r.corazonGanado ? '<p class="saldo">❤️ +1 corazón</p>' : ''}
+      ${r.corazonGanado ? `<p class="saldo">❤️ +${r.corazonesGanados} corazón(es)${heroeActivo(p)?.id === 'fractia' ? ' (Fractia)' : ''}</p>` : ''}
       ${r.estrellaGanada ? '<p class="saldo">⭐ +1 estrella</p>' : ''}
       ${r.recompensaYaDadaHoy ? '<p>La recompensa de hoy ya estaba dada; no se duplica.</p>' : ''}
       ${corazonesHtml(p)}
       <p>Errores pendientes: <strong>${p.erroresPendientes.length}</strong> · Saldos: <strong>⭐ ${p.economia.estrellasSaldo} estrellas · ⚡ ${p.economia.creditosEnergia} créditos</strong></p>
       <div class="acciones"><button class="accion" type="button" data-nav="mapa">Volver al mapa</button>
-      <button type="button" data-nav="repaso">Otro repaso</button></div>
+      <button type="button" data-nav="equipo" ${estado.vista === 'equipo' ? 'aria-current="page"' : ''}>Equipo</button><button type="button" data-nav="repaso">Otro repaso</button></div>
+    </section>`;
+  }
+
+
+  function imagenHeroe(id: IdHeroe, nombre: string): string {
+    const imagen = IMAGENES_HEROE[id];
+    const heroe = heroePorId(id);
+    if (imagen.src) return `<img class="heroe-imagen" src="${imagen.src}" alt="Ilustración de ${esc(nombre)}" />`;
+    return `<div class="heroe-imagen heroe-pendiente" role="img" aria-label="Imagen de ${esc(nombre)} pendiente de entregar"><span aria-hidden="true">${heroe.icono}</span><small>Imagen pendiente</small></div>`;
+  }
+
+  function vistaEquipo(): string {
+    const p = activo();
+    if (!p) return vistaSelector();
+    const tarjetas = HEROES.map((heroe) => {
+      const reclutado = p.heroes[heroe.id].reclutado;
+      const esActivo = p.heroeActivo === heroe.id;
+      const faltan = COSTE_HEROE_ESTRELLAS - p.economia.estrellasSaldo;
+      return `<article class="heroe-tarjeta ${esActivo ? 'activo' : ''}">
+        ${imagenHeroe(heroe.id, heroe.nombre)}
+        <div class="heroe-cuerpo">
+          <p class="estado">${esActivo ? '★ Héroe activo' : reclutado ? '✓ En tu equipo' : 'Sin reclutar'}</p>
+          <h3>${heroe.icono} ${esc(heroe.nombre)}</h3>
+          <p>${esc(heroe.zonaNombre)}</p>
+          <p>${esc(heroe.habilidad)}</p>
+          ${esActivo
+            ? '<button type="button" disabled aria-label="Héroe activo">Activo ahora</button>'
+            : reclutado
+              ? `<button class="accion" type="button" data-activar-heroe="${heroe.id}">Activar a ${esc(heroe.nombre)}</button>`
+              : `<p>Cuesta <strong>${COSTE_HEROE_ESTRELLAS} estrellas</strong>.${faltan > 0 ? ` Te faltan ${faltan}.` : ''}</p>
+                 <button class="accion" type="button" data-reclutar-heroe="${heroe.id}" ${faltan > 0 ? 'disabled' : ''}>Reclutar por ${COSTE_HEROE_ESTRELLAS} estrellas</button>`}
+        </div></article>`;
+    }).join('');
+    const fondo = FONDO_EQUIPO_ESCRITORIO.src && FONDO_EQUIPO_MOVIL.src
+      ? ` style="--fondo-equipo:url(${FONDO_EQUIPO_ESCRITORIO.src});--fondo-equipo-movil:url(${FONDO_EQUIPO_MOVIL.src})"` : '';
+    return `<section class="equipo-vista" aria-labelledby="titulo-vista"${fondo}>
+      <p class="eyebrow">${esc(p.alias)} · Equipo</p>
+      <h2 id="titulo-vista" tabindex="-1">Tu equipo de héroes</h2>${avisos()}
+      <p class="saldo">⭐ ${p.economia.estrellasSaldo} estrellas · ⚡ ${p.economia.creditosEnergia} créditos</p>
+      ${corazonesHtml(p)}${heroeActivoHtml(p)}
+      <p class="intro">Cada héroe cuesta 2 estrellas. Solo actúa la habilidad del héroe activo; puedes cambiarlo cuando quieras fuera de un reto en curso. Imágenes de héroes y fondo de equipo pendientes, con fallback por código.</p>
+      <div class="heroes">${tarjetas}</div>
+      <div class="acciones"><button class="accion" type="button" data-nav="mapa">Volver al mapa</button>
+      <button type="button" data-nav="progreso">Mi progreso</button></div>
     </section>`;
   }
 
@@ -532,8 +588,8 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       ['S2', 'Mapa y zonas', 'Entregado'],
       ['S3', 'Motor matemático', 'Aceptado'],
       ['S4', 'Progreso y economía', 'Aceptado'],
-      ['S5', 'Corazones y repaso', 'Esta entrega'],
-      ['S6', 'Héroes y habilidades', 'Futuro'],
+      ['S5', 'Corazones y repaso', 'Aceptado'],
+      ['S6', 'Héroes y habilidades', 'Esta entrega'],
       ['S7', 'Villanos', 'Futuro'],
       ['S8', 'Omega Prime', 'Futuro'],
       ['S9', 'JSON, seguridad y accesibilidad', 'Futuro'],
@@ -575,6 +631,20 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
     </div></div>`;
   }
 
+  function dialogoReclutarHeroe(): string {
+    const p = activo();
+    if (!p || !estado.reclutarHeroeId) return '';
+    const heroe = heroePorId(estado.reclutarHeroeId);
+    const restante = p.economia.estrellasSaldo - COSTE_HEROE_ESTRELLAS;
+    return `<div class="fondo-dialogo"><div class="dialogo" role="dialog" aria-modal="true" aria-labelledby="dialogo-titulo">
+      <h2 id="dialogo-titulo">Reclutar a ${esc(heroe.nombre)}</h2>
+      <p>Cuesta <strong>${COSTE_HEROE_ESTRELLAS} estrellas</strong>. Tienes ${p.economia.estrellasSaldo} y te quedarán ${restante}. Las estrellas se gastan y no se devuelven.</p>
+      <p>${esc(heroe.habilidad)} Solo actúa si es tu héroe activo.</p>
+      <div class="acciones"><button type="button" data-reclutar-cancelar>Cancelar</button>
+      <button class="accion" type="button" data-reclutar-confirmar>Reclutar héroe</button></div>
+    </div></div>`;
+  }
+
   function pintar(moverFoco = true): void {
     aplicarAjustes();
     const contenido =
@@ -592,14 +662,15 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       : estado.vista === 'reto' ? vistaReto()
       : estado.vista === 'resultado' ? vistaResultado()
       : estado.vista === 'progreso' ? vistaProgreso()
+      : estado.vista === 'equipo' ? vistaEquipo()
       : estado.vista === 'repaso' ? vistaRepaso()
       : estado.vista === 'repaso-reto' ? vistaRepasoReto()
       : estado.vista === 'repaso-resultado' ? vistaRepasoResultado()
       : vistaRuta();
     raiz.innerHTML = `${cabecera()}<main id="contenido" class="contenido">${contenido}</main>
-      <footer class="pie">Sprint 5 · Datos solo en este dispositivo · Código MIT · Imágenes y contenido no licenciados</footer>${dialogoSensible()}${dialogoAbrirZona()}`;
+      <footer class="pie">Sprint 6 · Datos solo en este dispositivo · Código MIT · Imágenes y contenido no licenciados</footer>${dialogoSensible()}${dialogoAbrirZona()}${dialogoReclutarHeroe()}`;
     enlazar();
-    if (estado.sensible || estado.abrirZonaId) {
+    if (estado.sensible || estado.abrirZonaId || estado.reclutarHeroeId) {
       raiz.querySelector<HTMLElement>('.dialogo button, .dialogo input')?.focus();
     } else if (moverFoco) {
       raiz.querySelector<HTMLElement>('#titulo-vista')?.focus();
@@ -654,6 +725,11 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
     raiz.querySelectorAll<HTMLButtonElement>('[data-nav]').forEach((b) =>
       b.addEventListener('click', () => {
         const destino = b.dataset.nav as Vista;
+        if (destino === 'equipo' && (estado.vista === 'reto' || estado.vista === 'repaso-reto')) {
+          estado.error = 'No puedes cambiar el héroe activo durante un reto en curso. Sal del reto primero.';
+          pintar(false);
+          return;
+        }
         if (destino === 'panel') pedirPin('panel');
         else ir(destino);
       }),
@@ -721,14 +797,20 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       } else {
         // S5: cada fallo cuesta 1 corazón y deja el ejercicio para repaso.
         let quedan = perfil?.corazones.actuales ?? 0;
+        let perdidaEvitada = false;
         if (perfil) {
-          const actualizado = perderCorazon(perfil, ejercicio.id);
+          const resultadoPerdida = perderCorazonConResultado(perfil, ejercicio.id);
+          const actualizado = resultadoPerdida.perfil;
+          perdidaEvitada = resultadoPerdida.perdidaEvitada;
           quedan = actualizado.corazones.actuales;
           await guardarPerfil(actualizado);
           estado.perfiles = estado.perfiles.map((x) => (x.id === perfil.id ? actualizado : x));
         }
         estado.sesion.feedbackOk = false;
-        if (quedan === 0) {
+        if (perdidaEvitada) {
+          if (estado.sesion.intentosPregunta >= MAX_INTENTOS) estado.sesion.mostrarSolucion = true;
+          estado.sesion.feedback = `No es correcto, pero Geometrix evitó que perdieras un corazón hoy. Te quedan ${quedan} corazones y ${Math.max(0, MAX_INTENTOS - estado.sesion.intentosPregunta)} intentos.`;
+        } else if (quedan === 0) {
           estado.sesion.mostrarSolucion = true;
           estado.sesion.feedback = 'No es correcto. Has perdido tu último corazón: el reto se detiene. Lee la teoría o haz el repaso para recuperar 1 corazón.';
         } else if (estado.sesion.intentosPregunta >= MAX_INTENTOS) {
@@ -847,6 +929,43 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       estado.zonaId = zona.id;
       ir('zona', `${zona.nombre} abierta por ${zona.costeEstrellas} estrellas.`);
     });
+    raiz.querySelectorAll<HTMLButtonElement>('[data-reclutar-heroe]').forEach((b) =>
+      b.addEventListener('click', () => {
+        estado.reclutarHeroeId = (b.dataset.reclutarHeroe as IdHeroe) ?? null;
+        estado.error = '';
+        pintar();
+      }),
+    );
+    raiz.querySelector<HTMLButtonElement>('[data-reclutar-cancelar]')?.addEventListener('click', () => {
+      estado.reclutarHeroeId = null;
+      pintar();
+    });
+    raiz.querySelector<HTMLButtonElement>('[data-reclutar-confirmar]')?.addEventListener('click', async () => {
+      const perfil = activo();
+      if (!perfil || !estado.reclutarHeroeId) return;
+      const heroe = heroePorId(estado.reclutarHeroeId);
+      const resultado = reclutarHeroe(perfil, heroe.id);
+      estado.reclutarHeroeId = null;
+      if (!resultado.ok) return ir('equipo', '', resultado.mensaje);
+      const guardado = await guardarPerfil(resultado.valor);
+      if (!guardado.ok) return ir('equipo', '', guardado.mensaje);
+      estado.perfiles = estado.perfiles.map((x) => (x.id === perfil.id ? resultado.valor : x));
+      ir('equipo', `${heroe.nombre} reclutado por ${COSTE_HEROE_ESTRELLAS} estrellas.${resultado.valor.heroeActivo === heroe.id ? ' Es tu héroe activo.' : ' Actívalo cuando quieras.'}`);
+    });
+    raiz.querySelectorAll<HTMLButtonElement>('[data-activar-heroe]').forEach((b) =>
+      b.addEventListener('click', async () => {
+        const perfil = activo();
+        const id = b.dataset.activarHeroe as IdHeroe | undefined;
+        if (!perfil || !id) return;
+        if (estado.vista === 'reto' || estado.vista === 'repaso-reto') return ir('equipo', '', 'No puedes cambiar el héroe activo durante un reto en curso.');
+        const resultado = activarHeroe(perfil, id);
+        if (!resultado.ok) return ir('equipo', '', resultado.mensaje);
+        const guardado = await guardarPerfil(resultado.valor);
+        if (!guardado.ok) return ir('equipo', '', guardado.mensaje);
+        estado.perfiles = estado.perfiles.map((x) => (x.id === perfil.id ? resultado.valor : x));
+        ir('equipo', `${heroePorId(id).nombre} es ahora tu héroe activo.`);
+      }),
+    );
     raiz.querySelectorAll<HTMLButtonElement>('[data-crear]').forEach((b) =>
       b.addEventListener('click', () => {
         if (estado.perfiles.length >= MAX_PERFILES) return ir('selector', '', 'Ya hay 5 perfiles.');

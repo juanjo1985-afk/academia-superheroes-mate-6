@@ -43,7 +43,7 @@ describe('S5 corazones y repaso', () => {
     };
     delete antiguo.erroresPendientes;
     const migrado = migrarPerfil(antiguo);
-    expect(migrado?.versionEsquema).toBe(4);
+    expect(migrado?.versionEsquema).toBe(5);
     expect(migrado?.corazones).toMatchObject({ actuales: 3, maximos: 5 });
     expect(migrado?.erroresPendientes).toEqual([]);
   });

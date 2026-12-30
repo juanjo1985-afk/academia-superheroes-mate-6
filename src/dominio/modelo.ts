@@ -1,5 +1,5 @@
-export const VERSION_ESQUEMA = 4 as const;
-export const VERSION_EXPORTACION = 4 as const;
+export const VERSION_ESQUEMA = 5 as const;
+export const VERSION_EXPORTACION = 5 as const;
 
 export type IdZona = 'zona-1' | 'zona-2' | 'zona-3' | 'zona-4' | 'zona-5' | 'zona-6';
 export type IdHeroe = 'voltix' | 'fractia' | 'quantor' | 'metron' | 'geometrix' | 'nebula';
@@ -104,6 +104,8 @@ export interface PerfilAlumno {
   zonasAbiertas: IdZona[];
   economia: Economia;
   heroes: Record<IdHeroe, HeroeEstado>;
+  /** S6: único héroe activo; null si aún no hay ninguno reclutado. */
+  heroeActivo: IdHeroe | null;
   villanos: Record<IdVillano, VillanoEstado>;
   omega: OmegaEstado;
   marcasDiarias: MarcasDiarias;
@@ -170,6 +172,7 @@ export function crearPerfilSintetico(ahora = new Date()): PerfilAlumno {
       creditosEnergia: 0,
       operacionesAplicadas: [],
     },
+    heroeActivo: null,
     heroes: Object.fromEntries(
       heroes.map((id) => [id, { id, reclutado: false, reclutadoEn: null }]),
     ) as Record<IdHeroe, HeroeEstado>,
@@ -223,6 +226,7 @@ function esPerfil(valor: unknown): valor is PerfilAlumno {
     Array.isArray(valor.zonasAbiertas) &&
     esObjeto(valor.economia) &&
     esObjeto(valor.heroes) &&
+    (valor.heroeActivo === null || heroes.includes(valor.heroeActivo as IdHeroe)) &&
     esObjeto(valor.villanos) &&
     esObjeto(valor.omega) &&
     esObjeto(valor.marcasDiarias) &&
@@ -238,17 +242,26 @@ export function migrarPerfil(valor: unknown): PerfilAlumno | null {
   if (copia.versionEsquema === 1) {
     copia.avatar = { base: 'heroe', peinado: 'corto', tonoPiel: 2, traje: 'azul' };
   }
-  if (copia.versionEsquema === 1 || copia.versionEsquema === 2 || copia.versionEsquema === 3) {
+  const versionOriginal = copia.versionEsquema as number;
+  if ([1, 2, 3, 4].includes(versionOriginal)) {
     copia.versionEsquema = VERSION_ESQUEMA;
     if (!Array.isArray(copia.zonasAbiertas)) copia.zonasAbiertas = ['zona-1'];
     if (!Array.isArray(copia.erroresPendientes)) copia.erroresPendientes = [];
     // S5: máximo pasa de 3 a 5 conservando los corazones perdidos.
-    if (esObjeto(copia.corazones)) {
+    if (versionOriginal <= 3 && esObjeto(copia.corazones)) {
       const actuales = typeof copia.corazones.actuales === 'number' ? copia.corazones.actuales : 3;
       const maximos = typeof copia.corazones.maximos === 'number' ? copia.corazones.maximos : 3;
       copia.corazones.maximos = 5;
       copia.corazones.actuales = Math.max(0, Math.min(5, actuales + (5 - maximos)));
     }
+    // S6: héroe activo; si no consta reclutado, ninguno.
+    const activo = copia.heroeActivo as IdHeroe | null;
+    const heroesObj = esObjeto(copia.heroes) ? copia.heroes : {};
+    const estadoActivo = activo ? heroesObj[activo] : null;
+    copia.heroeActivo =
+      activo && heroes.includes(activo) && esObjeto(estadoActivo) && estadoActivo.reclutado === true
+        ? activo
+        : null;
   }
   return esPerfil(copia) ? (copia as unknown as PerfilAlumno) : null;
 }
