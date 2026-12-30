@@ -41,7 +41,7 @@ Alcance: Chromium automatizado local. No probado: lector de pantalla, dispositiv
 | 16 | Banco inventariado no validado | Parcial | 440 registros y plan; responsable docente formal pendiente |
 | 17 | Oleadas UX y standby | Cumplido | `docs/ux-accesibilidad.md`; accesorios excluidos |
 | 18 | Riesgos, decisiones y trazabilidad | Cumplido | Documentos actualizados |
-| 19 | Firma PO/QA | Pendiente | Juanjo debe aceptar o registrar reservas tras ver recorrido |
+| 19 | Firma PO/QA | Cumplido | Juanjo aceptó S0 el 30 dic 2026 y pidió preparar decisiones de S1 |
 | 20 | S1 listo sin bloqueos | Parcial | Base lista; faltan decisiones de perfiles/PIN y responsables |
 
 ## GitHub
@@ -55,4 +55,4 @@ Alcance: Chromium automatizado local. No probado: lector de pantalla, dispositiv
 
 ## Dictamen de cierre
 
-S0 queda técnicamente construido, probado localmente, subido a GitHub y con CI verde. Criterios: 15 cumplidos, 4 parciales y 1 pendiente, la firma o aceptación de Juanjo tras el recorrido HTML. No se empieza S1 en esta entrega.
+S0 queda técnicamente construido, probado localmente, subido a GitHub y con CI verde. Criterios: 16 cumplidos y 4 parciales. Juanjo aceptó S0 el 30 dic 2026 y pidió preparar las decisiones de S1 una a una; S1 no empieza hasta cerrarlas y autorizarlo.
