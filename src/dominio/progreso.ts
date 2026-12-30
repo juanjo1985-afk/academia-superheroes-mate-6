@@ -13,6 +13,7 @@ export interface ResumenProgreso {
   estrellasSaldo: number;
   estrellasHistoricas: number;
   creditosEnergia: number;
+  villanosGanados: number;
 }
 
 export function resumenProgreso(perfil: PerfilAlumno): ResumenProgreso {
@@ -30,5 +31,6 @@ export function resumenProgreso(perfil: PerfilAlumno): ResumenProgreso {
     estrellasSaldo: perfil.economia.estrellasSaldo,
     estrellasHistoricas: perfil.economia.estrellasHistoricas,
     creditosEnergia: perfil.economia.creditosEnergia,
+    villanosGanados: Object.values(perfil.villanos).filter((v) => v.derrotado).length,
   };
 }

@@ -100,3 +100,15 @@ Todas las decisiones siguientes fueron tomadas por Juanjo el **30 de diciembre d
 | D-S6-04 | Cambiar activo cuando quiera | «Cambiar activo cuando quiera» | Implementada fuera de reto |
 | D-S6-05 | Imágenes pendientes agrupadas sin entregadas | «Agrupalas con el prompt y las que quedan, no las ya entregadas» | 18 pendientes S3-S6 |
 | D-S6-06 | Empezar S6 | «Autorizoo S6» | Autorizada |
+
+## Decisiones S7, 30 de diciembre de 2026
+
+| ID | Decisión | Texto | Estado |
+|---|---|---|---|
+| D-S7-01 | Villano al completar zona | «Villano al completar zona» | Implementada |
+| D-S7-02 | Combate de 10 preguntas | «Combate de 10 preguntas» | Implementada, mayoría 6 |
+| D-S7-03 | Igual que reto: 3 intentos y corazones | «Igual que reto: 3 intentos y corazones» | Implementada con habilidades |
+| D-S7-04 | Ganar: estrella y créditos | «Ganar: estrella y créditos» | Implementada, estrella única |
+| D-S7-05 | Repetir: créditos reducidos | «Repetir: créditos reducidos» | Implementada, sin estrella nueva |
+| D-S7-06 | Imágenes agrupadas con prompt | «Agrupa imágenes con prompt» | 26 pendientes S3-S7 |
+| D-S7-07 | Empezar S7 | «Autorizo s7» | Autorizada |

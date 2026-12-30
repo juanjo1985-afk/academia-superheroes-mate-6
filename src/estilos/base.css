@@ -216,3 +216,16 @@ body.movimiento-reducido *, body.movimiento-reducido *::before, body.movimiento-
 .heroe-cuerpo { padding:1rem; display:grid; gap:.55rem; align-content:start; }
 .heroe-cuerpo h3, .heroe-cuerpo p { margin:0; }
 .heroe-activo { font-weight:700; }
+
+/* S7 villanos */
+.villanos-vista { background-image:var(--fondo-villanos); background-size:cover; background-position:center; border-radius:1.2rem; padding:clamp(1rem,3vw,2rem); }
+@media (max-width:760px) { .villanos-vista { background-image:var(--fondo-villanos-movil); } }
+.villanos { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:1rem; margin:1.5rem 0; }
+.villano-tarjeta { border:2px solid var(--borde); border-radius:1.2rem; overflow:hidden; background:#fff; display:grid; }
+.villano-tarjeta.ganado { border-color:#2e9e5b; box-shadow:0 0 0 3px rgb(46 158 91 / .3); }
+.villano-tarjeta.bloqueado { opacity:.75; }
+.villano-imagen { width:100%; height:300px; object-fit:contain; object-position:bottom; background:linear-gradient(180deg,#f3eaff,#fff7df); }
+.villano-pendiente { display:grid; place-items:center; align-content:center; gap:.35rem; color:#31506f; }
+.villano-pendiente span { font-size:5rem; }
+.villano-cuerpo { padding:1rem; display:grid; gap:.55rem; align-content:start; }
+.villano-cuerpo h3, .villano-cuerpo p { margin:0; }

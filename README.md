@@ -2,9 +2,9 @@
 
 Aplicación web educativa de Matemáticas de 6.º en desarrollo incremental S0-S10.
 
-## Estado actual: Sprint 6
+## Estado actual: Sprint 7
 
-Este repositorio contiene perfiles y PIN de adulto de S1, mapa y zonas S2, motor matemático S3, progreso y economía S4 y corazones y repaso S5 y héroes S6: 6 héroes por 2 estrellas, 1 activo cambiable fuera de reto, habilidades Voltix máximo 6 corazones, Fractia +2 en primer repaso diario, Quantor +50 % créditos, Metrón recuperación 45 minutos, Geometrix evita 1 pérdida al día y Nébula pista extra. Integradas las 8 imágenes de S2 (fondo del mapa y zonas 1-6) y fondo del reto escritorio/móvil, acierto y fallo amable de S3; huecos para las 18 imágenes pendientes de S3-S6. Todavía **no** contiene villanos ni Omega Prime; llegan en S7-S8 y no se fingen.
+Este repositorio contiene perfiles y PIN de adulto de S1, mapa y zonas S2, motor matemático S3, progreso y economía S4 y corazones y repaso S5, héroes S6 y villanos S7: 6 héroes por 2 estrellas con 1 activo y habilidades, y 6 villanos desbloqueados al completar cada zona, combate de 10 preguntas con mayoría, 3 intentos y corazones, estrella única y créditos, repetición con créditos reducidos. Integradas las 8 imágenes de S2 (fondo del mapa y zonas 1-6) y fondo del reto escritorio/móvil, acierto y fallo amable de S3; huecos para las 26 imágenes pendientes de S3-S7. Todavía **no** contiene Omega Prime; llega en S8 y no se finge.
 
 El motor de accesorios y personalizaciones está **en standby** por decisión de Juanjo.
 
@@ -23,7 +23,7 @@ Comprobación completa local:
 npm run check
 ```
 
-Eso ejecuta tipos, pruebas unitarias, build de producción y E2E de perfiles, PIN, recuperación, panel, mapa, zonas, gasto de estrellas, corazones, repaso y héroes. No sustituye prueba con lector de pantalla, dispositivos reales, alumnado ni validación docente.
+Eso ejecuta tipos, pruebas unitarias, build de producción y E2E de perfiles, PIN, recuperación, panel, mapa, zonas, gasto de estrellas, corazones, repaso, héroes y villanos. No sustituye prueba con lector de pantalla, dispositivos reales, alumnado ni validación docente.
 
 ## Estructura
 

@@ -1,5 +1,5 @@
-export const VERSION_ESQUEMA = 5 as const;
-export const VERSION_EXPORTACION = 5 as const;
+export const VERSION_ESQUEMA = 6 as const;
+export const VERSION_EXPORTACION = 6 as const;
 
 export type IdZona = 'zona-1' | 'zona-2' | 'zona-3' | 'zona-4' | 'zona-5' | 'zona-6';
 export type IdHeroe = 'voltix' | 'fractia' | 'quantor' | 'metron' | 'geometrix' | 'nebula';
@@ -54,6 +54,8 @@ export interface VillanoEstado {
   derrotado: boolean;
   derrotadoEn: string | null;
   recompensaAplicada: boolean;
+  /** S7: combates jugados contra este villano. */
+  combates: number;
 }
 
 export interface OmegaEstado {
@@ -179,7 +181,7 @@ export function crearPerfilSintetico(ahora = new Date()): PerfilAlumno {
     villanos: Object.fromEntries(
       villanos.map(([id, zona]) => [
         id,
-        { id, zona, derrotado: false, derrotadoEn: null, recompensaAplicada: false },
+        { id, zona, derrotado: false, derrotadoEn: null, recompensaAplicada: false, combates: 0 },
       ]),
     ) as Record<IdVillano, VillanoEstado>,
     omega: {
@@ -243,7 +245,7 @@ export function migrarPerfil(valor: unknown): PerfilAlumno | null {
     copia.avatar = { base: 'heroe', peinado: 'corto', tonoPiel: 2, traje: 'azul' };
   }
   const versionOriginal = copia.versionEsquema as number;
-  if ([1, 2, 3, 4].includes(versionOriginal)) {
+  if ([1, 2, 3, 4, 5].includes(versionOriginal)) {
     copia.versionEsquema = VERSION_ESQUEMA;
     if (!Array.isArray(copia.zonasAbiertas)) copia.zonasAbiertas = ['zona-1'];
     if (!Array.isArray(copia.erroresPendientes)) copia.erroresPendientes = [];
@@ -262,6 +264,17 @@ export function migrarPerfil(valor: unknown): PerfilAlumno | null {
       activo && heroes.includes(activo) && esObjeto(estadoActivo) && estadoActivo.reclutado === true
         ? activo
         : null;
+    // S7: combates por villano; se completa cualquier villano ausente.
+    const villanosObj = esObjeto(copia.villanos) ? copia.villanos : {};
+    for (const [idVillano, zonaVillano] of villanos) {
+      const estado = villanosObj[idVillano];
+      if (!esObjeto(estado)) {
+        villanosObj[idVillano] = { id: idVillano, zona: zonaVillano, derrotado: false, derrotadoEn: null, recompensaAplicada: false, combates: 0 };
+      } else if (typeof estado.combates !== 'number') {
+        estado.combates = estado.derrotado === true ? 1 : 0;
+      }
+    }
+    copia.villanos = villanosObj;
   }
   return esPerfil(copia) ? (copia as unknown as PerfilAlumno) : null;
 }

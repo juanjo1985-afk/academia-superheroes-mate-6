@@ -82,7 +82,7 @@ test('S1 teclado y movimiento reducido', async ({ page }) => {
   await page.goto('/');
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'Saltar al contenido' })).toBeFocused();
-  await page.getByRole('button', { name: 'Ruta S7-S10' }).click();
+  await page.getByRole('button', { name: 'Ruta S8-S10' }).click();
   await expect(page.getByRole('heading', { name: 'Qué viene después' })).toBeVisible();
   await expect(page.getByText('Accesorios y personalizaciones siguen en standby.')).toBeVisible();
 });
@@ -265,4 +265,67 @@ test('S6 equipo: recluta por 2 estrellas, cambia activo y persiste', async ({ pa
   await page.reload();
   await page.getByRole('button', { name: 'Entrar como Nova' }).click();
   await expect(page.getByText(/Héroe activo: Quantor/)).toBeVisible();
+});
+
+test('S7 villano bloqueado, combate ganado con estrella y persiste', async ({ page }) => {
+  await crearPrimerPerfil(page);
+  await page.getByRole('button', { name: 'Villanos', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Villanos de zona' })).toBeVisible();
+  await expect(page.getByText('0 de 6 ganados')).toBeVisible();
+  await page.locator('[data-villano="caos-numerico"]').click();
+  await expect(page.getByRole('heading', { name: /Caos Numérico/ })).toBeVisible();
+  await expect(page.getByText(/Bloqueado: completa los 11 temas/)).toBeVisible();
+
+  // Estado sintético: zona 1 completada para desbloquear al villano.
+  await page.evaluate(async () => {
+    const bd = await new Promise<IDBDatabase>((resolve, reject) => {
+      const q = indexedDB.open('academia-superheroes-mate-6', 2);
+      q.onsuccess = () => resolve(q.result); q.onerror = () => reject(q.error);
+    });
+    const perfiles = await new Promise<any[]>((resolve, reject) => {
+      const q = bd.transaction('perfiles').objectStore('perfiles').getAll();
+      q.onsuccess = () => resolve(q.result); q.onerror = () => reject(q.error);
+    });
+    for (let i = 1; i <= 11; i += 1) {
+      const codigo = `MAT-${String(i).padStart(2, '0')}`;
+      perfiles[0].progresoTemas[codigo] = {
+        codigoMat: codigo, estado: 'completado', intentos: 10, aciertos: 10,
+        estrellaGanada: true, actualizadoEn: new Date().toISOString(),
+      };
+    }
+    await new Promise<void>((resolve, reject) => {
+      const tx = bd.transaction('perfiles', 'readwrite');
+      tx.objectStore('perfiles').put(perfiles[0]);
+      tx.oncomplete = () => resolve(); tx.onerror = () => reject(tx.error);
+    });
+    bd.close();
+  });
+  await page.reload();
+  await page.getByRole('button', { name: 'Entrar como Nova' }).click();
+  await expect(page.getByText(/Caos Numérico.*Disponible/)).toBeVisible();
+  await page.getByRole('button', { name: 'Villanos', exact: true }).click();
+  await page.locator('[data-villano="caos-numerico"]').click();
+  await expect(page.getByText(/Disponible/)).toBeVisible();
+  await page.getByRole('button', { name: 'Empezar el combate' }).click();
+  await expect(page.getByRole('heading', { name: 'Contra Caos Numérico' })).toBeVisible();
+  await expect(page.getByText('Pregunta 1 de 10')).toBeVisible();
+  await page.getByLabel('Tu respuesta').fill('999');
+  await page.getByRole('button', { name: 'Comprobar respuesta' }).click();
+  await expect(page.getByText(/−1 corazón; te quedan 4/)).toBeVisible();
+  const respuestas = ['7000', '8,38', '34', '−5 < −2 < 0 < +1', '31,55', '102', '8, resto 1', '256', '6, 12, 18, 24, 30.', 'sí; no divisible por 2, 3 o 5 (basta probar primos hasta √31).'];
+  for (const [indice, respuesta] of respuestas.entries()) {
+    await page.getByLabel('Tu respuesta').fill(respuesta);
+    await page.getByRole('button', { name: 'Comprobar respuesta' }).click();
+    await expect(page.getByText('¡Correcto! Buen golpe al villano.')).toBeVisible();
+    await page.getByRole('button', { name: indice === respuestas.length - 1 ? 'Ver resultado del combate' : 'Siguiente pregunta' }).click();
+  }
+  await expect(page.getByRole('heading', { name: /Caos Numérico derrotado/ })).toBeVisible();
+  await expect(page.getByText('Has acertado 10 de 10.')).toBeVisible();
+  await expect(page.getByText('⭐ +1 estrella')).toBeVisible();
+  await expect(page.getByText(/Villanos ganados: 1 de 6/)).toBeVisible();
+  await page.reload();
+  await page.getByRole('button', { name: 'Entrar como Nova' }).click();
+  await expect(page.getByText(/Caos Numérico.*Ganado/)).toBeVisible();
+  await page.getByRole('button', { name: 'Mi progreso' }).click();
+  await expect(page.getByText('1 de 6 ganados')).toBeVisible();
 });
