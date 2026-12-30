@@ -82,7 +82,7 @@ test('S1 teclado y movimiento reducido', async ({ page }) => {
   await page.goto('/');
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'Saltar al contenido' })).toBeFocused();
-  await page.getByRole('button', { name: 'Ruta S3-S10' }).click();
+  await page.getByRole('button', { name: 'Ruta S4-S10' }).click();
   await expect(page.getByRole('heading', { name: 'Qué viene después' })).toBeVisible();
   await expect(page.getByText('Accesorios y personalizaciones siguen en standby.')).toBeVisible();
 });
@@ -95,7 +95,7 @@ test('S2 mapa, zona, temas en orden y gasto de estrellas', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Centro de Poder Numérico' })).toBeVisible();
   await expect(page.getByText('0 % · 0 de 11 temas completados.')).toBeVisible();
   await page.getByRole('button', { name: 'Empezar MAT-01' }).click();
-  await expect(page.getByText('El reto llega en S3')).toBeVisible();
+  await expect(page.getByText('Explicación breve')).toBeVisible();
   await page.getByRole('button', { name: 'Volver al mapa' }).click();
 
   // Saldo sintético de prueba: ganar estrellas es S4.
@@ -132,4 +132,30 @@ test('S2 mapa, zona, temas en orden y gasto de estrellas', async ({ page }) => {
   await page.getByRole('button', { name: 'Entrar como Nova' }).click();
   await expect(page.getByText('⭐ 5 estrellas')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Entrar en Laboratorio de Fracciones' })).toBeVisible();
+});
+
+test('S3 reto con intentos, ayuda, mayoría y estrella', async ({ page }) => {
+  await crearPrimerPerfil(page);
+  await page.getByRole('button', { name: 'Entrar en Centro de Poder Numérico' }).click();
+  await page.getByRole('button', { name: 'Empezar MAT-01' }).click();
+  await expect(page.getByText('Explicación breve')).toBeVisible();
+  await page.getByRole('button', { name: 'Empezar el reto' }).click();
+  await expect(page.getByText('Pregunta 1 de 10')).toBeVisible();
+  await page.getByLabel('Tu respuesta').fill('999');
+  await page.getByRole('button', { name: 'Comprobar respuesta' }).click();
+  await expect(page.getByText(/Te quedan 2 intentos/)).toBeVisible();
+  await expect(page.getByText(/Pista suave/)).toBeVisible();
+  const respuestas = ['7000', '6.000 + 40 + 0,2 + 0,008', '3,09 < 3,109 < 3,9', 'No: 0,45 < 0,50.', '6000', '8.000 + 30 + 0,4 + 0,006.', '2,053 < 2,305 < 2,35.', '80000', '700.000 + 9.000 + 300 + 6', '90.099 < 90.909 < 99.009'];
+  for (const [indice, respuesta] of respuestas.entries()) {
+    await page.getByLabel('Tu respuesta').fill(respuesta);
+    await page.getByRole('button', { name: 'Comprobar respuesta' }).click();
+    await expect(page.getByText('¡Correcto! Buen trabajo.')).toBeVisible();
+    await page.getByRole('button', { name: indice === respuestas.length - 1 ? 'Ver resultado' : 'Siguiente pregunta' }).click();
+  }
+  await expect(page.getByRole('heading', { name: '¡Tema completado!' })).toBeVisible();
+  await expect(page.getByText('Has acertado 10 de 10.')).toBeVisible();
+  await expect(page.getByText('⭐ +1 estrella')).toBeVisible();
+  await page.getByRole('button', { name: 'Volver a la zona' }).click();
+  await expect(page.getByText('9 % · 1 de 11 temas completados.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Empezar MAT-02' })).toBeVisible();
 });

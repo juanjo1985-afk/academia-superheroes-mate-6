@@ -176,3 +176,16 @@ body.movimiento-reducido *, body.movimiento-reducido *::before, body.movimiento-
 .tema.completado { border-color:#047857; }
 .sr-solo { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
 @media (max-width:640px) { .tema { grid-template-columns:1fr; } .mapa-cabecera { align-items:flex-start; } }
+
+/* S3 motor matemático */
+.pregunta h3 { font-size:1.35rem; }
+.chips-columna { display:grid; gap:.6rem; }
+.chips-columna label { cursor:pointer; }
+.chips-columna input { position:absolute; opacity:0; }
+.chips-columna span { display:flex; min-height:52px; align-items:center; border:2px solid var(--azul); border-radius:1rem; padding:.7rem 1rem; background:#fff; font-weight:700; }
+.chips-columna input:checked + span { background:var(--azul); color:#fff; }
+.chips-columna input:focus-visible + span { outline:4px solid var(--foco); outline-offset:3px; }
+.ayudas { border:2px dashed var(--dorado); background:#fff7db; border-radius:1rem; padding:1rem; margin-top:1rem; }
+.resultado-imagen { width:160px; height:160px; object-fit:contain; display:grid; place-items:center; align-content:center; gap:.25rem; margin:1rem auto; }
+.resultado-pendiente span { font-size:4rem; line-height:1; }
+.resultado-pendiente small { font-weight:900; letter-spacing:.06em; text-transform:uppercase; color:var(--texto-suave); }

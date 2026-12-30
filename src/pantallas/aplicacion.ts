@@ -1,5 +1,8 @@
 import { IMAGENES } from '../activos/imagenes';
 import { IMAGENES_ZONA } from '../activos/imagenes-s2';
+import { IMAGEN_ACIERTO, IMAGEN_FALLO, IMAGEN_TEMA_COMPLETADO } from '../activos/imagenes-s3';
+import { ejerciciosDeTema } from '../dominio/ejercicios';
+import { MAX_INTENTOS, ayudasProgresivas, cerrarSesion, esCorrecta, mayoria, type ResultadoSesion } from '../dominio/motor';
 import { avatarHtml, descripcionAvatar } from '../componentes/avatar';
 import {
   borrarPerfil,
@@ -28,7 +31,7 @@ import {
   type ConfigAdulto,
 } from '../dominio/seguridad';
 
-type Vista = 'selector' | 'editor' | 'pin-inicial' | 'clave' | 'pin' | 'recuperar' | 'pin-nuevo' | 'panel' | 'mapa' | 'zona' | 'tema' | 'ruta';
+type Vista = 'selector' | 'editor' | 'pin-inicial' | 'clave' | 'pin' | 'recuperar' | 'pin-nuevo' | 'panel' | 'mapa' | 'zona' | 'tema' | 'reto' | 'resultado' | 'ruta';
 type AccionSensible = { tipo: 'borrar' | 'reiniciar'; perfil: PerfilAlumno; paso: 1 | 2 };
 
 interface Estado {
@@ -50,6 +53,8 @@ interface Estado {
   zonaId: IdZona;
   temaCodigo: string | null;
   abrirZonaId: IdZona | null;
+  sesion: { codigoMat: string; indice: number; intentosPregunta: number; intentosTotal: number; aciertos: number; feedback: string; feedbackOk: boolean | null; mostrarSolucion: boolean } | null;
+  resultado: ResultadoSesion | null;
 }
 
 const avatarDefecto: AvatarPerfil = { base: 'heroe', peinado: 'corto', tonoPiel: 2, traje: 'azul' };
@@ -79,6 +84,8 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
     zonaId: 'zona-1',
     temaCodigo: null,
     abrirZonaId: null,
+    sesion: null,
+    resultado: null,
   };
 
   const activo = () => estado.perfiles.find((p) => p.id === estado.activoId) ?? null;
@@ -93,13 +100,13 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
     return `<header class="cabecera">
       <img class="escudo" src="${IMAGENES.escudo}" alt="Escudo hexagonal de la Academia con una A dorada" />
       <div><p class="marca">Academia de Superhéroes</p><h1>Mate 6.º</h1>
-      <p>Sprint 2 · Mapa y zonas. Sin cuentas: todo queda en este dispositivo.</p></div>
+      <p>Sprint 3 · Motor matemático. Sin cuentas: todo queda en este dispositivo.</p></div>
     </header>
     <nav class="nav" aria-label="Navegación principal">
       <button type="button" data-nav="selector" ${estado.vista === 'selector' ? 'aria-current="page"' : ''}>Perfiles</button>
-      ${estado.activoId ? `<button type="button" data-nav="mapa" ${['mapa','zona','tema'].includes(estado.vista) ? 'aria-current="page"' : ''}>Mapa</button>` : ''}
+      ${estado.activoId ? `<button type="button" data-nav="mapa" ${['mapa','zona','tema','reto','resultado'].includes(estado.vista) ? 'aria-current="page"' : ''}>Mapa</button>` : ''}
       <button type="button" data-nav="panel">Panel de adulto</button>
-      <button type="button" data-nav="ruta" ${estado.vista === 'ruta' ? 'aria-current="page"' : ''}>Ruta S3-S10</button>
+      <button type="button" data-nav="ruta" ${estado.vista === 'ruta' ? 'aria-current="page"' : ''}>Ruta S4-S10</button>
     </nav>`;
   }
 
@@ -300,18 +307,81 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
     </section>`;
   }
 
+  function imagenResultado(tipo: 'acierto' | 'fallo' | 'completado'): string {
+    const imagen = tipo === 'acierto' ? IMAGEN_ACIERTO : tipo === 'fallo' ? IMAGEN_FALLO : IMAGEN_TEMA_COMPLETADO;
+    const icono = tipo === 'acierto' ? '🎉' : tipo === 'fallo' ? '💪' : '⭐';
+    const alt = tipo === 'acierto' ? 'Acierto' : tipo === 'fallo' ? 'A intentarlo otra vez' : 'Tema completado con estrella';
+    if (imagen.src) return `<img class="resultado-imagen" src="${imagen.src}" alt="${alt}" />`;
+    return `<div class="resultado-imagen resultado-pendiente" role="img" aria-label="${alt}. Imagen pendiente de entregar"><span aria-hidden="true">${icono}</span><small>Imagen pendiente</small></div>`;
+  }
+
   function vistaTema(): string {
     const p = activo();
     if (!p) return vistaSelector();
     const zona = zonaPorId(estado.zonaId);
     const tema = zona.temas.find((t) => t.codigo === estado.temaCodigo) ?? zona.temas[0]!;
+    const ejercicios = ejerciciosDeTema(tema.codigo);
+    const completado = p.progresoTemas[tema.codigo]?.estado === 'completado';
     return `<section aria-labelledby="titulo-vista">
-      <p class="eyebrow">${esc(zona.nombre)} · ${tema.codigo}</p>
+      <p class="eyebrow">${esc(zona.nombre)} · ${tema.codigo}${completado ? ' · ✓ Completado' : ''}</p>
       <h2 id="titulo-vista" tabindex="-1">${esc(tema.titulo)}</h2>${avisos()}
-      <article class="tarjeta"><h3>El reto llega en S3</h3>
-      <p>En S2 el mapa, las zonas y el orden de temas ya funcionan. Los ejercicios, las ayudas y la corrección se implementan en el Sprint 3, así que aquí no se finge ningún reto.</p></article>
-      <div class="acciones"><button type="button" data-zona="${zona.id}">Volver a la zona</button>
+      <article class="tarjeta"><h3>Explicación breve</h3>
+      <p>En este tema trabajarás <strong>${esc(tema.titulo.toLocaleLowerCase('es'))}</strong>. Lee cada enunciado despacio, subraya los datos, piensa qué te piden y comprueba si tu respuesta tiene sentido antes de enviarla.</p>
+      <p class="nota">Explicación provisional del banco bruto no validado; la teoría completa validada llega con la revisión docente.</p></article>
+      <article class="tarjeta"><h3>El reto</h3>
+      <p>${ejercicios.length} preguntas · ${MAX_INTENTOS} intentos por pregunta · ayuda progresiva en cada fallo.</p>
+      <p>Completa el tema acertando la mayoría: al menos <strong>${mayoria(ejercicios.length)} de ${ejercicios.length}</strong>. Al completarlo ganas <strong>1 estrella</strong>, una sola vez.</p></article>
+      <div class="acciones"><button class="accion" type="button" data-empezar-reto>Empezar el reto</button>
+      <button type="button" data-zona="${zona.id}">Volver a la zona</button>
       <button type="button" data-nav="mapa">Volver al mapa</button></div>
+    </section>`;
+  }
+
+  function vistaReto(): string {
+    const p = activo();
+    if (!p || !estado.sesion) return vistaMapa();
+    const zona = zonaPorId(estado.zonaId);
+    const tema = zona.temas.find((t) => t.codigo === estado.sesion!.codigoMat) ?? zona.temas[0]!;
+    const ejercicios = ejerciciosDeTema(tema.codigo);
+    const ejercicio = ejercicios[estado.sesion.indice]!;
+    const ayudas = ayudasProgresivas(ejercicio).slice(0, estado.sesion.intentosPregunta);
+    const resuelta = estado.sesion.feedbackOk === true || estado.sesion.mostrarSolucion;
+    const opciones = ejercicio.opciones
+      ? `<fieldset class="opciones"><legend>Elige una respuesta</legend><div class="chips-columna">${ejercicio.opciones.map((opcion) => `<label><input type="radio" name="respuesta" value="${esc(opcion)}" ${resuelta ? 'disabled' : ''} /> <span>${esc(opcion)}</span></label>`).join('')}</div></fieldset>`
+      : `<label class="campo">Tu respuesta<input name="respuesta" autocomplete="off" ${resuelta ? 'disabled' : ''} /></label>`;
+    return `<section aria-labelledby="titulo-vista">
+      <p class="eyebrow">${tema.codigo} · Pregunta ${estado.sesion.indice + 1} de ${ejercicios.length}</p>
+      <h2 id="titulo-vista" tabindex="-1">${esc(tema.titulo)}</h2>
+      ${barraProgreso(Math.round((estado.sesion.indice / ejercicios.length) * 100), `Progreso del reto: pregunta ${estado.sesion.indice + 1} de ${ejercicios.length}`)}
+      <p>Aciertos: <strong>${estado.sesion.aciertos}</strong> · Intentos en esta pregunta: <strong>${estado.sesion.intentosPregunta} de ${MAX_INTENTOS}</strong></p>
+      <article class="tarjeta pregunta"><h3>${esc(ejercicio.enunciado)}</h3>
+      <form id="form-reto">${opciones}
+      ${resuelta ? '' : '<button class="accion" type="submit">Comprobar respuesta</button>'}</form>
+      ${estado.sesion.feedback ? `<div class="${estado.sesion.feedbackOk ? 'resultado' : 'error'}" role="${estado.sesion.feedbackOk ? 'status' : 'alert'}">${estado.sesion.feedbackOk ? imagenResultado('acierto') : imagenResultado('fallo')}<p>${esc(estado.sesion.feedback)}</p></div>` : ''}
+      ${ayudas.length && !resuelta ? `<div class="ayudas"><h4>Ayudas</h4><ol>${ayudas.map((a) => `<li>${esc(a)}</li>`).join('')}</ol></div>` : ''}
+      ${estado.sesion.mostrarSolucion ? `<p class="resultado">Respuesta correcta: <strong>${esc(ejercicio.respuesta)}</strong></p>` : ''}
+      ${resuelta ? `<p><button class="accion" type="button" data-siguiente>${estado.sesion.indice + 1 >= ejercicios.length ? 'Ver resultado' : 'Siguiente pregunta'}</button></p>` : ''}
+      </article>
+      <p><button type="button" data-zona="${zona.id}">Salir del reto</button></p>
+    </section>`;
+  }
+
+  function vistaResultado(): string {
+    const p = activo();
+    if (!p || !estado.resultado || !estado.sesion) return vistaMapa();
+    const zona = zonaPorId(estado.zonaId);
+    const tema = zona.temas.find((t) => t.codigo === estado.sesion!.codigoMat) ?? zona.temas[0]!;
+    const r = estado.resultado;
+    return `<section aria-labelledby="titulo-vista">
+      <p class="eyebrow">${tema.codigo} · Resultado</p>
+      <h2 id="titulo-vista" tabindex="-1">${r.completado ? '¡Tema completado!' : 'Casi, a reforzar'}</h2>${avisos()}
+      ${r.completado ? imagenResultado('completado') : imagenResultado('fallo')}
+      <p class="intro">Has acertado <strong>${r.aciertos} de ${r.total}</strong>. ${r.completado ? `Necesitabas ${mayoria(r.total)}.` : `Necesitas ${mayoria(r.total)} para completar el tema; repítelo cuando quieras.`}</p>
+      ${r.estrellaNueva ? '<p class="saldo">⭐ +1 estrella</p>' : r.completado ? '<p>La estrella de este tema ya la tenías; no se duplica.</p>' : ''}
+      <p>Saldo actual: <strong>⭐ ${p.economia.estrellasSaldo} estrellas</strong></p>
+      <div class="acciones"><button class="accion" type="button" data-zona="${zona.id}">Volver a la zona</button>
+      <button type="button" data-nav="mapa">Volver al mapa</button>
+      <button type="button" data-tema="${tema.codigo}">Repetir tema</button></div>
     </section>`;
   }
 
@@ -319,8 +389,8 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
     const filas: Array<[string, string, string]> = [
       ['S0', 'Gobierno y base técnica', 'Aceptado'],
       ['S1', 'Perfiles y PIN', 'Aceptado'],
-      ['S2', 'Mapa y zonas', 'Esta entrega'],
-      ['S3', 'Motor matemático', 'Futuro'],
+      ['S2', 'Mapa y zonas', 'Entregado'],
+      ['S3', 'Motor matemático', 'Esta entrega'],
       ['S4', 'Progreso y economía', 'Futuro'],
       ['S5', 'Corazones y repaso', 'Futuro'],
       ['S6', 'Héroes y habilidades', 'Futuro'],
@@ -379,9 +449,11 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       : estado.vista === 'mapa' ? vistaMapa()
       : estado.vista === 'zona' ? vistaZona()
       : estado.vista === 'tema' ? vistaTema()
+      : estado.vista === 'reto' ? vistaReto()
+      : estado.vista === 'resultado' ? vistaResultado()
       : vistaRuta();
     raiz.innerHTML = `${cabecera()}<main id="contenido" class="contenido">${contenido}</main>
-      <footer class="pie">Sprint 2 · Datos solo en este dispositivo · Código MIT · Imágenes y contenido no licenciados</footer>${dialogoSensible()}${dialogoAbrirZona()}`;
+      <footer class="pie">Sprint 3 · Datos solo en este dispositivo · Código MIT · Imágenes y contenido no licenciados</footer>${dialogoSensible()}${dialogoAbrirZona()}`;
     enlazar();
     if (estado.sensible || estado.abrirZonaId) {
       raiz.querySelector<HTMLElement>('.dialogo button, .dialogo input')?.focus();
@@ -460,6 +532,62 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
         ir('tema');
       }),
     );
+    raiz.querySelector<HTMLButtonElement>('[data-empezar-reto]')?.addEventListener('click', () => {
+      if (!estado.temaCodigo) return;
+      estado.sesion = { codigoMat: estado.temaCodigo, indice: 0, intentosPregunta: 0, intentosTotal: 0, aciertos: 0, feedback: '', feedbackOk: null, mostrarSolucion: false };
+      estado.resultado = null;
+      ir('reto');
+    });
+    const formReto = raiz.querySelector<HTMLFormElement>('#form-reto');
+    formReto?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!estado.sesion) return;
+      const ejercicios = ejerciciosDeTema(estado.sesion.codigoMat);
+      const ejercicio = ejercicios[estado.sesion.indice]!;
+      const respuesta = String(new FormData(formReto).get('respuesta') ?? '');
+      if (!respuesta.trim()) {
+        estado.sesion.feedback = 'Escribe o elige una respuesta antes de comprobar.';
+        estado.sesion.feedbackOk = false;
+        pintar(false);
+        return;
+      }
+      estado.sesion.intentosPregunta += 1;
+      estado.sesion.intentosTotal += 1;
+      if (esCorrecta(ejercicio, respuesta)) {
+        estado.sesion.aciertos += 1;
+        estado.sesion.feedbackOk = true;
+        estado.sesion.feedback = '¡Correcto! Buen trabajo.';
+      } else if (estado.sesion.intentosPregunta >= MAX_INTENTOS) {
+        estado.sesion.feedbackOk = false;
+        estado.sesion.mostrarSolucion = true;
+        estado.sesion.feedback = 'Se acabaron los intentos de esta pregunta. Mira la respuesta correcta y sigue.';
+      } else {
+        estado.sesion.feedbackOk = false;
+        estado.sesion.feedback = `No es correcto. Te quedan ${MAX_INTENTOS - estado.sesion.intentosPregunta} intentos; usa la ayuda.`;
+      }
+      pintar(false);
+      raiz.querySelector<HTMLElement>('[data-siguiente], #form-reto button')?.focus();
+    });
+    raiz.querySelector<HTMLButtonElement>('[data-siguiente]')?.addEventListener('click', async () => {
+      const perfil = activo();
+      if (!perfil || !estado.sesion) return;
+      const ejercicios = ejerciciosDeTema(estado.sesion.codigoMat);
+      if (estado.sesion.indice + 1 < ejercicios.length) {
+        estado.sesion.indice += 1;
+        estado.sesion.intentosPregunta = 0;
+        estado.sesion.feedback = '';
+        estado.sesion.feedbackOk = null;
+        estado.sesion.mostrarSolucion = false;
+        ir('reto');
+        return;
+      }
+      const cierre = cerrarSesion(perfil, estado.sesion.codigoMat, ejercicios.length, estado.sesion.aciertos, estado.sesion.intentosTotal);
+      const guardado = await guardarPerfil(cierre.perfil);
+      if (!guardado.ok) return ir('reto', '', guardado.mensaje);
+      estado.perfiles = estado.perfiles.map((x) => (x.id === perfil.id ? cierre.perfil : x));
+      estado.resultado = cierre.resultado;
+      ir('resultado');
+    });
     raiz.querySelectorAll<HTMLButtonElement>('[data-abrir-zona]').forEach((b) =>
       b.addEventListener('click', () => {
         estado.abrirZonaId = (b.dataset.abrirZona as IdZona) ?? null;

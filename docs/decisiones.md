@@ -54,3 +54,15 @@ Todas las decisiones siguientes fueron tomadas por Juanjo el **30 de diciembre d
 | D-S2-05 | Vista de zona con temas, estado y progreso | «Temas con estado y progreso» | Implementada |
 | D-S2-06 | Progreso con porcentaje y temas completados | «Porcentaje y temas completados» | Implementada |
 | D-S2-07 | Empezar S2 preparado para imágenes | «Empiezalo y déjalo preparado para cuando te de las imagenes» | Autorizada; 8 imágenes pendientes |
+
+## Decisiones S3, 30 de diciembre de 2026
+
+| ID | Decisión | Texto o evidencia | Estado |
+|---|---|---|---|
+| D-S3-01 | 3 intentos por pregunta | «3 intentos por pregunta» | Implementada |
+| D-S3-02 | Ayuda progresiva en cada fallo | «Ayuda progresiva en cada fallo» | Implementada |
+| D-S3-03 | Completar tema acertando la mayoría | «Completar acertando la mayoría» | Implementada |
+| D-S3-04 | Respuesta escrita y opción múltiple | «Respuesta escrita y opción múltiple» | Implementada |
+| D-S3-05 | Explicación breve antes del reto | «Explicación breve antes del reto» | Provisional no validada |
+| D-S3-06 | 1 estrella al completar tema | «1 estrella al completar tema» | Implementada, una sola vez |
+| D-S3-07 | Construir S3 igual que S2 | «Vamos a construir el S3 igual que hemos realizado el S2» | Autorizada; imágenes pendientes |
