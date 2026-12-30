@@ -31,8 +31,8 @@ Alcance: Chromium automatizado local. No probado: lector de pantalla, dispositiv
 | 6 | Compila | Cumplido | Vite build |
 | 7 | TypeScript estricto | Cumplido | `tsc --noEmit` |
 | 8 | Unitarias iniciales | Cumplido | 5/5 |
-| 9 | E2E en CI | Pendiente de verificación | E2E local 3/3; CI no declarada sin ejecución consultable |
-| 10 | Actions con ejecución real | Pendiente de verificación | Workflow preparado; resultado no inventado |
+| 9 | E2E en CI | Pendiente | E2E local 3/3; workflow no subido por permiso de la GitHub App |
+| 10 | Actions con ejecución real | Pendiente | Sin workflow en el repo no hay ejecución que declarar |
 | 11 | IndexedDB tras recarga | Cumplido en Chromium E2E | Dato sintético recuperado tras `reload` |
 | 12 | Modelo de perfil y JSON aprobados | Parcial | Implementado y probado; aprobación PO específica pendiente |
 | 13 | QA ausente de producción | Cumplido | Verificador automático del build |
@@ -44,6 +44,15 @@ Alcance: Chromium automatizado local. No probado: lector de pantalla, dispositiv
 | 19 | Firma PO/QA | Pendiente | Juanjo debe aceptar o registrar reservas tras ver recorrido |
 | 20 | S1 listo sin bloqueos | Parcial | Base lista; faltan decisiones de perfiles/PIN y responsables |
 
+## GitHub
+
+- Repo privado: `juanjo1985-afk/academia-superheroes-mate-6`.
+- La primera subida inicializó el repo con un commit inicial y README vacío.
+- Commit S0 verificado: `fb149858ad821cad6a03e101f31210fd6e920d15`.
+- Árbol remoto verificado archivo a archivo: 41/41 idénticos a local.
+- `.github/workflows/ci.yml` no pudo subirse por el conector: la GitHub App devolvió 403 al crear el árbol con workflow. El archivo queda preparado para subida manual a `.github/workflows/`.
+- Actions: sin workflow en el repo, no hay ejecución real ni CI verde que declarar.
+
 ## Dictamen de cierre
 
-S0 queda técnicamente construido y probado localmente. No se declara cerrado al 100 % hasta verificar Actions si el workflow sube y hasta la aceptación de Juanjo tras el recorrido HTML. No se empieza S1 en esta entrega.
+S0 queda técnicamente construido, probado localmente y subido a GitHub sin el workflow. No se declara cerrado al 100 % hasta subir el workflow, verificar Actions y obtener la aceptación de Juanjo tras el recorrido HTML. No se empieza S1 en esta entrega.
