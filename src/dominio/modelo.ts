@@ -1,5 +1,5 @@
-export const VERSION_ESQUEMA = 3 as const;
-export const VERSION_EXPORTACION = 3 as const;
+export const VERSION_ESQUEMA = 4 as const;
+export const VERSION_EXPORTACION = 4 as const;
 
 export type IdZona = 'zona-1' | 'zona-2' | 'zona-3' | 'zona-4' | 'zona-5' | 'zona-6';
 export type IdHeroe = 'voltix' | 'fractia' | 'quantor' | 'metron' | 'geometrix' | 'nebula';
@@ -107,6 +107,8 @@ export interface PerfilAlumno {
   villanos: Record<IdVillano, VillanoEstado>;
   omega: OmegaEstado;
   marcasDiarias: MarcasDiarias;
+  /** Ids de ejercicios fallados pendientes de repaso (S5). */
+  erroresPendientes: string[];
   historial: EntradaHistorial[];
 }
 
@@ -155,8 +157,8 @@ export function crearPerfilSintetico(ahora = new Date()): PerfilAlumno {
       sonido: false,
     },
     corazones: {
-      actuales: 3,
-      maximos: 3,
+      actuales: 5,
+      maximos: 5,
       ultimaRecuperacionEn: fecha,
       perdidaEvitadaFecha: null,
     },
@@ -194,6 +196,7 @@ export function crearPerfilSintetico(ahora = new Date()): PerfilAlumno {
       recompensaQuantorAplicada: false,
       perdidaEvitadaPorGeometrix: false,
     },
+    erroresPendientes: [],
     historial: [],
   };
 }
@@ -223,6 +226,8 @@ function esPerfil(valor: unknown): valor is PerfilAlumno {
     esObjeto(valor.villanos) &&
     esObjeto(valor.omega) &&
     esObjeto(valor.marcasDiarias) &&
+    Array.isArray(valor.erroresPendientes) &&
+    valor.erroresPendientes.every((x) => typeof x === 'string') &&
     Array.isArray(valor.historial)
   );
 }
@@ -233,9 +238,17 @@ export function migrarPerfil(valor: unknown): PerfilAlumno | null {
   if (copia.versionEsquema === 1) {
     copia.avatar = { base: 'heroe', peinado: 'corto', tonoPiel: 2, traje: 'azul' };
   }
-  if (copia.versionEsquema === 1 || copia.versionEsquema === 2) {
+  if (copia.versionEsquema === 1 || copia.versionEsquema === 2 || copia.versionEsquema === 3) {
     copia.versionEsquema = VERSION_ESQUEMA;
     if (!Array.isArray(copia.zonasAbiertas)) copia.zonasAbiertas = ['zona-1'];
+    if (!Array.isArray(copia.erroresPendientes)) copia.erroresPendientes = [];
+    // S5: máximo pasa de 3 a 5 conservando los corazones perdidos.
+    if (esObjeto(copia.corazones)) {
+      const actuales = typeof copia.corazones.actuales === 'number' ? copia.corazones.actuales : 3;
+      const maximos = typeof copia.corazones.maximos === 'number' ? copia.corazones.maximos : 3;
+      copia.corazones.maximos = 5;
+      copia.corazones.actuales = Math.max(0, Math.min(5, actuales + (5 - maximos)));
+    }
   }
   return esPerfil(copia) ? (copia as unknown as PerfilAlumno) : null;
 }

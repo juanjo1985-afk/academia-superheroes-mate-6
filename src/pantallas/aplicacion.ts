@@ -1,7 +1,9 @@
 import { IMAGENES } from '../activos/imagenes';
 import { IMAGENES_ZONA } from '../activos/imagenes-s2';
 import { IMAGEN_ACIERTO, IMAGEN_FALLO, IMAGEN_TEMA_COMPLETADO } from '../activos/imagenes-s3';
-import { ejerciciosDeTema } from '../dominio/ejercicios';
+import { ejerciciosDeTema, type Ejercicio } from '../dominio/ejercicios';
+import { IMAGEN_CORAZON_LLENO, IMAGEN_CORAZON_RECUPERADO, IMAGEN_CORAZON_VACIO } from '../activos/imagenes-s5';
+import { MAX_CORAZONES, PREGUNTAS_REPASO, aplicarRecuperacion, cerrarRepaso, minutosParaSiguienteCorazon, perderCorazon, resolverError, seleccionarRepaso, type ResultadoRepaso } from '../dominio/corazones';
 import { IMAGEN_CREDITOS, IMAGEN_ZONA_COMPLETADA } from '../activos/imagenes-s4';
 import { resumenProgreso } from '../dominio/progreso';
 import { MAX_INTENTOS, ayudasProgresivas, cerrarSesion, esCorrecta, mayoria, type ResultadoSesion } from '../dominio/motor';
@@ -33,7 +35,7 @@ import {
   type ConfigAdulto,
 } from '../dominio/seguridad';
 
-type Vista = 'selector' | 'editor' | 'pin-inicial' | 'clave' | 'pin' | 'recuperar' | 'pin-nuevo' | 'panel' | 'mapa' | 'zona' | 'tema' | 'reto' | 'resultado' | 'progreso' | 'ruta';
+type Vista = 'selector' | 'editor' | 'pin-inicial' | 'clave' | 'pin' | 'recuperar' | 'pin-nuevo' | 'panel' | 'mapa' | 'zona' | 'tema' | 'reto' | 'resultado' | 'progreso' | 'repaso' | 'repaso-reto' | 'repaso-resultado' | 'ruta';
 type AccionSensible = { tipo: 'borrar' | 'reiniciar'; perfil: PerfilAlumno; paso: 1 | 2 };
 
 interface Estado {
@@ -57,6 +59,8 @@ interface Estado {
   abrirZonaId: IdZona | null;
   sesion: { codigoMat: string; indice: number; intentosPregunta: number; intentosTotal: number; aciertos: number; feedback: string; feedbackOk: boolean | null; mostrarSolucion: boolean } | null;
   resultado: ResultadoSesion | null;
+  repaso: { ejercicios: Ejercicio[]; indice: number; intentosPregunta: number; aciertos: number; resueltos: string[]; feedback: string; feedbackOk: boolean | null; mostrarSolucion: boolean } | null;
+  resultadoRepaso: ResultadoRepaso | null;
 }
 
 const avatarDefecto: AvatarPerfil = { base: 'heroe', peinado: 'corto', tonoPiel: 2, traje: 'azul' };
@@ -88,7 +92,19 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
     abrirZonaId: null,
     sesion: null,
     resultado: null,
+    repaso: null,
+    resultadoRepaso: null,
   };
+  // S5: recuperación offline de corazones al abrir la web.
+  for (const perfil of estado.perfiles) {
+    const recuperacion = aplicarRecuperacion(perfil);
+    if (recuperacion.recuperados > 0) {
+      const guardado = await guardarPerfil(recuperacion.perfil);
+      if (guardado.ok) {
+        estado.perfiles = estado.perfiles.map((x) => (x.id === perfil.id ? recuperacion.perfil : x));
+      }
+    }
+  }
 
   const activo = () => estado.perfiles.find((p) => p.id === estado.activoId) ?? null;
   const sesionValida = () => Date.now() < estado.sesionHasta;
@@ -102,13 +118,13 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
     return `<header class="cabecera">
       <img class="escudo" src="${IMAGENES.escudo}" alt="Escudo hexagonal de la Academia con una A dorada" />
       <div><p class="marca">Academia de Superhéroes</p><h1>Mate 6.º</h1>
-      <p>Sprint 4 · Progreso y economía. Sin cuentas: todo queda en este dispositivo.</p></div>
+      <p>Sprint 5 · Corazones y repaso. Sin cuentas: todo queda en este dispositivo.</p></div>
     </header>
     <nav class="nav" aria-label="Navegación principal">
       <button type="button" data-nav="selector" ${estado.vista === 'selector' ? 'aria-current="page"' : ''}>Perfiles</button>
-      ${estado.activoId ? `<button type="button" data-nav="progreso" ${estado.vista === 'progreso' ? 'aria-current="page"' : ''}>Mi progreso</button><button type="button" data-nav="mapa" ${['mapa','zona','tema','reto','resultado'].includes(estado.vista) ? 'aria-current="page"' : ''}>Mapa</button>` : ''}
+      ${estado.activoId ? `<button type="button" data-nav="progreso" ${estado.vista === 'progreso' ? 'aria-current="page"' : ''}>Mi progreso</button><button type="button" data-nav="mapa" ${['mapa','zona','tema','reto','resultado'].includes(estado.vista) ? 'aria-current="page"' : ''}>Mapa</button><button type="button" data-nav="repaso" ${['repaso','repaso-reto','repaso-resultado'].includes(estado.vista) ? 'aria-current="page"' : ''}>Repaso</button>` : ''}
       <button type="button" data-nav="panel">Panel de adulto</button>
-      <button type="button" data-nav="ruta" ${estado.vista === 'ruta' ? 'aria-current="page"' : ''}>Ruta S5-S10</button>
+      <button type="button" data-nav="ruta" ${estado.vista === 'ruta' ? 'aria-current="page"' : ''}>Ruta S6-S10</button>
     </nav>`;
   }
 
@@ -216,7 +232,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       <h3>Perfiles (${estado.perfiles.length}/${MAX_PERFILES})</h3><div class="filas">${filas || '<p>No hay perfiles.</p>'}</div>
       ${estado.perfiles.length < MAX_PERFILES ? '<p><button class="accion" type="button" data-crear>Crear otro perfil</button></p>' : ''}
       ${estado.perfiles.map((p) => { const r = resumenProgreso(p); return `<article class="tarjeta"><h3>Progreso de ${esc(p.alias)}</h3>
-        <p>${r.porcentaje} % · ${r.temasCompletados} de ${r.temasTotal} temas · ⭐ ${r.estrellasSaldo} en saldo (${r.estrellasHistoricas} ganadas) · ⚡ ${r.creditosEnergia} créditos</p>
+        <p>${r.porcentaje} % · ${r.temasCompletados} de ${r.temasTotal} temas · ⭐ ${r.estrellasSaldo} en saldo (${r.estrellasHistoricas} ganadas) · ⚡ ${r.creditosEnergia} créditos · ❤️ ${p.corazones.actuales}/${MAX_CORAZONES} corazones · ${p.erroresPendientes.length} errores pendientes de repaso</p>
         ${barraProgreso(r.porcentaje, `Progreso total de ${p.alias}: ${r.porcentaje} por ciento`)}
         <ul>${ZONAS.map((z) => { const pz = progresoZona(p, z); return `<li>${esc(z.nombre)}: ${pz.porcentaje} % (${pz.completados}/${pz.total})</li>`; }).join('')}</ul>
         <details><summary>Detalle por temas</summary><ul>${ZONAS.flatMap((z) => z.temas.map((t) => { const pt = p.progresoTemas[t.codigo]; return `<li>${t.codigo} ${esc(t.titulo)}: ${pt ? `${pt.estado}, ${pt.aciertos} aciertos, ${pt.intentos} intentos` : 'sin empezar'}</li>`; })).join('')}</ul></details>
@@ -240,6 +256,17 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
 
   function barraProgreso(porcentaje: number, etiqueta: string): string {
     return `<div class="barra" role="progressbar" aria-label="${esc(etiqueta)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${porcentaje}"><span style="width:${porcentaje}%"></span></div>`;
+  }
+
+  function corazonesHtml(p: PerfilAlumno): string {
+    const llenos = '❤️'.repeat(p.corazones.actuales);
+    const vacios = '🤍'.repeat(Math.max(0, MAX_CORAZONES - p.corazones.actuales));
+    const minutos = minutosParaSiguienteCorazon(p);
+    const imagen = p.corazones.actuales > 0 ? IMAGEN_CORAZON_LLENO : IMAGEN_CORAZON_VACIO;
+    const visual = imagen.src
+      ? `<img class="corazon-imagen" src="${imagen.src}" alt="" />`
+      : `<span class="corazon-pendiente" role="img" aria-label="Imagen de corazón pendiente de entregar"><span aria-hidden="true">${llenos}${vacios}</span><small>Imagen pendiente</small></span>`;
+    return `<p class="corazones">${visual} <strong>${p.corazones.actuales} de ${MAX_CORAZONES} corazones</strong>${minutos ? ` · siguiente en ${minutos} min o completando el repaso` : ''}</p>`;
   }
 
   function imagenZona(zonaId: IdZona, nombre: string): string {
@@ -276,9 +303,9 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       <div class="mapa-cabecera">${avatarHtml(p.avatar, p.alias, 'mini')}
         <div><p class="eyebrow">Mapa de la Academia</p>
         <h2 id="titulo-vista" tabindex="-1">Hola, ${esc(p.alias)}</h2>
-        <p class="saldo" aria-label="Saldos">⭐ ${p.economia.estrellasSaldo} estrellas · ⚡ ${p.economia.creditosEnergia} créditos</p></div>
+        <p class="saldo" aria-label="Saldos">⭐ ${p.economia.estrellasSaldo} estrellas · ⚡ ${p.economia.creditosEnergia} créditos</p>${corazonesHtml(p)}</div>
       </div>${avisos()}
-      <p class="intro">La primera zona está abierta. Las demás se abren gastando estrellas; ganas estrellas completando temas; repaso y villanos darán más en S5 y S7.</p>
+      <p class="intro">La primera zona está abierta. Las demás se abren gastando estrellas; ganas estrellas completando temas y el repaso diario; villanos darán más en S7. Cada fallo cuesta 1 corazón.</p>
       <div class="zonas">${tarjetas}</div>
       <div class="acciones"><button type="button" data-editar="${p.id}">Editar avatar</button>
       <button type="button" data-nav="selector">Cambiar de perfil</button>
@@ -338,8 +365,11 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       <p class="nota">Explicación provisional del banco bruto no validado; la teoría completa validada llega con la revisión docente.</p></article>
       <article class="tarjeta"><h3>El reto</h3>
       <p>${ejercicios.length} preguntas · ${MAX_INTENTOS} intentos por pregunta · ayuda progresiva en cada fallo.</p>
-      <p>Completa el tema acertando la mayoría: al menos <strong>${mayoria(ejercicios.length)} de ${ejercicios.length}</strong>. Al completarlo ganas <strong>1 estrella</strong>, una sola vez.</p></article>
-      <div class="acciones"><button class="accion" type="button" data-empezar-reto>Empezar el reto</button>
+      <p>Completa el tema acertando la mayoría: al menos <strong>${mayoria(ejercicios.length)} de ${ejercicios.length}</strong>. Al completarlo ganas <strong>1 estrella</strong>, una sola vez. Cada fallo cuesta <strong>1 corazón</strong>.</p></article>
+      ${corazonesHtml(p)}
+      ${p.corazones.actuales === 0 ? '<p class="error" role="alert">Sin corazones no puedes empezar retos nuevos. Puedes leer la teoría y hacer el repaso para recuperar 1 corazón.</p>' : ''}
+      <div class="acciones"><button class="accion" type="button" data-empezar-reto ${p.corazones.actuales === 0 ? 'disabled' : ''}>Empezar el reto</button>
+      ${p.corazones.actuales === 0 ? '<button class="accion" type="button" data-nav="repaso">Ir al repaso</button>' : ''}
       <button type="button" data-zona="${zona.id}">Volver a la zona</button>
       <button type="button" data-nav="mapa">Volver al mapa</button></div>
     </section>`;
@@ -361,14 +391,14 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       <p class="eyebrow">${tema.codigo} · Pregunta ${estado.sesion.indice + 1} de ${ejercicios.length}</p>
       <h2 id="titulo-vista" tabindex="-1">${esc(tema.titulo)}</h2>
       ${barraProgreso(Math.round((estado.sesion.indice / ejercicios.length) * 100), `Progreso del reto: pregunta ${estado.sesion.indice + 1} de ${ejercicios.length}`)}
-      <p>Aciertos: <strong>${estado.sesion.aciertos}</strong> · Intentos en esta pregunta: <strong>${estado.sesion.intentosPregunta} de ${MAX_INTENTOS}</strong></p>
+      <p>Aciertos: <strong>${estado.sesion.aciertos}</strong> · Intentos en esta pregunta: <strong>${estado.sesion.intentosPregunta} de ${MAX_INTENTOS}</strong></p>${corazonesHtml(p)}
       <article class="tarjeta pregunta"><h3>${esc(ejercicio.enunciado)}</h3>
       <form id="form-reto">${opciones}
       ${resuelta ? '' : '<button class="accion" type="submit">Comprobar respuesta</button>'}</form>
       ${estado.sesion.feedback ? `<div class="${estado.sesion.feedbackOk ? 'resultado' : 'error'}" role="${estado.sesion.feedbackOk ? 'status' : 'alert'}">${estado.sesion.feedbackOk ? imagenResultado('acierto') : imagenResultado('fallo')}<p>${esc(estado.sesion.feedback)}</p></div>` : ''}
       ${ayudas.length && !resuelta ? `<div class="ayudas"><h4>Ayudas</h4><ol>${ayudas.map((a) => `<li>${esc(a)}</li>`).join('')}</ol></div>` : ''}
       ${estado.sesion.mostrarSolucion ? `<p class="resultado">Respuesta correcta: <strong>${esc(ejercicio.respuesta)}</strong></p>` : ''}
-      ${resuelta ? `<p><button class="accion" type="button" data-siguiente>${estado.sesion.indice + 1 >= ejercicios.length ? 'Ver resultado' : 'Siguiente pregunta'}</button></p>` : ''}
+      ${resuelta ? `<p><button class="accion" type="button" data-siguiente>${p.corazones.actuales === 0 ? 'Ir al repaso' : estado.sesion.indice + 1 >= ejercicios.length ? 'Ver resultado' : 'Siguiente pregunta'}</button></p>` : ''}
       </article>
       <p><button type="button" data-zona="${zona.id}">Salir del reto</button></p>
     </section>`;
@@ -413,6 +443,9 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
         <p>${r.estrellasHistoricas} ganadas en total. Abrir zonas las gasta.</p></article>
         <article class="tarjeta"><h3>Créditos de Energía</h3>${creditos}<p class="saldo">⚡ ${r.creditosEnergia}</p>
         <p>10 por acierto; al repetir un tema, 2 por acierto.</p></article>
+        <article class="tarjeta"><h3>Corazones y repaso</h3>${corazonesHtml(p)}
+        <p>${p.erroresPendientes.length} errores pendientes. Repaso completo: +1 corazón y 1 estrella una vez al día.</p>
+        <button class="accion" type="button" data-nav="repaso">Ir al repaso</button></article>
         <article class="tarjeta"><h3>Zonas</h3>${zonaCompleta}<p>${r.zonasAbiertas} de 6 abiertas · ${r.zonasCompletadas} completadas</p>
         <ul>${ZONAS.map((z) => { const pz = progresoZona(p, z); return `<li>${esc(z.nombre)}: ${pz.porcentaje} % (${pz.completados}/${pz.total})</li>`; }).join('')}</ul></article>
       </div>
@@ -422,14 +455,80 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
     </section>`;
   }
 
+  function vistaRepaso(): string {
+    const p = activo();
+    if (!p) return vistaSelector();
+    const sesion = seleccionarRepaso(p);
+    const deErrores = sesion.filter((e) => p.erroresPendientes.includes(e.id)).length;
+    return `<section aria-labelledby="titulo-vista"><p class="eyebrow">${esc(p.alias)} · Repaso</p>
+      <h2 id="titulo-vista" tabindex="-1">Repaso de errores y refuerzo</h2>${avisos()}
+      ${corazonesHtml(p)}
+      <article class="tarjeta"><h3>Cómo funciona</h3>
+      <p>Sesión de <strong>${PREGUNTAS_REPASO} preguntas</strong>: primero tus errores pendientes y después ejercicios de refuerzo. En el repaso <strong>no pierdes corazones</strong>.</p>
+      <p>Errores pendientes: <strong>${p.erroresPendientes.length}</strong> · En esta sesión: ${deErrores} de tus errores y ${sesion.length - deErrores} de refuerzo.</p>
+      <p>Completarlo acertando la mayoría da <strong>+1 corazón y 1 estrella una vez al día</strong>.</p>
+      <p class="nota">Ejercicios del banco bruto no validado. Fondo de repaso pendiente de entregar, con fallback por código.</p></article>
+      <div class="acciones"><button class="accion" type="button" data-empezar-repaso>Empezar el repaso</button>
+      <button type="button" data-nav="mapa">Volver al mapa</button></div>
+    </section>`;
+  }
+
+  function vistaRepasoReto(): string {
+    const p = activo();
+    if (!p || !estado.repaso) return vistaRepaso();
+    const ejercicio = estado.repaso.ejercicios[estado.repaso.indice]!;
+    const ayudas = ayudasProgresivas(ejercicio).slice(0, estado.repaso.intentosPregunta);
+    const resuelta = estado.repaso.feedbackOk === true || estado.repaso.mostrarSolucion;
+    const opciones = ejercicio.opciones
+      ? `<fieldset class="opciones"><legend>Elige una respuesta</legend><div class="chips-columna">${ejercicio.opciones.map((opcion) => `<label><input type="radio" name="respuesta" value="${esc(opcion)}" ${resuelta ? 'disabled' : ''} /> <span>${esc(opcion)}</span></label>`).join('')}</div></fieldset>`
+      : `<label class="campo">Tu respuesta<input name="respuesta" autocomplete="off" ${resuelta ? 'disabled' : ''} /></label>`;
+    return `<section aria-labelledby="titulo-vista">
+      <p class="eyebrow">Repaso · ${ejercicio.codigoMat} · Pregunta ${estado.repaso.indice + 1} de ${estado.repaso.ejercicios.length}${p.erroresPendientes.includes(ejercicio.id) ? ' · error tuyo pendiente' : ' · refuerzo'}</p>
+      <h2 id="titulo-vista" tabindex="-1">Repaso</h2>
+      ${barraProgreso(Math.round((estado.repaso.indice / estado.repaso.ejercicios.length) * 100), `Progreso del repaso: pregunta ${estado.repaso.indice + 1} de ${estado.repaso.ejercicios.length}`)}
+      <p>Aciertos: <strong>${estado.repaso.aciertos}</strong> · Intentos: <strong>${estado.repaso.intentosPregunta} de ${MAX_INTENTOS}</strong> · Sin pérdida de corazones</p>
+      ${corazonesHtml(p)}
+      <article class="tarjeta pregunta"><h3>${esc(ejercicio.enunciado)}</h3>
+      <form id="form-repaso">${opciones}
+      ${resuelta ? '' : '<button class="accion" type="submit">Comprobar respuesta</button>'}</form>
+      ${estado.repaso.feedback ? `<div class="${estado.repaso.feedbackOk ? 'resultado' : 'error'}" role="${estado.repaso.feedbackOk ? 'status' : 'alert'}">${estado.repaso.feedbackOk ? imagenResultado('acierto') : imagenResultado('fallo')}<p>${esc(estado.repaso.feedback)}</p></div>` : ''}
+      ${ayudas.length && !resuelta ? `<div class="ayudas"><h4>Ayudas</h4><ol>${ayudas.map((a) => `<li>${esc(a)}</li>`).join('')}</ol></div>` : ''}
+      ${estado.repaso.mostrarSolucion ? `<p class="resultado">Respuesta correcta: <strong>${esc(ejercicio.respuesta)}</strong></p>` : ''}
+      ${resuelta ? `<p><button class="accion" type="button" data-siguiente-repaso>${estado.repaso.indice + 1 >= estado.repaso.ejercicios.length ? 'Ver resultado del repaso' : 'Siguiente pregunta'}</button></p>` : ''}
+      </article>
+      <p><button type="button" data-nav="repaso">Salir del repaso</button></p>
+    </section>`;
+  }
+
+  function vistaRepasoResultado(): string {
+    const p = activo();
+    if (!p || !estado.resultadoRepaso) return vistaRepaso();
+    const r = estado.resultadoRepaso;
+    const recuperado = IMAGEN_CORAZON_RECUPERADO.src
+      ? `<img class="resultado-imagen" src="${IMAGEN_CORAZON_RECUPERADO.src}" alt="Corazón recuperado" />`
+      : `<div class="resultado-imagen resultado-pendiente" role="img" aria-label="Corazón recuperado. Imagen pendiente de entregar"><span aria-hidden="true">❤️</span><small>Imagen pendiente</small></div>`;
+    return `<section aria-labelledby="titulo-vista"><p class="eyebrow">Repaso · Resultado</p>
+      <h2 id="titulo-vista" tabindex="-1">${r.completado ? '¡Repaso completado!' : 'Repaso sin completar'}</h2>${avisos()}
+      ${r.completado ? recuperado : imagenResultado('fallo')}
+      <p class="intro">Has acertado <strong>${r.aciertos} de ${r.total}</strong>. ${r.completado ? 'Mayoría superada.' : `Necesitas ${mayoria(r.total)} para completarlo y ganar la recompensa diaria.`}</p>
+      ${r.corazonGanado ? '<p class="saldo">❤️ +1 corazón</p>' : ''}
+      ${r.estrellaGanada ? '<p class="saldo">⭐ +1 estrella</p>' : ''}
+      ${r.recompensaYaDadaHoy ? '<p>La recompensa de hoy ya estaba dada; no se duplica.</p>' : ''}
+      ${corazonesHtml(p)}
+      <p>Errores pendientes: <strong>${p.erroresPendientes.length}</strong> · Saldos: <strong>⭐ ${p.economia.estrellasSaldo} estrellas · ⚡ ${p.economia.creditosEnergia} créditos</strong></p>
+      <div class="acciones"><button class="accion" type="button" data-nav="mapa">Volver al mapa</button>
+      <button type="button" data-nav="repaso">Otro repaso</button></div>
+    </section>`;
+  }
+
   function vistaRuta(): string {
     const filas: Array<[string, string, string]> = [
       ['S0', 'Gobierno y base técnica', 'Aceptado'],
       ['S1', 'Perfiles y PIN', 'Aceptado'],
       ['S2', 'Mapa y zonas', 'Entregado'],
       ['S3', 'Motor matemático', 'Aceptado'],
-      ['S4', 'Progreso y economía', 'Esta entrega'],
-      ['S5', 'Corazones y repaso', 'Futuro'],
+      ['S4', 'Progreso y economía', 'Aceptado'],
+      ['S5', 'Corazones y repaso', 'Esta entrega'],
       ['S6', 'Héroes y habilidades', 'Futuro'],
       ['S7', 'Villanos', 'Futuro'],
       ['S8', 'Omega Prime', 'Futuro'],
@@ -489,9 +588,12 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       : estado.vista === 'reto' ? vistaReto()
       : estado.vista === 'resultado' ? vistaResultado()
       : estado.vista === 'progreso' ? vistaProgreso()
+      : estado.vista === 'repaso' ? vistaRepaso()
+      : estado.vista === 'repaso-reto' ? vistaRepasoReto()
+      : estado.vista === 'repaso-resultado' ? vistaRepasoResultado()
       : vistaRuta();
     raiz.innerHTML = `${cabecera()}<main id="contenido" class="contenido">${contenido}</main>
-      <footer class="pie">Sprint 4 · Datos solo en este dispositivo · Código MIT · Imágenes y contenido no licenciados</footer>${dialogoSensible()}${dialogoAbrirZona()}`;
+      <footer class="pie">Sprint 5 · Datos solo en este dispositivo · Código MIT · Imágenes y contenido no licenciados</footer>${dialogoSensible()}${dialogoAbrirZona()}`;
     enlazar();
     if (estado.sensible || estado.abrirZonaId) {
       raiz.querySelector<HTMLElement>('.dialogo button, .dialogo input')?.focus();
@@ -570,14 +672,25 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
         ir('tema');
       }),
     );
-    raiz.querySelector<HTMLButtonElement>('[data-empezar-reto]')?.addEventListener('click', () => {
+    raiz.querySelector<HTMLButtonElement>('[data-empezar-reto]')?.addEventListener('click', async () => {
       if (!estado.temaCodigo) return;
+      const perfil = activo();
+      if (perfil) {
+        const recuperacion = aplicarRecuperacion(perfil);
+        if (recuperacion.recuperados > 0) {
+          await guardarPerfil(recuperacion.perfil);
+          estado.perfiles = estado.perfiles.map((x) => (x.id === perfil.id ? recuperacion.perfil : x));
+        }
+        if (recuperacion.perfil.corazones.actuales === 0) {
+          return ir('tema', '', 'Sin corazones no puedes empezar retos nuevos. Haz el repaso o espera a recuperar 1 corazón.');
+        }
+      }
       estado.sesion = { codigoMat: estado.temaCodigo, indice: 0, intentosPregunta: 0, intentosTotal: 0, aciertos: 0, feedback: '', feedbackOk: null, mostrarSolucion: false };
       estado.resultado = null;
       ir('reto');
     });
     const formReto = raiz.querySelector<HTMLFormElement>('#form-reto');
-    formReto?.addEventListener('submit', (e) => {
+    formReto?.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!estado.sesion) return;
       const ejercicios = ejerciciosDeTema(estado.sesion.codigoMat);
@@ -591,17 +704,35 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       }
       estado.sesion.intentosPregunta += 1;
       estado.sesion.intentosTotal += 1;
+      const perfil = activo();
       if (esCorrecta(ejercicio, respuesta)) {
         estado.sesion.aciertos += 1;
         estado.sesion.feedbackOk = true;
         estado.sesion.feedback = '¡Correcto! Buen trabajo.';
-      } else if (estado.sesion.intentosPregunta >= MAX_INTENTOS) {
-        estado.sesion.feedbackOk = false;
-        estado.sesion.mostrarSolucion = true;
-        estado.sesion.feedback = 'Se acabaron los intentos de esta pregunta. Mira la respuesta correcta y sigue.';
+        if (perfil && perfil.erroresPendientes.includes(ejercicio.id)) {
+          const actualizado = resolverError(perfil, ejercicio.id);
+          await guardarPerfil(actualizado);
+          estado.perfiles = estado.perfiles.map((x) => (x.id === perfil.id ? actualizado : x));
+        }
       } else {
+        // S5: cada fallo cuesta 1 corazón y deja el ejercicio para repaso.
+        let quedan = perfil?.corazones.actuales ?? 0;
+        if (perfil) {
+          const actualizado = perderCorazon(perfil, ejercicio.id);
+          quedan = actualizado.corazones.actuales;
+          await guardarPerfil(actualizado);
+          estado.perfiles = estado.perfiles.map((x) => (x.id === perfil.id ? actualizado : x));
+        }
         estado.sesion.feedbackOk = false;
-        estado.sesion.feedback = `No es correcto. Te quedan ${MAX_INTENTOS - estado.sesion.intentosPregunta} intentos; usa la ayuda.`;
+        if (quedan === 0) {
+          estado.sesion.mostrarSolucion = true;
+          estado.sesion.feedback = 'No es correcto. Has perdido tu último corazón: el reto se detiene. Lee la teoría o haz el repaso para recuperar 1 corazón.';
+        } else if (estado.sesion.intentosPregunta >= MAX_INTENTOS) {
+          estado.sesion.mostrarSolucion = true;
+          estado.sesion.feedback = `Se acabaron los intentos de esta pregunta. −1 corazón; te quedan ${quedan}. Mira la respuesta correcta y sigue.`;
+        } else {
+          estado.sesion.feedback = `No es correcto. −1 corazón; te quedan ${quedan}. Te quedan ${MAX_INTENTOS - estado.sesion.intentosPregunta} intentos; usa la ayuda.`;
+        }
       }
       pintar(false);
       raiz.querySelector<HTMLElement>('[data-siguiente], #form-reto button')?.focus();
@@ -609,6 +740,10 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
     raiz.querySelector<HTMLButtonElement>('[data-siguiente]')?.addEventListener('click', async () => {
       const perfil = activo();
       if (!perfil || !estado.sesion) return;
+      if (perfil.corazones.actuales === 0) {
+        estado.sesion = null;
+        return ir('repaso', 'Reto detenido sin corazones. Completa el repaso para recuperar 1 corazón.');
+      }
       const ejercicios = ejerciciosDeTema(estado.sesion.codigoMat);
       if (estado.sesion.indice + 1 < ejercicios.length) {
         estado.sesion.indice += 1;
@@ -625,6 +760,64 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       estado.perfiles = estado.perfiles.map((x) => (x.id === perfil.id ? cierre.perfil : x));
       estado.resultado = cierre.resultado;
       ir('resultado');
+    });
+    raiz.querySelector<HTMLButtonElement>('[data-empezar-repaso]')?.addEventListener('click', () => {
+      const perfil = activo();
+      if (!perfil) return;
+      estado.repaso = {
+        ejercicios: seleccionarRepaso(perfil), indice: 0, intentosPregunta: 0,
+        aciertos: 0, resueltos: [], feedback: '', feedbackOk: null, mostrarSolucion: false,
+      };
+      estado.resultadoRepaso = null;
+      ir('repaso-reto');
+    });
+    const formRepaso = raiz.querySelector<HTMLFormElement>('#form-repaso');
+    formRepaso?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!estado.repaso) return;
+      const ejercicio = estado.repaso.ejercicios[estado.repaso.indice]!;
+      const respuesta = String(new FormData(formRepaso).get('respuesta') ?? '');
+      if (!respuesta.trim()) {
+        estado.repaso.feedback = 'Escribe o elige una respuesta antes de comprobar.';
+        estado.repaso.feedbackOk = false;
+        pintar(false);
+        return;
+      }
+      estado.repaso.intentosPregunta += 1;
+      if (esCorrecta(ejercicio, respuesta)) {
+        estado.repaso.aciertos += 1;
+        if (!estado.repaso.resueltos.includes(ejercicio.id)) estado.repaso.resueltos.push(ejercicio.id);
+        estado.repaso.feedbackOk = true;
+        estado.repaso.feedback = '¡Correcto! Error superado.';
+      } else if (estado.repaso.intentosPregunta >= MAX_INTENTOS) {
+        estado.repaso.feedbackOk = false;
+        estado.repaso.mostrarSolucion = true;
+        estado.repaso.feedback = 'Se acabaron los intentos. Mira la respuesta correcta; seguirá pendiente si era un error tuyo.';
+      } else {
+        estado.repaso.feedbackOk = false;
+        estado.repaso.feedback = `No es correcto, pero en repaso no pierdes corazones. Te quedan ${MAX_INTENTOS - estado.repaso.intentosPregunta} intentos; usa la ayuda.`;
+      }
+      pintar(false);
+      raiz.querySelector<HTMLElement>('[data-siguiente-repaso], #form-repaso button')?.focus();
+    });
+    raiz.querySelector<HTMLButtonElement>('[data-siguiente-repaso]')?.addEventListener('click', async () => {
+      const perfil = activo();
+      if (!perfil || !estado.repaso) return;
+      if (estado.repaso.indice + 1 < estado.repaso.ejercicios.length) {
+        estado.repaso.indice += 1;
+        estado.repaso.intentosPregunta = 0;
+        estado.repaso.feedback = '';
+        estado.repaso.feedbackOk = null;
+        estado.repaso.mostrarSolucion = false;
+        ir('repaso-reto');
+        return;
+      }
+      const cierre = cerrarRepaso(perfil, estado.repaso.ejercicios.length, estado.repaso.aciertos, estado.repaso.resueltos);
+      const guardado = await guardarPerfil(cierre.perfil);
+      if (!guardado.ok) return ir('repaso-reto', '', guardado.mensaje);
+      estado.perfiles = estado.perfiles.map((x) => (x.id === perfil.id ? cierre.perfil : x));
+      estado.resultadoRepaso = cierre.resultado;
+      ir('repaso-resultado');
     });
     raiz.querySelectorAll<HTMLButtonElement>('[data-abrir-zona]').forEach((b) =>
       b.addEventListener('click', () => {

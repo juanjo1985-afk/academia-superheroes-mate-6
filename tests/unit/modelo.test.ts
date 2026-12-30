@@ -3,7 +3,7 @@ import { aplicarCreditosIdempotente, crearPerfilSintetico, validarExportacion } 
 describe('modelo de perfil S0', () => {
   it('incluye corazones, economía, héroes, villanos, Omega e historial', () => {
     const perfil = crearPerfilSintetico(new Date('2026-12-30T12:00:00Z'));
-    expect(perfil.corazones).toMatchObject({ actuales: 3, maximos: 3 });
+    expect(perfil.corazones).toMatchObject({ actuales: 5, maximos: 5 });
     expect(Object.keys(perfil.heroes)).toHaveLength(6);
     expect(Object.keys(perfil.villanos)).toHaveLength(6);
     expect(perfil.omega.respuestasPorMision).toHaveLength(6);
@@ -15,7 +15,7 @@ describe('modelo de perfil S0', () => {
     const perfil = crearPerfilSintetico();
     const valida = validarExportacion({
       formato: 'academia-superheroes-mate-6',
-      versionExportacion: 3,
+      versionExportacion: 4,
       exportadoEn: new Date().toISOString(),
       perfiles: [perfil],
     });
@@ -23,7 +23,7 @@ describe('modelo de perfil S0', () => {
 
     const duplicada = validarExportacion({
       formato: 'academia-superheroes-mate-6',
-      versionExportacion: 3,
+      versionExportacion: 4,
       exportadoEn: new Date().toISOString(),
       perfiles: [perfil, perfil],
     });

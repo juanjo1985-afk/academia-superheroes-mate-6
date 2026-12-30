@@ -2,9 +2,9 @@
 
 Aplicación web educativa de Matemáticas de 6.º en desarrollo incremental S0-S10.
 
-## Estado actual: Sprint 4
+## Estado actual: Sprint 5
 
-Este repositorio contiene perfiles y PIN de adulto de S1, mapa y zonas S2, motor matemático S3 y progreso y economía S4: estrellas por temas, créditos 10 por acierto y 2 al repetir, progreso del alumno y detalle en panel de adulto, con huecos para las 17 imágenes pendientes de S2-S4. Todavía **no** contiene corazones, héroes, villanos ni Omega Prime; llegan en S5-S8 y no se fingen.
+Este repositorio contiene perfiles y PIN de adulto de S1, mapa y zonas S2, motor matemático S3, progreso y economía S4 y corazones y repaso S5: máximo 5 corazones, −1 por fallo, +1 cada 60 minutos también offline, sin corazones solo teoría y repaso, sesión de repaso de 5 preguntas con errores propios y 108 ejercicios de refuerzo, y +1 corazón y 1 estrella una vez al día al completarlo. Huecos para las 22 imágenes pendientes de S2-S5. Todavía **no** contiene héroes, villanos ni Omega Prime; llegan en S6-S8 y no se fingen.
 
 El motor de accesorios y personalizaciones está **en standby** por decisión de Juanjo.
 
@@ -23,7 +23,7 @@ Comprobación completa local:
 npm run check
 ```
 
-Eso ejecuta tipos, pruebas unitarias, build de producción y E2E de perfiles, PIN, recuperación, panel, mapa, zonas y gasto de estrellas. No sustituye prueba con lector de pantalla, dispositivos reales, alumnado ni validación docente.
+Eso ejecuta tipos, pruebas unitarias, build de producción y E2E de perfiles, PIN, recuperación, panel, mapa, zonas, gasto de estrellas, corazones y repaso. No sustituye prueba con lector de pantalla, dispositivos reales, alumnado ni validación docente.
 
 ## Estructura
 

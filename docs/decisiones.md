@@ -77,3 +77,15 @@ Todas las decisiones siguientes fueron tomadas por Juanjo el **30 de diciembre d
 | D-S4-04 | Progreso alumno y adulto | «Ambos: alumno y adulto» | Implementada |
 | D-S4-05 | Repetir da créditos reducidos | «Repetir da créditos reducidos» | Implementada |
 | D-S4-06 | Agrupar imágenes y desarrollar igual que antes | «Agrupa las imagenes y comienza el desarrollo igual que antes» | Autorizada |
+
+## Decisiones S5, 30 de diciembre de 2026
+
+| ID | Decisión | Texto | Estado |
+|---|---|---|---|
+| D-S5-01 | Pierde corazón en cada fallo | «Pierde corazón en cada fallo» | Implementada |
+| D-S5-02 | Máximo 5 corazones | «Máximo 5 corazones» | Implementada |
+| D-S5-03 | 1 corazón cada 60 minutos | «1 corazón cada 60 minutos» | Implementada, también offline |
+| D-S5-04 | Sin corazones: repaso y teoría | «Sin corazones: repaso y teoría» | Implementada |
+| D-S5-05 | Repaso de errores y refuerzo | «Repaso de errores y refuerzo» | Implementada, 108 refuerzo |
+| D-S5-06 | Repaso completo: corazón y estrella | «Repaso completo: corazón y estrella» | Implementada, una vez al día |
+| D-S5-07 | Empezar S5 tras aceptar S4 | «Empieza» | Autorizada |

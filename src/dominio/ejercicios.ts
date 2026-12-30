@@ -7,7 +7,7 @@ export interface Ejercicio {
   pista: string | null;
 }
 
-/** Banco bruto NO_VALIDADO, solo ejercicios de tema. Refuerzo llega en S5. */
+/** Banco bruto NO_VALIDADO: ejercicios de tema S3. */
 export const EJERCICIOS: Ejercicio[] = [
  {
   "id": "EJ-MAT01-T01",
@@ -2819,4 +2819,876 @@ export const EJERCICIOS: Ejercicio[] = [
 
 export function ejerciciosDeTema(codigoMat: string): Ejercicio[] {
   return EJERCICIOS.filter((e) => e.codigoMat === codigoMat);
+}
+
+/** 108 ejercicios de refuerzo del banco bruto NO_VALIDADO, para repaso S5. */
+export const EJERCICIOS_REFUERZO: Ejercicio[] = [
+ {
+  "id": "EJ-MAT01-R01",
+  "codigoMat": "MAT-01",
+  "enunciado": "En 47 305, ¿cuánto vale el 7?",
+  "opciones": null,
+  "respuesta": "7 000.",
+  "pista": "Pista 1: Localiza el 7 en la columna de millares, no en la de unidades. Pista 2: Escribe 47 305 como 40 000 + 7 000 + 300 + 5 y señala el sumando del 7."
+ },
+ {
+  "id": "EJ-MAT01-R02",
+  "codigoMat": "MAT-01",
+  "enunciado": "En 83 642, ¿qué valor tiene el 3?",
+  "opciones": null,
+  "respuesta": "3 000; identifica la posición de millares.",
+  "pista": null
+ },
+ {
+  "id": "EJ-MAT02-R01",
+  "codigoMat": "MAT-02",
+  "enunciado": "Redondea 6 748 a la centena.",
+  "opciones": null,
+  "respuesta": "6 700.",
+  "pista": "Pista 1: Para redondear a centenas, observa la cifra de las decenas. Pista 2: En 6 748 la decena es 4: decide si mantienes 7 centenas o subes a 8."
+ },
+ {
+  "id": "EJ-MAT02-R02",
+  "codigoMat": "MAT-02",
+  "enunciado": "Redondea 9 856 a la centena.",
+  "opciones": null,
+  "respuesta": "9 900; la cifra de decenas es 5.",
+  "pista": null
+ },
+ {
+  "id": "EJ-MAT03-R01",
+  "codigoMat": "MAT-03",
+  "enunciado": "Escribe XLIV en cifras arábigas.",
+  "opciones": null,
+  "respuesta": "44.",
+  "pista": "Pista 1: En números romanos, un símbolo menor antes de uno mayor se resta. Pista 2: Divide XLIV en XL e IV; calcula cada pareja por separado."
+ },
+ {
+  "id": "EJ-MAT03-R02",
+  "codigoMat": "MAT-03",
+  "enunciado": "Convierte XCIX a cifras arábigas.",
+  "opciones": null,
+  "respuesta": "99 = 90 + 9.",
+  "pista": null
+ },
+ {
+  "id": "EJ-MAT04-R01",
+  "codigoMat": "MAT-04",
+  "enunciado": "La temperatura pasa de -3 °C a 4 °C. ¿Cuánto aumenta?",
+  "opciones": null,
+  "respuesta": "7 °C.",
+  "pista": "Pista 1: Dibuja una recta desde -3 hasta 4 y cuenta los saltos hacia la derecha. Pista 2: Primero llega de -3 a 0; después de 0 a 4. Suma ambos tramos."
+ },
+ {
+  "id": "EJ-MAT04-R02",
+  "codigoMat": "MAT-04",
+  "enunciado": "La temperatura pasa de -5 °C a 2 °C. ¿Cuánto sube?",
+  "opciones": null,
+  "respuesta": "7 °C; cuenta el tramo -5 a 0 y 0 a 2.",
+  "pista": null
+ },
+ {
+  "id": "EJ-MAT05-R01",
+  "codigoMat": "MAT-05",
+  "enunciado": "Calcula 12,50 - 3,75.",
+  "opciones": null,
+  "respuesta": "8,75.",
+  "pista": "Pista 1: Coloca 12,50 y 3,75 con las comas alineadas. Pista 2: Resta centésimas, décimas y unidades con los préstamos necesarios."
+ },
+ {
+  "id": "EJ-MAT05-R02",
+  "codigoMat": "MAT-05",
+  "enunciado": "Calcula 15,20 - 6,85.",
+  "opciones": null,
+  "respuesta": "8,35; alinea las comas.",
+  "pista": null
+ },
+ {
+  "id": "EJ-MAT06-R01",
+  "codigoMat": "MAT-06",
+  "enunciado": "Calcula 24 × 15 descomponiendo 15.",
+  "opciones": null,
+  "respuesta": "24 × (10 + 5) = 240 + 120 = 360.",
+  "pista": "Pista 1: Descompón 15 en 10 + 5. Pista 2: Calcula 24 × 10 y 24 × 5; después suma los productos parciales."
+ },
+ {
+  "id": "EJ-MAT06-R02",
+  "codigoMat": "MAT-06",
+  "enunciado": "Calcula 18 × 24.",
+  "opciones": null,
+  "respuesta": "432; descompón 24 en 20 + 4.",
+  "pista": null
+ },
+ {
+  "id": "EJ-MAT07-R01",
+  "codigoMat": "MAT-07",
+  "enunciado": "37 lápices en cajas de 6. ¿Cuántas cajas completas y cuántos sobran?",
+  "opciones": null,
+  "respuesta": "6 cajas completas y 1 lápiz.",
+  "pista": "Pista 1: Distingue cajas completas de lápices sueltos. Pista 2: Busca el mayor múltiplo de 6 que no supere 37 y calcula la diferencia."
+ },
+ {
+  "id": "EJ-MAT07-R02",
+  "codigoMat": "MAT-07",
+  "enunciado": "Coloca 41 lápices en cajas de 6. ¿Cuántas cajas completas llenas y cuántos lápices sobran?",
+  "opciones": null,
+  "respuesta": "6 cajas completas y sobran 5; no contar el resto como caja llena.",
+  "pista": null
+ },
+ {
+  "id": "EJ-MAT08-R01",
+  "codigoMat": "MAT-08",
+  "enunciado": "Estima 198 × 5 y calcula exactamente.",
+  "opciones": null,
+  "respuesta": "Aproximación 200 × 5 = 1 000; exacto 990.",
+  "pista": "Pista 1: 198 está muy cerca de 200: úsalo para estimar. Pista 2: Calcula 200 × 5 y resta 2 × 5 para recuperar el valor exacto."
+ },
+ {
+  "id": "EJ-MAT08-R02",
+  "codigoMat": "MAT-08",
+  "enunciado": "Estima 302 × 4 redondeando 302 a la centena y después calcula el producto exacto. ¿Es razonable?",
+  "opciones": null,
+  "respuesta": "Estimación 1 200; exacto 1 208; diferencia 8.",
+  "pista": null
+ },
+ {
+  "id": "EJ-MAT09-R01",
+  "codigoMat": "MAT-09",
+  "enunciado": "¿Es 6 divisor de 42? Justifica.",
+  "opciones": null,
+  "respuesta": "Sí, porque 42 = 6 × 7.",
+  "pista": "Pista 1: Un divisor divide sin dejar resto. Pista 2: Comprueba si 42 ÷ 6 da un número entero; justifica con una multiplicación."
+ },
+ {
+  "id": "EJ-MAT09-R02",
+  "codigoMat": "MAT-09",
+  "enunciado": "¿Es 247 divisible entre 13?",
+  "opciones": null,
+  "respuesta": "Sí; 13 × 19 = 247.",
+  "pista": null
+ },
+ {
+  "id": "EJ-MAT10-R01",
+  "codigoMat": "MAT-10",
+  "enunciado": "Descompón 18 y 24 y halla su m.c.m.",
+  "opciones": null,
+  "respuesta": "18 = 2 × 3²; 24 = 2³ × 3; m.c.m. = 72.",
+  "pista": "Pista 1: Descompón 18 y 24 en factores primos. Pista 2: Para el m.c.m. toma cada primo con el exponente mayor que aparezca."
+ },
+ {
+  "id": "EJ-MAT10-R02",
+  "codigoMat": "MAT-10",
+  "enunciado": "Descompón 20 y 30 en factores primos y calcula su m.c.m.",
+  "opciones": null,
+  "respuesta": "20=2²×5; 30=2×3×5; m.c.m.=60.",
+  "pista": null
+ },
+ {
+  "id": "EJ-MAT11-R01",
+  "codigoMat": "MAT-11",
+  "enunciado": "Calcula 8 + 3 × 4.",
+  "opciones": null,
+  "respuesta": "20.",
+  "pista": "Pista 1: Se resuelven multiplicaciones antes que sumas. Pista 2: Calcula primero 3 × 4; después añade 8."
+ },
+ {
+  "id": "EJ-MAT11-R02",
+  "codigoMat": "MAT-11",
+  "enunciado": "Calcula 12 - 2 × (3 + 1) y explica el orden.",
+  "opciones": null,
+  "respuesta": "4; primero paréntesis, luego multiplicación y finalmente resta.",
+  "pista": null
+ },
+ {
+  "id": "EJ-MAT12-R01",
+  "codigoMat": "MAT-12",
+  "enunciado": "¿Qué parte son 3 de 8 piezas iguales?",
+  "opciones": null,
+  "respuesta": "3/8.",
+  "pista": "Pista 1: El denominador cuenta las partes iguales del total. Pista 2: Si 3 piezas de 8 están seleccionadas, escribe seleccionadas/total."
+ },
+ {
+  "id": "EJ-MAT12-R02",
+  "codigoMat": "MAT-12",
+  "enunciado": "De 10 porciones iguales de una pizza se comen 4. Escribe la fracción consumida y explica numerador y denominador.",
+  "opciones": null,
+  "respuesta": "4/10 (equivalente 2/5); 4 partes tomadas de 10 iguales.",
+  "pista": null
+ },
+ {
+  "id": "EJ-MAT13-R01",
+  "codigoMat": "MAT-13",
+  "enunciado": "Completa 2/3 = ?/12.",
+  "opciones": null,
+  "respuesta": "8/12.",
+  "pista": "Pista 1: Una fracción equivalente se obtiene multiplicando arriba y abajo por el mismo número. Pista 2: Pregunta por qué número se multiplica 3 para llegar a 12; aplícalo al 2."
+ },
+ {
+  "id": "EJ-MAT13-R02",
+  "codigoMat": "MAT-13",
+  "enunciado": "Completa 3/5 = ?/20 y explica por qué ambas fracciones son equivalentes.",
+  "opciones": null,
+  "respuesta": "12/20; multiplicar numerador y denominador por 4.",
+  "pista": null
+ },
+ {
+  "id": "EJ-MAT14-R01",
+  "codigoMat": "MAT-14",
+  "enunciado": "Ordena 1/2 y 3/8.",
+  "opciones": null,
+  "respuesta": "1/2 > 3/8.",
+  "pista": "Pista 1: Representa ambas fracciones con partes del mismo tamaño. Pista 2: Convierte 1/2 en octavos y compara los numeradores."
+ },
+ {
+  "id": "EJ-MAT14-R02",
+  "codigoMat": "MAT-14",
+  "enunciado": "Compara 5/8 y 2/3 con un procedimiento válido.",
+  "opciones": null,
+  "respuesta": "5/8 < 2/3, pues 15/24 < 16/24.",
+  "pista": null
+ },
+ {
+  "id": "EJ-MAT15-R01",
+  "codigoMat": "MAT-15",
+  "enunciado": "De una botella de 20 partes iguales se beben 2/5 y después 1/4 de su capacidad inicial. ¿Qué fracción se ha bebido?",
+  "opciones": null,
+  "respuesta": "13/20; 8/20 + 5/20 = 13/20.",
+  "pista": "Pista 1: Representa ambos consumos sobre el mismo total inicial. Pista 2: Convierte 2/5 y 1/4 a veinteavos y suma."
+ },
+ {
+  "id": "EJ-MAT15-R02",
+  "codigoMat": "MAT-15",
+  "enunciado": "De 1 L se bebe 1/2 L y después 1/4 L. ¿Qué fracción de litro queda?",
+  "opciones": null,
+  "respuesta": "1/4 L; se consumen 3/4 L.",
+  "pista": null
+ },
+ {
+  "id": "EJ-MAT16-R01",
+  "codigoMat": "MAT-16",
+  "enunciado": "Hay 2 L de zumo. ¿Cuántos vasos de 1/2 L se pueden llenar?",
+  "opciones": null,
+  "respuesta": "4 vasos; 2 ÷ (1/2) = 4.",
+  "pista": "Pista 1: Representa cada litro como dos medios litros. Pista 2: Cuenta cuántas mitades caben en 2 litros; comprueba 4 × 1/2 = 2."
+ },
+ {
+  "id": "EJ-MAT16-R02",
+  "codigoMat": "MAT-16",
+  "enunciado": "Con 5 L de agua, ¿cuántas botellas de 1/4 L puedes llenar?",
+  "opciones": null,
+  "respuesta": "20 botellas; 5 ÷ 1/4 = 20. Comprobar 20 × 1/4 = 5 L.",
+  "pista": null
+ },
+ {
+  "id": "EJ-MAT17-R01",
+  "codigoMat": "MAT-17",
+  "enunciado": "Ordena 0,7 y 0,65.",
+  "opciones": null,
+  "respuesta": "0,7 > 0,65.",
+  "pista": "Pista 1: Compara las décimas de ambos números; puedes escribir ceros a la derecha sin cambiar su valor. Pista 2: Escribe 0,7 como 0,70 y compara las centésimas con 0,65."
+ },
+ {
+  "id": "EJ-MAT17-R02",
+  "codigoMat": "MAT-17",
+  "enunciado": "Ordena 0,09; 0,1 y 0,12 y explica las centésimas.",
+  "opciones": null,
+  "respuesta": "0,09 < 0,1 < 0,12; 0,1 = 0,10.",
+  "pista": null
+ },
+ {
+  "id": "EJ-MAT18-R01",
+  "codigoMat": "MAT-18",
+  "enunciado": "Convierte 1/4 a decimal.",
+  "opciones": null,
+  "respuesta": "0,25.",
+  "pista": "Pista 1: Interpreta 1/4 como una división de 1 entre 4. Pista 2: Busca una fracción equivalente con denominador 100 y escribe su expresión decimal."
+ },
+ {
+  "id": "EJ-MAT18-R02",
+  "codigoMat": "MAT-18",
+  "enunciado": "Convierte 7/20 a decimal.",
+  "opciones": null,
+  "respuesta": "0,35; 7 ÷ 20.",
+  "pista": null
+ },
+ {
+  "id": "EJ-MAT19-R01",
+  "codigoMat": "MAT-19",
+  "enunciado": "Un taxi cobra 3 € de inicio y 2 € por kilómetro. ¿Cuánto cuesta un viaje de 5 km?",
+  "opciones": null,
+  "respuesta": "13 €; 3 + 2 × 5.",
+  "pista": "Pista 1: Separa el coste fijo del que depende de los kilómetros. Pista 2: Multiplica 2 por 5 y suma una sola vez los 3 € fijos."
+ },
+ {
+  "id": "EJ-MAT19-R02",
+  "codigoMat": "MAT-19",
+  "enunciado": "Un servicio cobra 5 € fijos y 3 € por hora. ¿Cuánto cuestan 4 horas?",
+  "opciones": null,
+  "respuesta": "17 €; 5 + 3 × 4. Distingue coste fijo y variable.",
+  "pista": null
+ },
+ {
+  "id": "EJ-MAT20-R01",
+  "codigoMat": "MAT-20",
+  "enunciado": "En una clase de 20 estudiantes, 5 van andando. ¿Qué fracción y porcentaje representan?",
+  "opciones": null,
+  "respuesta": "5/20 = 1/4 = 25 %.",
+  "pista": "Pista 1: Escribe los que van andando sobre el total. Pista 2: Simplifica 5/20 y conviértelo a porcentaje."
+ },
+ {
+  "id": "EJ-MAT20-R02",
+  "codigoMat": "MAT-20",
+  "enunciado": "De 40 estudiantes, 14 utilizan bicicleta. Expresa la fracción simplificada y el porcentaje.",
+  "opciones": null,
+  "respuesta": "14/40 = 7/20 = 35 %. Identifica correctamente parte y total.",
+  "pista": null
+ },
+ {
+  "id": "EJ-MAT21-R01",
+  "codigoMat": "MAT-21",
+  "enunciado": "Un artículo cuesta 100 €. Baja un 10 % y después sube un 10 % sobre el precio rebajado. ¿Vuelve a 100 €?",
+  "opciones": null,
+  "respuesta": "No; 100 → 90 → 99 €.",
+  "pista": "Pista 1: Cada porcentaje se aplica al precio del momento. Pista 2: Calcula el 10 % de 100 y luego el 10 % de 90."
+ },
+ {
+  "id": "EJ-MAT21-R02",
+  "codigoMat": "MAT-21",
+  "enunciado": "Una mochila de 80 € baja un 25 % y luego sube un 10 % sobre el precio rebajado. ¿Precio final?",
+  "opciones": null,
+  "respuesta": "66 €; 80 × 0,75 = 60; 60 × 1,10 = 66. No sumar porcentajes.",
+  "pista": null
+ },
+ {
+  "id": "EJ-MAT22-R01",
+  "codigoMat": "MAT-22",
+  "enunciado": "En un plano 1:1.000, un sendero mide 3 cm. ¿Cuántos metros reales representa?",
+  "opciones": null,
+  "respuesta": "30 m; 3 × 1.000 = 3.000 cm = 30 m.",
+  "pista": "Pista 1: La escala indica cuántos centímetros reales representa 1 cm. Pista 2: Multiplica 3 por 1.000 y convierte centímetros a metros."
+ },
+ {
+  "id": "EJ-MAT22-R02",
+  "codigoMat": "MAT-22",
+  "enunciado": "En un mapa 1:5.000, un camino mide 6 cm. ¿Qué longitud real tiene en metros?",
+  "opciones": null,
+  "respuesta": "300 m; 6 × 5.000 = 30.000 cm = 300 m.",
+  "pista": null
+ },
+ {
+  "id": "EJ-MAT23-R01",
+  "codigoMat": "MAT-23",
+  "enunciado": "Una botella de 2 L cuesta 4 €. Otra de 1 L cuesta 2,20 €. ¿Cuál sale más barata por litro?",
+  "opciones": null,
+  "respuesta": "La de 2 L: 2 €/L frente a 2,20 €/L.",
+  "pista": "Pista 1: Para comparar tamaños distintos, calcula el precio de una unidad de litro. Pista 2: Divide cada precio entre sus litros y compara €/L."
+ },
+ {
+  "id": "EJ-MAT23-R02",
+  "codigoMat": "MAT-23",
+  "enunciado": "Compara 3 L por 5,40 € y 2 L por 3,80 €. ¿Qué envase tiene menor precio por litro?",
+  "opciones": null,
+  "respuesta": "El de 3 L: 1,80 €/L frente a 1,90 €/L. Compara precios unitarios.",
+  "pista": null
+ },
+ {
+  "id": "EJ-MAT24-R01",
+  "codigoMat": "MAT-24",
+  "enunciado": "¿Qué unidad conviene para medir una mesa: cm, L o kg?",
+  "opciones": null,
+  "respuesta": "cm.",
+  "pista": "Pista 1: Piensa qué magnitud de la mesa se quiere medir: longitud, masa o capacidad. Pista 2: Para medir el largo de una mesa necesitas una unidad de longitud, no de volumen ni de masa."
+ },
+ {
+  "id": "EJ-MAT24-R02",
+  "codigoMat": "MAT-24",
+  "enunciado": "Elige unidad e instrumento para medir el largo de una mesa.",
+  "opciones": null,
+  "respuesta": "Metros o centímetros y cinta métrica/regla; justificar precisión.",
+  "pista": null
+ },
+ {
+  "id": "EJ-MAT25-R01",
+  "codigoMat": "MAT-25",
+  "enunciado": "Convierte 250 cm a metros.",
+  "opciones": null,
+  "respuesta": "2,5 m.",
+  "pista": "Pista 1: Recuerda que 100 centímetros equivalen a un metro. Pista 2: Divide los centímetros entre 100 para expresarlos en metros."
+ },
+ {
+  "id": "EJ-MAT25-R02",
+  "codigoMat": "MAT-25",
+  "enunciado": "Convierte 480 cm a metros y justifica el sentido de la conversión.",
+  "opciones": null,
+  "respuesta": "4,8 m; dividir entre 100.",
+  "pista": null
+ },
+ {
+  "id": "EJ-MAT26-R01",
+  "codigoMat": "MAT-26",
+  "enunciado": "Dos reglas dan 1,24 m y 1,26 m. ¿Cuál es mayor y cuánto difieren?",
+  "opciones": null,
+  "respuesta": "1,26 m; diferencia 0,02 m = 2 cm.",
+  "pista": "Pista 1: Alinea las cifras decimales hasta centésimas. Pista 2: Resta 1,26 − 1,24 y convierte la diferencia a centímetros."
+ },
+ {
+  "id": "EJ-MAT26-R02",
+  "codigoMat": "MAT-26",
+  "enunciado": "Compara 2,35 m y 2,32 m: ¿qué diferencia hay en centímetros?",
+  "opciones": null,
+  "respuesta": "3 cm; 0,03 m.",
+  "pista": null
+ },
+ {
+  "id": "EJ-MAT27-R01",
+  "codigoMat": "MAT-27",
+  "enunciado": "Suma 1 h 45 min + 30 min.",
+  "opciones": null,
+  "respuesta": "2 h 15 min.",
+  "pista": "Pista 1: Agrupa los minutos y observa si alcanzan una hora completa. Pista 2: Suma 45 y 30 minutos; cambia cada 60 minutos por una hora."
+ },
+ {
+  "id": "EJ-MAT27-R02",
+  "codigoMat": "MAT-27",
+  "enunciado": "Una película empieza a las 17:45 y dura 1 h 35 min. ¿Cuándo acaba?",
+  "opciones": null,
+  "respuesta": "19:20; suma 1 h y luego 35 min.",
+  "pista": null
+ },
+ {
+  "id": "EJ-MAT28-R01",
+  "codigoMat": "MAT-28",
+  "enunciado": "Un triángulo tiene ángulos de 40° y 70°. ¿Cuánto mide el tercero?",
+  "opciones": null,
+  "respuesta": "70°; 180 − 40 − 70.",
+  "pista": "Pista 1: Recuerda la suma de los tres ángulos interiores. Pista 2: Suma 40 + 70 y resta de 180."
+ },
+ {
+  "id": "EJ-MAT28-R02",
+  "codigoMat": "MAT-28",
+  "enunciado": "En un triángulo dos ángulos miden 35° y 85°. ¿Cuánto mide el tercero?",
+  "opciones": null,
+  "respuesta": "60°; 180° − 35° − 85° = 60°. Comprobar suma 180°.",
+  "pista": null
+ },
+ {
+  "id": "EJ-MAT29-R01",
+  "codigoMat": "MAT-29",
+  "enunciado": "Un rectángulo de 6 m × 4 m tiene recortado un cuadrado de 2 m × 2 m. ¿Qué área queda?",
+  "opciones": null,
+  "respuesta": "20 m²; 24 − 4 = 20.",
+  "pista": "Pista 1: Dibuja la figura completa y marca la parte eliminada. Pista 2: Calcula el área del rectángulo y réstale el cuadrado."
+ },
+ {
+  "id": "EJ-MAT29-R02",
+  "codigoMat": "MAT-29",
+  "enunciado": "Una superficie rectangular de 12 m × 5 m pierde una esquina de 2 m × 3 m. ¿Qué área queda?",
+  "opciones": null,
+  "respuesta": "54 m²; 12 × 5 − 2 × 3 = 60 − 6.",
+  "pista": null
+ },
+ {
+  "id": "EJ-MAT30-R01",
+  "codigoMat": "MAT-30",
+  "enunciado": "Una superficie de 4 m × 2 m se cubre con baldosas de 0,5 m². ¿Cuántas hacen falta sin recortes?",
+  "opciones": null,
+  "respuesta": "16; área 8 m² ÷ 0,5 m².",
+  "pista": "Pista 1: Calcula primero el área total del suelo. Pista 2: Divide el área total entre el área de una baldosa."
+ },
+ {
+  "id": "EJ-MAT30-R02",
+  "codigoMat": "MAT-30",
+  "enunciado": "Un suelo de 6 m × 3 m se cubre con piezas de 0,75 m². ¿Cuántas se necesitan, sin desperdicio?",
+  "opciones": null,
+  "respuesta": "24 piezas; 18 ÷ 0,75 = 24. Explicar unidades de área.",
+  "pista": null
+ },
+ {
+  "id": "EJ-MAT31-R01",
+  "codigoMat": "MAT-31",
+  "enunciado": "¿Un cuadrado es un rectángulo? Justifica.",
+  "opciones": null,
+  "respuesta": "Sí: tiene cuatro ángulos rectos.",
+  "pista": "Pista 1: Un rectángulo es un cuadrilátero con cuatro ángulos rectos. Pista 2: Comprueba los cuatro ángulos del cuadrado; ¿cumple la definición de rectángulo?"
+ },
+ {
+  "id": "EJ-MAT31-R02",
+  "codigoMat": "MAT-31",
+  "enunciado": "¿Es todo cuadrado un rectángulo? ¿Es todo rectángulo un cuadrado? Justifica con propiedades.",
+  "opciones": null,
+  "respuesta": "Sí a la primera: cuatro ángulos rectos. No a la segunda: no todos tienen cuatro lados iguales.",
+  "pista": null
+ },
+ {
+  "id": "EJ-MAT32-R01",
+  "codigoMat": "MAT-32",
+  "enunciado": "Una circunferencia tiene diámetro de 8 cm. ¿Cuál es su radio?",
+  "opciones": null,
+  "respuesta": "4 cm; el radio es la mitad del diámetro.",
+  "pista": "Pista 1: Identifica el segmento que pasa por el centro y une dos puntos de la circunferencia. Pista 2: El diámetro contiene dos radios: divide 8 entre 2."
+ },
+ {
+  "id": "EJ-MAT32-R02",
+  "codigoMat": "MAT-32",
+  "enunciado": "Una circunferencia tiene radio de 7 cm. ¿Cuánto mide su diámetro?",
+  "opciones": null,
+  "respuesta": "14 cm; el diámetro es dos veces el radio.",
+  "pista": null
+ },
+ {
+  "id": "EJ-MAT33-R01",
+  "codigoMat": "MAT-33",
+  "enunciado": "Dibuja seis cuadrados iguales en forma de cruz: cuatro en fila, uno encima del segundo y otro debajo del segundo. ¿Puede plegarse como cubo?",
+  "opciones": null,
+  "respuesta": "Sí; es un desarrollo válido de seis caras sin solapamiento.",
+  "pista": "Pista 1: Un cubo tiene seis caras cuadradas iguales. Pista 2: Comprueba que al plegar las cuatro caras laterales, las otras dos cierran arriba y abajo."
+ },
+ {
+  "id": "EJ-MAT33-R02",
+  "codigoMat": "MAT-33",
+  "enunciado": "¿Bastan cinco cuadrados para un desarrollo completo de un cubo? Razona.",
+  "opciones": null,
+  "respuesta": "No; faltaría una de sus seis caras.",
+  "pista": null
+ },
+ {
+  "id": "EJ-MAT34-R01",
+  "codigoMat": "MAT-34",
+  "enunciado": "Dibuja un segmento AB de 4 cm. Marca su punto medio y traza la perpendicular por él. ¿Qué has construido?",
+  "opciones": null,
+  "respuesta": "Mediatriz; pasa por el punto medio a 2 cm de A y B y forma 90°.",
+  "pista": "Pista 1: Busca el punto que está a igual distancia de A y B. Pista 2: Marca los 2 cm desde A y traza una recta perpendicular; comprueba 90°."
+ },
+ {
+  "id": "EJ-MAT34-R02",
+  "codigoMat": "MAT-34",
+  "enunciado": "Traza la mediatriz de un segmento de 8 cm. ¿A qué distancia queda el punto medio de cada extremo y qué ángulo forma?",
+  "opciones": null,
+  "respuesta": "4 cm de cada extremo; ángulo recto de 90°. Debe observarse la construcción.",
+  "pista": null
+ },
+ {
+  "id": "EJ-MAT35-R01",
+  "codigoMat": "MAT-35",
+  "enunciado": "Localiza (2,5): ¿qué coordenada es horizontal?",
+  "opciones": null,
+  "respuesta": "2.",
+  "pista": "Pista 1: En un par (x,y), la primera coordenada señala el eje horizontal. Pista 2: Separa el primer y el segundo número de (2,5) y asocia cada uno a su eje."
+ },
+ {
+  "id": "EJ-MAT35-R02",
+  "codigoMat": "MAT-35",
+  "enunciado": "En un plano, desde (2,3) avanza 4 a la derecha y 2 arriba.",
+  "opciones": null,
+  "respuesta": "(6,5); primero x, después y.",
+  "pista": null
+ },
+ {
+  "id": "EJ-MAT36-R01",
+  "codigoMat": "MAT-36",
+  "enunciado": "Un punto está a 3 cuadros a la izquierda del eje vertical. ¿Dónde queda su simétrico?",
+  "opciones": null,
+  "respuesta": "A 3 cuadros a la derecha, misma altura.",
+  "pista": "Pista 1: En una simetría axial, punto e imagen quedan a la misma distancia del eje. Pista 2: Cuenta tres cuadros perpendicularmente al eje hacia el lado opuesto, conservando la altura."
+ },
+ {
+  "id": "EJ-MAT36-R02",
+  "codigoMat": "MAT-36",
+  "enunciado": "Refleja el punto (3,2) respecto al eje vertical de coordenadas (eje y, x = 0).",
+  "opciones": null,
+  "respuesta": "(-3,2); cambia el signo de x.",
+  "pista": null
+ },
+ {
+  "id": "EJ-MAT37-R01",
+  "codigoMat": "MAT-37",
+  "enunciado": "Volumen de prisma 2 × 3 × 4 cm.",
+  "opciones": null,
+  "respuesta": "24 cm³.",
+  "pista": "Pista 1: El volumen cuenta cubos unitarios dentro del sólido. Pista 2: Multiplica largo × ancho × alto usando medidas en la misma unidad."
+ },
+ {
+  "id": "EJ-MAT37-R02",
+  "codigoMat": "MAT-37",
+  "enunciado": "Calcula el volumen de un prisma de 4 cm × 3 cm × 5 cm.",
+  "opciones": null,
+  "respuesta": "60 cm³; multiplica tres dimensiones.",
+  "pista": null
+ },
+ {
+  "id": "EJ-MAT38-R01",
+  "codigoMat": "MAT-38",
+  "enunciado": "Convierte 2 000 cm³ a litros.",
+  "opciones": null,
+  "respuesta": "2 L.",
+  "pista": "Pista 1: Un litro equivale a un decímetro cúbico. Pista 2: Convierte primero el volumen a dm³ y después a litros, sin mezclar capacidad útil con volumen total."
+ },
+ {
+  "id": "EJ-MAT38-R02",
+  "codigoMat": "MAT-38",
+  "enunciado": "Convierte 2,5 L a mililitros.",
+  "opciones": null,
+  "respuesta": "2 500 mL; 1 L = 1 000 mL.",
+  "pista": null
+ },
+ {
+  "id": "EJ-MAT39-R01",
+  "codigoMat": "MAT-39",
+  "enunciado": "Una caja de 5 cm de largo se dibuja a escala 1:5. ¿Cuánto mide en el dibujo?",
+  "opciones": null,
+  "respuesta": "1 cm; 5 ÷ 5 = 1.",
+  "pista": "Pista 1: Una escala 1:5 reduce las longitudes cinco veces. Pista 2: Divide la longitud real entre 5, manteniendo las unidades."
+ },
+ {
+  "id": "EJ-MAT39-R02",
+  "codigoMat": "MAT-39",
+  "enunciado": "Un modelo de 9 cm × 6 cm × 3 cm se dibuja a escala 1:3. ¿Cuáles son sus dimensiones en el dibujo?",
+  "opciones": null,
+  "respuesta": "3 cm × 2 cm × 1 cm; dividir cada longitud entre 3, sin elevar el factor al cubo.",
+  "pista": null
+ },
+ {
+  "id": "EJ-MAT40-R01",
+  "codigoMat": "MAT-40",
+  "enunciado": "Continúa 3, 7, 11, 15, ...",
+  "opciones": null,
+  "respuesta": "19.",
+  "pista": "Pista 1: Busca qué cambia y qué se mantiene en la secuencia. Pista 2: Calcula diferencias entre términos consecutivos y prueba la regla en el siguiente."
+ },
+ {
+  "id": "EJ-MAT40-R02",
+  "codigoMat": "MAT-40",
+  "enunciado": "Continúa 5, 9, 13, 17, ... dos términos y explica si la diferencia es constante.",
+  "opciones": null,
+  "respuesta": "21, 25; sumar 4 cada vez.",
+  "pista": null
+ },
+ {
+  "id": "EJ-MAT41-R01",
+  "codigoMat": "MAT-41",
+  "enunciado": "Resuelve x + 7 = 18 y comprueba.",
+  "opciones": null,
+  "respuesta": "x = 11; 11 + 7 = 18.",
+  "pista": "Pista 1: Piensa qué número sumado a 7 produce 18. Pista 2: Resta 7 a ambos miembros y sustituye el resultado."
+ },
+ {
+  "id": "EJ-MAT41-R02",
+  "codigoMat": "MAT-41",
+  "enunciado": "Resuelve x + 6 = 19 y comprueba la igualdad.",
+  "opciones": null,
+  "respuesta": "x = 13; 13 + 6 = 19. Mostrar operación inversa.",
+  "pista": null
+ },
+ {
+  "id": "EJ-MAT42-R01",
+  "codigoMat": "MAT-42",
+  "enunciado": "Resuelve 3x + 5 = 20.",
+  "opciones": null,
+  "respuesta": "x = 5.",
+  "pista": "Pista 1: Para aislar x, conserva la igualdad en ambos miembros. Pista 2: Resta 5 a ambos lados y divide después entre 3; sustituye para comprobar."
+ },
+ {
+  "id": "EJ-MAT42-R02",
+  "codigoMat": "MAT-42",
+  "enunciado": "Resuelve 4x = 36 y comprueba.",
+  "opciones": null,
+  "respuesta": "x = 9; 4 × 9 = 36.",
+  "pista": null
+ },
+ {
+  "id": "EJ-MAT43-R01",
+  "codigoMat": "MAT-43",
+  "enunciado": "Si y = 2x + 1, halla y cuando x = 4.",
+  "opciones": null,
+  "respuesta": "9.",
+  "pista": "Pista 1: Distingue x, que puede cambiar, de los números fijos 2 y 1. Pista 2: Sustituye x por 4 en 2x + 1 y respeta primero la multiplicación."
+ },
+ {
+  "id": "EJ-MAT43-R02",
+  "codigoMat": "MAT-43",
+  "enunciado": "Completa la tabla de y = 2x + 1 para x = 0, 2, 5.",
+  "opciones": null,
+  "respuesta": "y = 1, 5, 11; sustituye cada x.",
+  "pista": null
+ },
+ {
+  "id": "EJ-MAT44-R01",
+  "codigoMat": "MAT-44",
+  "enunciado": "Diseña pasos para calcular cuántas pulseras de 6 € puedes comprar con 20 € y 2 € de envío fijo.",
+  "opciones": null,
+  "respuesta": "3 pulseras; (20 − 2) ÷ 6 = 3. Algoritmo: restar envío, dividir, tomar parte entera y verificar coste.",
+  "pista": "Pista 1: El envío se paga una sola vez; reserva primero ese dinero. Pista 2: Divide el resto por 6, toma solo unidades enteras y comprueba el total."
+ },
+ {
+  "id": "EJ-MAT44-R02",
+  "codigoMat": "MAT-44",
+  "enunciado": "Con 35 €, pulseras de 8 € y envío fijo de 3 €, ¿cuántas caben? Explica el algoritmo.",
+  "opciones": null,
+  "respuesta": "4 pulseras; (35 − 3) ÷ 8 = 4; 4 × 8 + 3 = 35.",
+  "pista": null
+ },
+ {
+  "id": "EJ-MAT45-R01",
+  "codigoMat": "MAT-45",
+  "enunciado": "Encuestas solo a participantes del club de fútbol. ¿Representa a toda la escuela?",
+  "opciones": null,
+  "respuesta": "No necesariamente; selección sesgada.",
+  "pista": "Pista 1: Piensa quiénes no pudieron responder a esa encuesta. Pista 2: Compara el grupo del club de fútbol con toda la escuela y detecta el sesgo de selección."
+ },
+ {
+  "id": "EJ-MAT45-R02",
+  "codigoMat": "MAT-45",
+  "enunciado": "Para conocer cómo llega al colegio todo el alumnado, ¿sería representativo preguntar solo a quienes van en bicicleta? Propón una muestra mejor.",
+  "opciones": null,
+  "respuesta": "No; muestra sesgada. Seleccionar estudiantes de distintas clases y medios de transporte.",
+  "pista": null
+ },
+ {
+  "id": "EJ-MAT46-R01",
+  "codigoMat": "MAT-46",
+  "enunciado": "De 20 alumnos, 8 eligen fútbol. Frecuencia relativa.",
+  "opciones": null,
+  "respuesta": "8/20 = 0,4 = 40 %.",
+  "pista": "Pista 1: La frecuencia absoluta es 8; la relativa compara 8 con el total 20. Pista 2: Divide 8 entre 20 y, si lo piden, expresa el cociente en porcentaje."
+ },
+ {
+  "id": "EJ-MAT46-R02",
+  "codigoMat": "MAT-46",
+  "enunciado": "En 20 encuestas: A=8, B=7, C=5. ¿Frecuencia relativa de A?",
+  "opciones": null,
+  "respuesta": "8/20 = 0,4 = 40 %.",
+  "pista": null
+ },
+ {
+  "id": "EJ-MAT47-R01",
+  "codigoMat": "MAT-47",
+  "enunciado": "Compara media y mediana de 2,3,3,4,8. ¿Qué dato eleva más la media?",
+  "opciones": null,
+  "respuesta": "Media 4; mediana 3; el 8 eleva la media.",
+  "pista": "Pista 1: Ordena los datos e identifica el central. Pista 2: Suma 20 y divide entre 5; compara con la mediana y observa el 8."
+ },
+ {
+  "id": "EJ-MAT47-R02",
+  "codigoMat": "MAT-47",
+  "enunciado": "Para 2, 2, 3, 3, 15, calcula media y mediana y explica cuál es más sensible al valor extremo.",
+  "opciones": null,
+  "respuesta": "Media 5; mediana 3; el 15 eleva la media. Suma 25 entre 5.",
+  "pista": null
+ },
+ {
+  "id": "EJ-MAT48-R01",
+  "codigoMat": "MAT-48",
+  "enunciado": "Compara 4,4,4,4 y 1,3,5,7. ¿Qué conjunto tiene mayor rango?",
+  "opciones": null,
+  "respuesta": "El segundo: rango 7 − 1 = 6; el primero tiene rango 0.",
+  "pista": "Pista 1: El rango compara el valor mayor y el menor. Pista 2: Calcula máximo menos mínimo en ambos conjuntos."
+ },
+ {
+  "id": "EJ-MAT48-R02",
+  "codigoMat": "MAT-48",
+  "enunciado": "Compara los rangos de 6,6,6,6 y 3,5,7,9. ¿Qué conjunto presenta más dispersión según el rango?",
+  "opciones": null,
+  "respuesta": "El segundo; rango 9 − 3 = 6 frente a 0.",
+  "pista": null
+ },
+ {
+  "id": "EJ-MAT49-R01",
+  "codigoMat": "MAT-49",
+  "enunciado": "Tras tres caras de moneda equilibrada, P(cara siguiente).",
+  "opciones": null,
+  "respuesta": "1/2.",
+  "pista": "Pista 1: Cada lanzamiento de una moneda equilibrada es independiente de los anteriores. Pista 2: Las tres caras previas no cambian los dos resultados equiprobables del siguiente lanzamiento."
+ },
+ {
+  "id": "EJ-MAT49-R02",
+  "codigoMat": "MAT-49",
+  "enunciado": "Tras cuatro resultados «cara» con una moneda equilibrada, ¿cuál es la probabilidad de «cara» en el siguiente lanzamiento?",
+  "opciones": null,
+  "respuesta": "1/2; lanzamientos independientes, la racha no altera la probabilidad.",
+  "pista": null
+ },
+ {
+  "id": "EJ-MAT50-R01",
+  "codigoMat": "MAT-50",
+  "enunciado": "3 camisetas y 2 pantalones: conjuntos.",
+  "opciones": null,
+  "respuesta": "6.",
+  "pista": "Pista 1: Cada camiseta puede combinarse con cada pantalón. Pista 2: Dibuja un árbol con tres ramas de camisetas y dos opciones en cada rama."
+ },
+ {
+  "id": "EJ-MAT50-R02",
+  "codigoMat": "MAT-50",
+  "enunciado": "Con 4 camisetas y 3 pantalones, ¿cuántos conjuntos distintos se pueden formar?",
+  "opciones": null,
+  "respuesta": "12; 4×3, sin omitir ni repetir combinaciones.",
+  "pista": null
+ },
+ {
+  "id": "EJ-MAT51-R01",
+  "codigoMat": "MAT-51",
+  "enunciado": "Hay 24 alumnos y grupos de 4. ¿Cuántos grupos? Explica la pregunta.",
+  "opciones": null,
+  "respuesta": "6 grupos; 24 ÷ 4.",
+  "pista": "Pista 1: Identifica qué se pide: número de grupos, no número de alumnos. Pista 2: Divide 24 alumnos entre 4 alumnos por grupo y explica la unidad del cociente."
+ },
+ {
+  "id": "EJ-MAT51-R02",
+  "codigoMat": "MAT-51",
+  "enunciado": "Un billete cuesta 7 €. ¿Cuánto cuestan 5 y cuánto sobra de 40 €?",
+  "opciones": null,
+  "respuesta": "35 € y sobran 5 €; identifica ambas preguntas.",
+  "pista": null
+ },
+ {
+  "id": "EJ-MAT52-R01",
+  "codigoMat": "MAT-52",
+  "enunciado": "Un cuadrado de lado 2 cm tiene área 4 cm². Si duplicas el lado a 4 cm, ¿se duplica el área?",
+  "opciones": null,
+  "respuesta": "No; pasa a 16 cm², cuatro veces mayor.",
+  "pista": "Pista 1: El área de un cuadrado depende del lado multiplicado por sí mismo. Pista 2: Compara 2² con 4² y decide si el factor es 2 o 4."
+ },
+ {
+  "id": "EJ-MAT52-R02",
+  "codigoMat": "MAT-52",
+  "enunciado": "Un cuadrado de lado 5 cm aumenta su lado al triple. ¿Su área también se triplica? Justifica.",
+  "opciones": null,
+  "respuesta": "No; área inicial 25 cm², final 225 cm²: se multiplica por 9. Contraejemplo válido.",
+  "pista": null
+ },
+ {
+  "id": "EJ-MAT53-R01",
+  "codigoMat": "MAT-53",
+  "enunciado": "Una jardinera mide 3 m × 2 m. ¿Cuánta superficie plantable si toda se utiliza?",
+  "opciones": null,
+  "respuesta": "6 m²; supuesto: toda la superficie es útil.",
+  "pista": "Pista 1: La superficie plantable depende del supuesto de que se usa todo el rectángulo. Pista 2: Multiplica 3 m por 2 m y expresa m²; indica que no se descuentan pasillos ni bordes."
+ },
+ {
+  "id": "EJ-MAT53-R02",
+  "codigoMat": "MAT-53",
+  "enunciado": "Una jardinera mide 4 m × 1,5 m. Calcula la superficie plantable suponiendo que toda la base se utiliza; indica el supuesto.",
+  "opciones": null,
+  "respuesta": "6 m²; se supone toda la base rectangular aprovechable, sin bordes ni zonas excluidas.",
+  "pista": null
+ },
+ {
+  "id": "EJ-MAT54-R01",
+  "codigoMat": "MAT-54",
+  "enunciado": "De 120 €, reserva 25 % y gasta 18 €. ¿Cuánto queda?",
+  "opciones": null,
+  "respuesta": "72 €.",
+  "pista": "Pista 1: Separa dos acciones: reservar el 25 % y gastar 18 € del total inicial. Pista 2: Calcula el 25 % de 120 €, resta esa reserva y luego los 18 €; verifica qué dinero queda disponible."
+ },
+ {
+  "id": "EJ-MAT54-R02",
+  "codigoMat": "MAT-54",
+  "enunciado": "Tienes 100 €; gastas primero el 20 % y luego 15 € del resto. ¿Cuánto queda?",
+  "opciones": null,
+  "respuesta": "65 €; 100 - 20 - 15, con descuento aplicado antes del gasto.",
+  "pista": null
+ }
+];
+
+export function ejercicioPorId(id: string): Ejercicio | undefined {
+  return EJERCICIOS.find((e) => e.id === id) ?? EJERCICIOS_REFUERZO.find((e) => e.id === id);
 }

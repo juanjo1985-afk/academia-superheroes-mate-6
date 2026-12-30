@@ -189,3 +189,9 @@ body.movimiento-reducido *, body.movimiento-reducido *::before, body.movimiento-
 .resultado-imagen { width:160px; height:160px; object-fit:contain; display:grid; place-items:center; align-content:center; gap:.25rem; margin:1rem auto; }
 .resultado-pendiente span { font-size:4rem; line-height:1; }
 .resultado-pendiente small { font-weight:900; letter-spacing:.06em; text-transform:uppercase; color:var(--texto-suave); }
+
+/* S5 corazones y repaso */
+.corazones { display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; font-weight:800; }
+.corazon-imagen { width:44px; height:44px; object-fit:contain; }
+.corazon-pendiente { display:inline-flex; gap:.5rem; align-items:center; }
+.corazon-pendiente small { font-weight:900; letter-spacing:.06em; text-transform:uppercase; color:var(--texto-suave); font-size:.72rem; }

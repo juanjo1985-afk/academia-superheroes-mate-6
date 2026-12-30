@@ -82,7 +82,7 @@ test('S1 teclado y movimiento reducido', async ({ page }) => {
   await page.goto('/');
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'Saltar al contenido' })).toBeFocused();
-  await page.getByRole('button', { name: 'Ruta S5-S10' }).click();
+  await page.getByRole('button', { name: 'Ruta S6-S10' }).click();
   await expect(page.getByRole('heading', { name: 'Qué viene después' })).toBeVisible();
   await expect(page.getByText('Accesorios y personalizaciones siguen en standby.')).toBeVisible();
 });
@@ -166,4 +166,63 @@ test('S4 progreso, créditos e historial', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Mi progreso' })).toBeVisible();
   await expect(page.getByText('0 de 54 temas completados')).toBeVisible();
   await expect(page.getByText('Movimientos recientes')).toBeVisible();
+});
+
+test('S5 corazones, bloqueo sin corazones y repaso con recompensa diaria', async ({ page }) => {
+  await crearPrimerPerfil(page);
+  await expect(page.getByText('5 de 5 corazones')).toBeVisible();
+  await page.getByRole('button', { name: 'Entrar en Centro de Poder Numérico' }).click();
+  await page.getByRole('button', { name: 'Empezar MAT-01' }).click();
+  await page.getByRole('button', { name: 'Empezar el reto' }).click();
+  await page.getByLabel('Tu respuesta').fill('999');
+  await page.getByRole('button', { name: 'Comprobar respuesta' }).click();
+  await expect(page.getByText(/−1 corazón; te quedan 4/)).toBeVisible();
+  await expect(page.getByText('4 de 5 corazones')).toBeVisible();
+
+  // Estado sintético: 0 corazones y 5 errores conocidos para el repaso.
+  await page.evaluate(async () => {
+    const bd = await new Promise<IDBDatabase>((resolve, reject) => {
+      const peticion = indexedDB.open('academia-superheroes-mate-6', 2);
+      peticion.onsuccess = () => resolve(peticion.result);
+      peticion.onerror = () => reject(peticion.error);
+    });
+    const perfiles = await new Promise<any[]>((resolve, reject) => {
+      const peticion = bd.transaction('perfiles').objectStore('perfiles').getAll();
+      peticion.onsuccess = () => resolve(peticion.result);
+      peticion.onerror = () => reject(peticion.error);
+    });
+    perfiles[0].corazones.actuales = 0;
+    perfiles[0].corazones.ultimaRecuperacionEn = new Date().toISOString();
+    perfiles[0].erroresPendientes = ['EJ-MAT01-T01', 'EJ-MAT01-T02', 'EJ-MAT01-T03', 'EJ-MAT01-T04', 'EJ-MAT01-T05'];
+    await new Promise<void>((resolve, reject) => {
+      const tx = bd.transaction('perfiles', 'readwrite');
+      tx.objectStore('perfiles').put(perfiles[0]);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+    bd.close();
+  });
+  await page.reload();
+  await page.getByRole('button', { name: 'Entrar como Nova' }).click();
+  await expect(page.getByText('0 de 5 corazones')).toBeVisible();
+  await page.getByRole('button', { name: 'Entrar en Centro de Poder Numérico' }).click();
+  await page.getByRole('button', { name: 'Empezar MAT-01' }).click();
+  await expect(page.getByText('Explicación breve')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Empezar el reto' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Ir al repaso' }).click();
+  await expect(page.getByRole('heading', { name: 'Repaso de errores y refuerzo' })).toBeVisible();
+  await expect(page.getByText('Errores pendientes:')).toBeVisible();
+  await page.getByRole('button', { name: 'Empezar el repaso' }).click();
+  const respuestas = ['7000', '6.000 + 40 + 0,2 + 0,008', '3,09 < 3,109 < 3,9', 'No: 0,45 < 0,50.', '6000'];
+  for (const [indice, respuesta] of respuestas.entries()) {
+    await page.getByLabel('Tu respuesta').fill(respuesta);
+    await page.getByRole('button', { name: 'Comprobar respuesta' }).click();
+    await expect(page.getByText('¡Correcto! Error superado.')).toBeVisible();
+    await page.getByRole('button', { name: indice === respuestas.length - 1 ? 'Ver resultado del repaso' : 'Siguiente pregunta' }).click();
+  }
+  await expect(page.getByRole('heading', { name: '¡Repaso completado!' })).toBeVisible();
+  await expect(page.getByText('❤️ +1 corazón')).toBeVisible();
+  await expect(page.getByText('⭐ +1 estrella')).toBeVisible();
+  await expect(page.getByText('1 de 5 corazones')).toBeVisible();
+  await expect(page.getByText('Errores pendientes:')).toBeVisible();
 });
