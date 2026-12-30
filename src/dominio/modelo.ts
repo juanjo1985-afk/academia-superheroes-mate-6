@@ -1,0 +1,255 @@
+export const VERSION_ESQUEMA = 1 as const;
+export const VERSION_EXPORTACION = 1 as const;
+
+export type IdZona = 'zona-1' | 'zona-2' | 'zona-3' | 'zona-4' | 'zona-5' | 'zona-6';
+export type IdHeroe = 'voltix' | 'fractia' | 'quantor' | 'metron' | 'geometrix' | 'nebula';
+export type IdVillano =
+  | 'caos-numerico'
+  | 'fraccionador'
+  | 'doctor-descuento'
+  | 'distorsion'
+  | 'poligono-x'
+  | 'senor-entropia';
+
+export interface Preferencias {
+  idioma: 'es' | 'ca';
+  movimientoReducido: boolean;
+  contrasteAlto: boolean;
+  textoGrande: boolean;
+  sonido: boolean;
+}
+
+export interface Corazones {
+  actuales: number;
+  maximos: number;
+  ultimaRecuperacionEn: string;
+  perdidaEvitadaFecha: string | null;
+}
+
+export interface ProgresoTema {
+  codigoMat: string;
+  estado: 'sin-empezar' | 'en-curso' | 'completado';
+  intentos: number;
+  aciertos: number;
+  estrellaGanada: boolean;
+  actualizadoEn: string;
+}
+
+export interface Economia {
+  estrellasSaldo: number;
+  estrellasHistoricas: number;
+  creditosEnergia: number;
+  operacionesAplicadas: string[];
+}
+
+export interface HeroeEstado {
+  id: IdHeroe;
+  reclutado: boolean;
+  reclutadoEn: string | null;
+}
+
+export interface VillanoEstado {
+  id: IdVillano;
+  zona: IdZona;
+  derrotado: boolean;
+  derrotadoEn: string | null;
+  recompensaAplicada: boolean;
+}
+
+export interface OmegaEstado {
+  desbloqueado: boolean;
+  misionActual: number;
+  respuestasPorMision: number[][];
+  completado: boolean;
+  victoria: boolean;
+  recompensaAplicada: boolean;
+  insigniaOmega: boolean;
+  mascotaHolografica: boolean;
+}
+
+export interface MarcasDiarias {
+  fechaLocal: string;
+  primerRepasoCompletado: boolean;
+  repasosCompletados: number;
+  recompensaQuantorAplicada: boolean;
+  perdidaEvitadaPorGeometrix: boolean;
+}
+
+export interface EntradaHistorial {
+  id: string;
+  tipo: string;
+  fecha: string;
+  detalle: string;
+}
+
+export interface PerfilAlumno {
+  id: string;
+  alias: string;
+  creadoEn: string;
+  actualizadoEn: string;
+  versionEsquema: typeof VERSION_ESQUEMA;
+  preferencias: Preferencias;
+  corazones: Corazones;
+  progresoTemas: Record<string, ProgresoTema>;
+  economia: Economia;
+  heroes: Record<IdHeroe, HeroeEstado>;
+  villanos: Record<IdVillano, VillanoEstado>;
+  omega: OmegaEstado;
+  marcasDiarias: MarcasDiarias;
+  historial: EntradaHistorial[];
+}
+
+export interface ExportacionAcademia {
+  formato: 'academia-superheroes-mate-6';
+  versionExportacion: typeof VERSION_EXPORTACION;
+  exportadoEn: string;
+  perfiles: PerfilAlumno[];
+}
+
+export type CodigoError =
+  | 'DATOS_INVALIDOS'
+  | 'PERFIL_DUPLICADO'
+  | 'VERSION_NO_SOPORTADA'
+  | 'ALMACEN_NO_DISPONIBLE'
+  | 'OPERACION_YA_APLICADA';
+
+export type Resultado<T> =
+  | { ok: true; valor: T }
+  | { ok: false; codigo: CodigoError; mensaje: string };
+
+const heroes: IdHeroe[] = ['voltix', 'fractia', 'quantor', 'metron', 'geometrix', 'nebula'];
+const villanos: Array<[IdVillano, IdZona]> = [
+  ['caos-numerico', 'zona-1'],
+  ['fraccionador', 'zona-2'],
+  ['doctor-descuento', 'zona-3'],
+  ['distorsion', 'zona-4'],
+  ['poligono-x', 'zona-5'],
+  ['senor-entropia', 'zona-6'],
+];
+
+export function crearPerfilSintetico(ahora = new Date()): PerfilAlumno {
+  const fecha = ahora.toISOString();
+  return {
+    id: 'perfil-sintetico-s0',
+    alias: 'Recluta de prueba',
+    creadoEn: fecha,
+    actualizadoEn: fecha,
+    versionEsquema: VERSION_ESQUEMA,
+    preferencias: {
+      idioma: 'es',
+      movimientoReducido: false,
+      contrasteAlto: false,
+      textoGrande: false,
+      sonido: false,
+    },
+    corazones: {
+      actuales: 3,
+      maximos: 3,
+      ultimaRecuperacionEn: fecha,
+      perdidaEvitadaFecha: null,
+    },
+    progresoTemas: {},
+    economia: {
+      estrellasSaldo: 0,
+      estrellasHistoricas: 0,
+      creditosEnergia: 0,
+      operacionesAplicadas: [],
+    },
+    heroes: Object.fromEntries(
+      heroes.map((id) => [id, { id, reclutado: false, reclutadoEn: null }]),
+    ) as Record<IdHeroe, HeroeEstado>,
+    villanos: Object.fromEntries(
+      villanos.map(([id, zona]) => [
+        id,
+        { id, zona, derrotado: false, derrotadoEn: null, recompensaAplicada: false },
+      ]),
+    ) as Record<IdVillano, VillanoEstado>,
+    omega: {
+      desbloqueado: false,
+      misionActual: 0,
+      respuestasPorMision: [[], [], [], [], [], []],
+      completado: false,
+      victoria: false,
+      recompensaAplicada: false,
+      insigniaOmega: false,
+      mascotaHolografica: false,
+    },
+    marcasDiarias: {
+      fechaLocal: fecha.slice(0, 10),
+      primerRepasoCompletado: false,
+      repasosCompletados: 0,
+      recompensaQuantorAplicada: false,
+      perdidaEvitadaPorGeometrix: false,
+    },
+    historial: [],
+  };
+}
+
+function esObjeto(valor: unknown): valor is Record<string, unknown> {
+  return typeof valor === 'object' && valor !== null && !Array.isArray(valor);
+}
+
+function esPerfil(valor: unknown): valor is PerfilAlumno {
+  if (!esObjeto(valor)) return false;
+  return (
+    typeof valor.id === 'string' &&
+    valor.id.length > 0 &&
+    typeof valor.alias === 'string' &&
+    valor.versionEsquema === VERSION_ESQUEMA &&
+    esObjeto(valor.preferencias) &&
+    esObjeto(valor.corazones) &&
+    esObjeto(valor.progresoTemas) &&
+    esObjeto(valor.economia) &&
+    esObjeto(valor.heroes) &&
+    esObjeto(valor.villanos) &&
+    esObjeto(valor.omega) &&
+    esObjeto(valor.marcasDiarias) &&
+    Array.isArray(valor.historial)
+  );
+}
+
+export function validarExportacion(valor: unknown): Resultado<ExportacionAcademia> {
+  if (!esObjeto(valor) || valor.formato !== 'academia-superheroes-mate-6') {
+    return { ok: false, codigo: 'DATOS_INVALIDOS', mensaje: 'El formato no es de la Academia.' };
+  }
+  if (valor.versionExportacion !== VERSION_EXPORTACION) {
+    return {
+      ok: false,
+      codigo: 'VERSION_NO_SOPORTADA',
+      mensaje: 'La versión de exportación no está soportada.',
+    };
+  }
+  if (!Array.isArray(valor.perfiles) || !valor.perfiles.every(esPerfil)) {
+    return { ok: false, codigo: 'DATOS_INVALIDOS', mensaje: 'Hay perfiles incompletos o inválidos.' };
+  }
+  const ids = new Set<string>();
+  for (const perfil of valor.perfiles) {
+    if (ids.has(perfil.id)) {
+      return { ok: false, codigo: 'PERFIL_DUPLICADO', mensaje: `Perfil duplicado: ${perfil.id}.` };
+    }
+    ids.add(perfil.id);
+  }
+  return { ok: true, valor: valor as unknown as ExportacionAcademia };
+}
+
+export function aplicarCreditosIdempotente(
+  perfil: PerfilAlumno,
+  operacionId: string,
+  creditos: number,
+): Resultado<PerfilAlumno> {
+  if (!operacionId || !Number.isInteger(creditos)) {
+    return { ok: false, codigo: 'DATOS_INVALIDOS', mensaje: 'Operación o créditos inválidos.' };
+  }
+  if (perfil.economia.operacionesAplicadas.includes(operacionId)) {
+    return {
+      ok: false,
+      codigo: 'OPERACION_YA_APLICADA',
+      mensaje: 'La recompensa ya estaba aplicada; no se duplica.',
+    };
+  }
+  const copia = structuredClone(perfil);
+  copia.economia.creditosEnergia += creditos;
+  copia.economia.operacionesAplicadas.push(operacionId);
+  copia.actualizadoEn = new Date().toISOString();
+  return { ok: true, valor: copia };
+}

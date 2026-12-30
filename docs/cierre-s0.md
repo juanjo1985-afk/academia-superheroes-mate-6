@@ -1,0 +1,49 @@
+# Cierre del Sprint 0
+
+Fecha: 30 de diciembre de 2026.
+
+## Evidencia local ejecutada
+
+Comando completo:
+
+```bash
+npm run check
+```
+
+Resultado en el proyecto y en una copia limpia con `npm ci`:
+
+- TypeScript estricto: sin errores.
+- Unitarias Vitest: 3 archivos, 5 pruebas superadas.
+- Build Vite: 11 módulos, producción verificada sin API QA ni identidad pirata.
+- E2E Playwright Chromium: 3 pruebas superadas: arranque/teclado, IndexedDB sintético tras recarga y movimiento reducido.
+
+Alcance: Chromium automatizado local. No probado: lector de pantalla, dispositivos físicos, otros navegadores, alumnado, validación docente, catalán ni derechos.
+
+## Criterios de aceptación S0
+
+| # | Criterio | Estado | Evidencia o hueco |
+|---:|---|---|---|
+| 1 | Autorización y metodología | Cumplido | Juanjo autorizó S0; incremental sustituye Waterfall |
+| 2 | Matriz canónica US → sprint | Cumplido | `docs/matriz-trazabilidad.md` |
+| 3 | Documento con versión y hash | Cumplido con discrepancia | SHA-256 registrado; v46/v22-v44 sin resolver |
+| 4 | Rama principal, README, `.gitignore`, licencia | Cumplido al subir a `main` | MIT solo código |
+| 5 | Clon limpio instala | Cumplido local | Copia limpia con `npm ci` y `npm run check` |
+| 6 | Compila | Cumplido | Vite build |
+| 7 | TypeScript estricto | Cumplido | `tsc --noEmit` |
+| 8 | Unitarias iniciales | Cumplido | 5/5 |
+| 9 | E2E en CI | Pendiente de verificación | E2E local 3/3; CI no declarada sin ejecución consultable |
+| 10 | Actions con ejecución real | Pendiente de verificación | Workflow preparado; resultado no inventado |
+| 11 | IndexedDB tras recarga | Cumplido en Chromium E2E | Dato sintético recuperado tras `reload` |
+| 12 | Modelo de perfil y JSON aprobados | Parcial | Implementado y probado; aprobación PO específica pendiente |
+| 13 | QA ausente de producción | Cumplido | Verificador automático del build |
+| 14 | Sin datos reales ni secretos | Cumplido en S0 | Solo datos sintéticos; revisión de archivos |
+| 15 | Accesibilidad base comprobada | Parcial | Teclado y movimiento reducido E2E; falta lector de pantalla/dispositivos |
+| 16 | Banco inventariado no validado | Parcial | 440 registros y plan; responsable docente formal pendiente |
+| 17 | Oleadas UX y standby | Cumplido | `docs/ux-accesibilidad.md`; accesorios excluidos |
+| 18 | Riesgos, decisiones y trazabilidad | Cumplido | Documentos actualizados |
+| 19 | Firma PO/QA | Pendiente | Juanjo debe aceptar o registrar reservas tras ver recorrido |
+| 20 | S1 listo sin bloqueos | Parcial | Base lista; faltan decisiones de perfiles/PIN y responsables |
+
+## Dictamen de cierre
+
+S0 queda técnicamente construido y probado localmente. No se declara cerrado al 100 % hasta verificar Actions si el workflow sube y hasta la aceptación de Juanjo tras el recorrido HTML. No se empieza S1 en esta entrega.

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recorrido Sprint 0 — Academia de Superhéroes Mate 6.º</title>
+<style>
+:root{--azul:#123a7a;--azul2:#155e9c;--dorado:#f5b921;--fondo:#eef6ff;--texto:#10233f;--suave:#405a78;--borde:#b9d4ef}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(180deg,var(--fondo),#fff);color:var(--texto);line-height:1.55}
+:focus-visible{outline:4px solid #b45309;outline-offset:3px}
+header{max-width:1120px;margin:1rem auto;padding:2rem;border:4px solid var(--dorado);border-radius:1.5rem;background:linear-gradient(135deg,#0d2f66,var(--azul2));color:#fff}
+header p{color:#ffe08a;font-weight:900;text-transform:uppercase;letter-spacing:.07em}h1{font-size:clamp(2.2rem,7vw,4.5rem);line-height:1;margin:.2rem 0}
+main{max-width:1120px;margin:0 auto 2rem;padding:0 1rem}.controles{display:flex;gap:.7rem;flex-wrap:wrap;align-items:center;margin:1rem 0}
+button{min-height:48px;border:2px solid var(--azul);border-radius:999px;background:#fff;color:var(--azul);font-weight:900;padding:.65rem 1rem;cursor:pointer}
+button.principal{background:var(--azul);color:#fff}.progreso{font-weight:900;color:var(--suave)}
+section{display:none;background:#fff;border:1px solid var(--borde);border-radius:1.5rem;padding:clamp(1.2rem,4vw,2.4rem);box-shadow:0 12px 35px rgb(16 35 63/.08)}
+section.activa{display:block}.estado{display:inline-block;background:#dff3ff;color:var(--azul);font-weight:900;border-radius:999px;padding:.25rem .65rem}
+h2{font-size:clamp(1.9rem,5vw,3.2rem);line-height:1.05}.rejilla{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1rem}
+.tarjeta{border:2px solid var(--borde);border-radius:1rem;padding:1rem;background:#f8fcff}.hueco{border-style:dashed;background:#fff7e6}
+ol li{margin:.55rem 0}.nota{border-left:6px solid #00a8cc;background:#effbff;padding:1rem;border-radius:.75rem}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header><p>Fin de sprint · Recorrido HTML</p><h1>Sprint 0</h1><p style="color:#fff;text-transform:none;letter-spacing:0">Todas las pantallas y estados existentes en S0, en orden. Lo futuro se marca como hueco, no como funcionalidad.</p></header>
+<main>
+<div class="controles"><button id="anterior" type="button">Anterior</button><button id="siguiente" class="principal" type="button">Siguiente</button><span class="progreso" id="progreso" aria-live="polite"></span></div>
+
+<section><span class="estado">Pantalla real S0 · 1</span><h2>Inicio</h2><p>La Academia está en construcción. Base técnica preparada, sin fingir perfiles, ejercicios, héroes ni villanos.</p><div class="rejilla"><article class="tarjeta"><h3>Base técnica</h3><p>Vite, TypeScript estricto, pruebas unitarias y E2E.</p></article><article class="tarjeta"><h3>Contenido bruto</h3><p>54 temas y 440 registros no validados.</p></article><article class="tarjeta"><h3>Accesorios</h3><p>En standby por decisión de Juanjo.</p></article></div></section>
+
+<section><span class="estado">Pantalla real S0 · 2</span><h2>Estado S0</h2><div class="rejilla"><article class="tarjeta"><h3>Existe</h3><p>Arranque accesible, contratos, modelo de perfil, IndexedDB sintético y gobierno.</p></article><article class="tarjeta hueco"><h3>No existe todavía</h3><p>Perfiles reales, mapa jugable, motor, economía, héroes, villanos y Omega.</p></article><article class="tarjeta hueco"><h3>No validado</h3><p>Banco, teoría, glosario, catalán, derechos y lector de pantalla.</p></article></div></section>
+
+<section><span class="estado">Pantalla real S0 · 3</span><h2>Ruta S1-S10</h2><ol><li>S1 perfiles y PIN</li><li>S2 mapa y zonas</li><li>S3 motor matemático</li><li>S4 progreso y economía</li><li>S5 corazones y repaso</li><li>S6 héroes</li><li>S7 villanos</li><li>S8 Omega Prime</li><li>S9 JSON, seguridad y accesibilidad</li><li>S10 contenido y publicación</li></ol></section>
+
+<section><span class="estado">Pantalla real S0 · 4</span><h2>Datos sintéticos</h2><p>Prototipo técnico IndexedDB con un perfil inventado. Guarda y recupera tras recarga en E2E. No crea perfiles de producto ni usa datos reales.</p><p class="nota">Evidencia: unitarias de IndexedDB simulado y E2E Chromium con recarga.</p></section>
+
+<section><span class="estado">Pantalla real S0 · 5</span><h2>Accesibilidad</h2><ul><li>Salto al contenido y foco visible.</li><li>Teclado completo.</li><li>Contraste alto y objetivos amplios.</li><li>Movimiento reducido.</li><li>Pendiente lector de pantalla, dispositivos y alumnado.</li></ul></section>
+
+<section><span class="estado">Hueco futuro · No es pantalla S0</span><h2>Lo que vendrá</h2><div class="rejilla"><article class="tarjeta hueco"><h3>S1-S2</h3><p>Perfiles, PIN, mapa y zonas.</p></article><article class="tarjeta hueco"><h3>S3-S5</h3><p>Motor, progreso, corazones y repaso.</p></article><article class="tarjeta hueco"><h3>S6-S8</h3><p>Héroes, villanos y Omega Prime.</p></article><article class="tarjeta hueco"><h3>S9-S10</h3><p>JSON, seguridad, accesibilidad final y publicación.</p></article></div></section>
+</main>
+<script>
+const secciones=[...document.querySelectorAll('section')];let i=0;
+const progreso=document.querySelector('#progreso');
+function pintar(){secciones.forEach((s,n)=>s.classList.toggle('activa',n===i));progreso.textContent=`Pantalla ${i+1} de ${secciones.length}`;document.querySelector('#anterior').disabled=i===0;document.querySelector('#siguiente').disabled=i===secciones.length-1;}
+document.querySelector('#anterior').addEventListener('click',()=>{i=Math.max(0,i-1);pintar();});
+document.querySelector('#siguiente').addEventListener('click',()=>{i=Math.min(secciones.length-1,i+1);pintar();});
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'&&i<secciones.length-1){i++;pintar();}if(e.key==='ArrowLeft'&&i>0){i--;pintar();}});
+pintar();
+</script>
+</body>
+</html>
+
