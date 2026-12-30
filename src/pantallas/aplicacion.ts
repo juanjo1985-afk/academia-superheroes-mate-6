@@ -1,0 +1,591 @@
+import { IMAGENES } from '../activos/imagenes';
+import { avatarHtml, descripcionAvatar } from '../componentes/avatar';
+import {
+  borrarPerfil,
+  guardarAjustes,
+  guardarConfigAdulto,
+  guardarPerfil,
+  guardarPrimerPerfilYConfig,
+  leerAjustes,
+  leerConfigAdulto,
+  listarPerfiles,
+  type AjustesGlobales,
+} from '../datos/indexeddb';
+import type { AvatarPerfil, BaseAvatar, PerfilAlumno, TonoPiel } from '../dominio/modelo';
+import { MAX_PERFILES, PEINADOS, TRAJES, crearPerfil, reiniciarProgreso, validarAlias, validarAvatar } from '../dominio/perfiles';
+import {
+  SESION_ADULTO_MS,
+  comprobarVerificador,
+  crearVerificador,
+  estadoBloqueo,
+  generarClaveRecuperacion,
+  normalizarClave,
+  pinValido,
+  registrarAcierto,
+  registrarFallo,
+  type ConfigAdulto,
+} from '../dominio/seguridad';
+
+type Vista = 'selector' | 'editor' | 'pin-inicial' | 'clave' | 'pin' | 'recuperar' | 'pin-nuevo' | 'panel' | 'perfil' | 'ruta';
+type AccionSensible = { tipo: 'borrar' | 'reiniciar'; perfil: PerfilAlumno; paso: 1 | 2 };
+
+interface Estado {
+  vista: Vista;
+  perfiles: PerfilAlumno[];
+  config: ConfigAdulto | null;
+  ajustes: AjustesGlobales;
+  activoId: string | null;
+  editandoId: string | null;
+  borradorAlias: string;
+  borradorAvatar: AvatarPerfil;
+  pendientePrimerPerfil: PerfilAlumno | null;
+  claveMostrada: string | null;
+  destinoTrasPin: Vista;
+  sesionHasta: number;
+  mensaje: string;
+  error: string;
+  sensible: AccionSensible | null;
+}
+
+const avatarDefecto: AvatarPerfil = { base: 'heroe', peinado: 'corto', tonoPiel: 2, traje: 'azul' };
+
+function esc(texto: string): string {
+  return texto.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] ?? c);
+}
+
+export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
+  const [perfilesRes, configRes, ajustes] = await Promise.all([listarPerfiles(), leerConfigAdulto(), leerAjustes()]);
+  const estado: Estado = {
+    vista: 'selector',
+    perfiles: perfilesRes.ok ? perfilesRes.valor : [],
+    config: configRes.ok ? configRes.valor : null,
+    ajustes,
+    activoId: null,
+    editandoId: null,
+    borradorAlias: '',
+    borradorAvatar: { ...avatarDefecto },
+    pendientePrimerPerfil: null,
+    claveMostrada: null,
+    destinoTrasPin: 'panel',
+    sesionHasta: 0,
+    mensaje: '',
+    error: perfilesRes.ok ? '' : perfilesRes.mensaje,
+    sensible: null,
+  };
+
+  const activo = () => estado.perfiles.find((p) => p.id === estado.activoId) ?? null;
+  const sesionValida = () => Date.now() < estado.sesionHasta;
+  const aplicarAjustes = () => {
+    document.body.classList.toggle('movimiento-reducido', estado.ajustes.movimientoReducido);
+    document.body.classList.toggle('contraste-alto', estado.ajustes.contrasteAlto);
+    document.body.classList.toggle('texto-grande', estado.ajustes.textoGrande);
+  };
+
+  function cabecera(): string {
+    return `<header class="cabecera">
+      <img class="escudo" src="${IMAGENES.escudo}" alt="Escudo hexagonal de la Academia con una A dorada" />
+      <div><p class="marca">Academia de Superhéroes</p><h1>Mate 6.º</h1>
+      <p>Sprint 1 · Perfiles y PIN de adulto. Sin cuentas: todo queda en este dispositivo.</p></div>
+    </header>
+    <nav class="nav" aria-label="Navegación principal">
+      <button type="button" data-nav="selector" ${estado.vista === 'selector' ? 'aria-current="page"' : ''}>Perfiles</button>
+      <button type="button" data-nav="panel">Panel de adulto</button>
+      <button type="button" data-nav="ruta" ${estado.vista === 'ruta' ? 'aria-current="page"' : ''}>Ruta S2-S10</button>
+    </nav>`;
+  }
+
+  function avisos(): string {
+    return `${estado.mensaje ? `<p class="resultado" role="status">${esc(estado.mensaje)}</p>` : ''}
+      ${estado.error ? `<p class="error" role="alert">${esc(estado.error)}</p>` : ''}`;
+  }
+
+  function vistaSelector(): string {
+    const tarjetas = estado.perfiles
+      .map(
+        (p) => `<article class="perfil-tarjeta">
+          ${avatarHtml(p.avatar, p.alias)}
+          <h3>${esc(p.alias)}</h3><p>${esc(descripcionAvatar(p.avatar))}</p>
+          <button class="accion" type="button" data-entrar="${p.id}">Entrar como ${esc(p.alias)}</button>
+        </article>`,
+      )
+      .join('');
+    return `<section aria-labelledby="titulo-vista">
+      <p class="eyebrow">¿Quién entra hoy?</p><h2 id="titulo-vista" tabindex="-1">Elige tu perfil</h2>
+      ${avisos()}
+      ${estado.perfiles.length === 0 ? '<p class="intro">Todavía no hay perfiles. Crea el primero y un adulto pondrá el PIN.</p>' : ''}
+      <div class="perfiles">${tarjetas}
+        ${estado.perfiles.length < MAX_PERFILES ? `<article class="perfil-tarjeta nueva"><span class="mas" aria-hidden="true">+</span><h3>Nuevo perfil</h3><p>${estado.perfiles.length} de ${MAX_PERFILES} perfiles usados.</p><button class="accion" type="button" data-crear>Crear perfil</button></article>` : `<article class="perfil-tarjeta"><h3>Máximo alcanzado</h3><p>Hay ${MAX_PERFILES} perfiles, el máximo en este dispositivo.</p></article>`}
+      </div>
+      <p class="nota">Usa un alias inventado. No pongas nombre real, apellidos, colegio ni otros datos personales.</p>
+    </section>`;
+  }
+
+  function grupoRadio(nombre: string, leyenda: string, opciones: Array<[string, string]>, actual: string): string {
+    return `<fieldset class="opciones"><legend>${leyenda}</legend><div class="chips">${opciones
+      .map(
+        ([valor, etiqueta]) => `<label><input type="radio" name="${nombre}" value="${valor}" ${valor === actual ? 'checked' : ''} /> <span>${etiqueta}</span></label>`,
+      )
+      .join('')}</div></fieldset>`;
+  }
+
+  function vistaEditor(): string {
+    const a = estado.borradorAvatar;
+    return `<section aria-labelledby="titulo-vista">
+      <p class="eyebrow">${estado.editandoId ? 'Editar perfil' : 'Nuevo perfil'}</p>
+      <h2 id="titulo-vista" tabindex="-1">${estado.editandoId ? 'Edita alias y avatar' : 'Crea tu héroe o heroína'}</h2>
+      ${avisos()}
+      <div class="editor">
+        <div class="previa"><h3>Vista previa</h3>${avatarHtml(a, estado.borradorAlias || 'nuevo perfil', 'grande')}
+        <p>${esc(descripcionAvatar(a))}</p><p class="nota">128 combinaciones: 2 bases × 4 peinados × 4 tonos × 4 trajes. Sin accesorios, en standby.</p></div>
+        <form id="form-perfil" novalidate>
+          <label class="campo">Alias inventado
+            <input name="alias" value="${esc(estado.borradorAlias)}" minlength="2" maxlength="16" autocomplete="off" required aria-describedby="ayuda-alias" />
+          </label><p id="ayuda-alias" class="nota">De 2 a 16 caracteres, único en este dispositivo. Sin nombre real.</p>
+          ${grupoRadio('base', 'Base', [['heroe', 'Héroe'], ['heroina', 'Heroína']], a.base)}
+          ${grupoRadio('peinado', 'Peinado', PEINADOS[a.base].map((p) => [p.id, p.nombre]), a.peinado)}
+          ${grupoRadio('tono', 'Tono de piel', [1, 2, 3, 4].map((t) => [String(t), `Tono ${t}`]), String(a.tonoPiel))}
+          ${grupoRadio('traje', 'Traje', TRAJES[a.base].map((t) => [t.id, t.nombre]), a.traje)}
+          <div class="acciones"><button class="accion" type="submit">${estado.editandoId ? 'Guardar cambios' : 'Continuar'}</button>
+          <button type="button" data-cancelar>Cancelar</button></div>
+        </form>
+      </div></section>`;
+  }
+
+  function formularioPin(titulo: string, texto: string, id: string, boton: string, doble = false): string {
+    return `<section aria-labelledby="titulo-vista"><p class="eyebrow">Zona de adulto</p>
+      <h2 id="titulo-vista" tabindex="-1">${titulo}</h2><p class="intro">${texto}</p>${avisos()}
+      <form id="${id}" class="formulario-estrecho">
+        <label class="campo">PIN de 4 dígitos<input name="pin" inputmode="numeric" autocomplete="off" pattern="[0-9]{4}" maxlength="4" required type="password" /></label>
+        ${doble ? '<label class="campo">Repite el PIN<input name="pin2" inputmode="numeric" autocomplete="off" pattern="[0-9]{4}" maxlength="4" required type="password" /></label>' : ''}
+        <button class="accion" type="submit">${boton}</button>
+      </form>
+      ${id === 'form-pin' ? '<p><button type="button" data-recuperar>He olvidado el PIN</button></p>' : ''}
+      <p><button type="button" data-cancelar>Volver a perfiles</button></p></section>`;
+  }
+
+  function vistaClave(): string {
+    return `<section aria-labelledby="titulo-vista"><p class="eyebrow">Guárdala ahora</p>
+      <h2 id="titulo-vista" tabindex="-1">Clave de recuperación</h2>
+      <p class="intro">Esta clave se muestra <strong>una sola vez</strong>. Guárdala fuera del dispositivo. Sin PIN ni esta clave no se podrán usar las funciones de adulto; no hay puerta trasera.</p>
+      <p class="clave" aria-label="Clave de recuperación">${esc(estado.claveMostrada ?? '')}</p>
+      <label class="confirmar"><input type="checkbox" id="clave-guardada" /> La he guardado en un lugar seguro</label>
+      <p><button class="accion" type="button" data-clave-ok disabled>Terminar</button></p></section>`;
+  }
+
+  function vistaRecuperar(): string {
+    return `<section aria-labelledby="titulo-vista"><p class="eyebrow">Recuperación de adulto</p>
+      <h2 id="titulo-vista" tabindex="-1">Introduce la clave de recuperación</h2>${avisos()}
+      <form id="form-recuperar" class="formulario-estrecho">
+      <label class="campo">Clave de recuperación<input name="clave" autocomplete="off" required /></label>
+      <button class="accion" type="submit">Comprobar clave</button></form>
+      <p><button type="button" data-cancelar>Volver a perfiles</button></p></section>`;
+  }
+
+  function vistaPanel(): string {
+    const filas = estado.perfiles
+      .map(
+        (p) => `<article class="fila-perfil">${avatarHtml(p.avatar, p.alias, 'mini')}
+          <div><h3>${esc(p.alias)}</h3><p>${esc(descripcionAvatar(p.avatar))}</p></div>
+          <div class="acciones"><button type="button" data-editar="${p.id}">Editar</button>
+          <button type="button" data-reiniciar="${p.id}">Reiniciar progreso</button>
+          <button class="peligro" type="button" data-borrar="${p.id}">Borrar perfil</button></div></article>`,
+      )
+      .join('');
+    const ajuste = (clave: keyof AjustesGlobales, etiqueta: string) =>
+      `<label class="confirmar"><input type="checkbox" data-ajuste="${clave}" ${estado.ajustes[clave] ? 'checked' : ''} /> ${etiqueta}</label>`;
+    return `<section aria-labelledby="titulo-vista"><p class="eyebrow">Sesión de adulto abierta 10 minutos</p>
+      <h2 id="titulo-vista" tabindex="-1">Panel de adulto</h2>${avisos()}
+      <h3>Perfiles (${estado.perfiles.length}/${MAX_PERFILES})</h3><div class="filas">${filas || '<p>No hay perfiles.</p>'}</div>
+      ${estado.perfiles.length < MAX_PERFILES ? '<p><button class="accion" type="button" data-crear>Crear otro perfil</button></p>' : ''}
+      <div class="rejilla">
+        <article class="tarjeta"><h3>Ajustes de accesibilidad</h3>
+          ${ajuste('movimientoReducido', 'Movimiento reducido')}${ajuste('contrasteAlto', 'Contraste alto')}
+          ${ajuste('textoGrande', 'Texto grande')}${ajuste('sonido', 'Sonido cuando exista en sprints futuros')}
+          <p class="nota">Catalán: pendiente de revisión humana, no se activa en S1.</p></article>
+        <article class="tarjeta"><h3>Seguridad</h3>
+          <form id="form-cambiar-pin"><label class="campo">PIN actual<input name="actual" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required /></label>
+          <label class="campo">PIN nuevo<input name="nuevo" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required /></label>
+          <label class="campo">Repite el PIN nuevo<input name="nuevo2" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required /></label>
+          <button class="accion" type="submit">Cambiar PIN</button></form></article>
+        <article class="tarjeta"><h3>Datos en este dispositivo</h3>
+          <p>${estado.perfiles.length} perfil(es) guardados en IndexedDB. Sin cuentas ni envío a servidor.</p>
+          <p><strong>Progreso detallado:</strong> llega en S4. <strong>Exportar/importar JSON:</strong> llega en S9. Aquí no se fingen.</p></article>
+      </div>
+      <p><button type="button" data-cerrar-sesion>Cerrar sesión de adulto</button></p></section>`;
+  }
+
+  function vistaPerfil(): string {
+    const p = activo();
+    if (!p) return vistaSelector();
+    return `<section aria-labelledby="titulo-vista"><p class="eyebrow">Perfil activo</p>
+      <h2 id="titulo-vista" tabindex="-1">Hola, ${esc(p.alias)}</h2>${avisos()}
+      <div class="editor"><div class="previa">${avatarHtml(p.avatar, p.alias, 'grande')}<p>${esc(descripcionAvatar(p.avatar))}</p></div>
+      <div><article class="tarjeta"><h3>La aventura llega en S2</h3><p>Mapa, zonas, ejercicios, corazones, héroes y villanos todavía no están implementados. En S1 tu perfil y tu avatar ya quedan guardados en este dispositivo.</p></article>
+      <div class="acciones"><button class="accion" type="button" data-editar="${p.id}">Editar avatar</button>
+      <button type="button" data-nav="selector">Cambiar de perfil</button>
+      <button type="button" data-nav="panel">Panel de adulto</button></div></div></div></section>`;
+  }
+
+  function vistaRuta(): string {
+    const filas: Array<[string, string, string]> = [
+      ['S0', 'Gobierno y base técnica', 'Aceptado'],
+      ['S1', 'Perfiles y PIN', 'Esta entrega'],
+      ['S2', 'Mapa y zonas', 'Futuro'],
+      ['S3', 'Motor matemático', 'Futuro'],
+      ['S4', 'Progreso y economía', 'Futuro'],
+      ['S5', 'Corazones y repaso', 'Futuro'],
+      ['S6', 'Héroes y habilidades', 'Futuro'],
+      ['S7', 'Villanos', 'Futuro'],
+      ['S8', 'Omega Prime', 'Futuro'],
+      ['S9', 'JSON, seguridad y accesibilidad', 'Futuro'],
+      ['S10', 'Contenido y publicación', 'Futuro'],
+    ];
+    return `<section aria-labelledby="titulo-vista"><p class="eyebrow">Ruta incremental</p>
+      <h2 id="titulo-vista" tabindex="-1">Qué viene después</h2>
+      <ol class="ruta">${filas.map(([c, n, e]) => `<li><strong>${c}</strong><span>${n}</span><em>${e}</em></li>`).join('')}</ol>
+      <p>Accesorios y personalizaciones siguen en standby.</p></section>`;
+  }
+
+  function dialogoSensible(): string {
+    if (!estado.sensible) return '';
+    const { tipo, perfil, paso } = estado.sensible;
+    const accion = tipo === 'borrar' ? 'Borrar' : 'Reiniciar el progreso de';
+    return `<div class="fondo-dialogo"><div class="dialogo" role="dialog" aria-modal="true" aria-labelledby="dialogo-titulo">
+      <h2 id="dialogo-titulo">${accion} ${esc(perfil.alias)}</h2>
+      ${paso === 1
+        ? `<p>${tipo === 'borrar' ? 'Se borrarán alias, avatar y progreso de este dispositivo. No se puede deshacer.' : 'Se conservarán alias y avatar, pero el progreso volverá a cero. No se puede deshacer.'}</p>
+           <div class="acciones"><button type="button" data-sensible-cancelar>Cancelar</button>
+           <button class="peligro" type="button" data-sensible-paso2>Entiendo, continuar</button></div>`
+        : `<p>Segunda confirmación: introduce el PIN de adulto para ${tipo === 'borrar' ? 'borrar' : 'reiniciar'}.</p>${avisos()}
+           <form id="form-sensible"><label class="campo">PIN de adulto<input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required /></label>
+           <div class="acciones"><button type="button" data-sensible-cancelar>Cancelar</button>
+           <button class="peligro" type="submit">${tipo === 'borrar' ? 'Borrar definitivamente' : 'Reiniciar definitivamente'}</button></div></form>`}
+    </div></div>`;
+  }
+
+  function pintar(moverFoco = true): void {
+    aplicarAjustes();
+    const contenido =
+      estado.vista === 'selector' ? vistaSelector()
+      : estado.vista === 'editor' ? vistaEditor()
+      : estado.vista === 'pin-inicial' ? formularioPin('Crea el PIN de adulto', 'Lo necesitarás para gestionar perfiles, borrar o reiniciar. No lo compartas con el alumnado.', 'form-pin-inicial', 'Crear PIN', true)
+      : estado.vista === 'clave' ? vistaClave()
+      : estado.vista === 'pin' ? formularioPin('Introduce el PIN de adulto', 'La sesión de adulto dura 10 minutos. Borrar, reiniciar y cambiar el PIN pedirán el PIN otra vez.', 'form-pin', 'Entrar')
+      : estado.vista === 'recuperar' ? vistaRecuperar()
+      : estado.vista === 'pin-nuevo' ? formularioPin('Crea un PIN nuevo', 'La clave anterior dejará de valer y se generará una clave de recuperación nueva.', 'form-pin-nuevo', 'Guardar PIN nuevo', true)
+      : estado.vista === 'panel' ? vistaPanel()
+      : estado.vista === 'perfil' ? vistaPerfil()
+      : vistaRuta();
+    raiz.innerHTML = `${cabecera()}<main id="contenido" class="contenido">${contenido}</main>
+      <footer class="pie">Sprint 1 · Datos solo en este dispositivo · Código MIT · Imágenes y contenido no licenciados</footer>${dialogoSensible()}`;
+    enlazar();
+    if (estado.sensible) {
+      raiz.querySelector<HTMLElement>('.dialogo button, .dialogo input')?.focus();
+    } else if (moverFoco) {
+      raiz.querySelector<HTMLElement>('#titulo-vista')?.focus();
+    }
+  }
+
+  function ir(vista: Vista, mensaje = '', error = ''): void {
+    estado.vista = vista;
+    estado.mensaje = mensaje;
+    estado.error = error;
+    pintar();
+  }
+  function pedirPin(destino: Vista): void {
+    if (!estado.config) {
+      ir('selector', '', 'Primero crea un perfil para configurar el PIN de adulto.');
+      return;
+    }
+    if (sesionValida() && destino !== 'editor') {
+      ir(destino);
+      return;
+    }
+    estado.destinoTrasPin = destino;
+    ir('pin');
+  }
+  function abrirEditor(perfil?: PerfilAlumno): void {
+    estado.editandoId = perfil?.id ?? null;
+    estado.borradorAlias = perfil?.alias ?? '';
+    estado.borradorAvatar = perfil ? structuredClone(perfil.avatar) : { ...avatarDefecto };
+    ir('editor');
+  }
+
+  async function comprobarPin(pin: string): Promise<boolean> {
+    if (!estado.config) return false;
+    const bloqueo = estadoBloqueo(estado.config);
+    if (bloqueo.bloqueado) {
+      estado.error = `Demasiados intentos. Espera ${bloqueo.segundos} segundos.`;
+      return false;
+    }
+    const ok = pinValido(pin) && (await comprobarVerificador(pin, estado.config.pin));
+    estado.config = ok ? registrarAcierto(estado.config) : registrarFallo(estado.config);
+    await guardarConfigAdulto(estado.config);
+    if (!ok) {
+      const nuevoBloqueo = estadoBloqueo(estado.config);
+      estado.error = nuevoBloqueo.bloqueado
+        ? `PIN incorrecto. Bloqueado ${nuevoBloqueo.segundos} segundos por seguridad.`
+        : 'PIN incorrecto.';
+    }
+    return ok;
+  }
+
+  function enlazar(): void {
+    raiz.querySelectorAll<HTMLButtonElement>('[data-nav]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const destino = b.dataset.nav as Vista;
+        if (destino === 'panel') pedirPin('panel');
+        else ir(destino);
+      }),
+    );
+    raiz.querySelectorAll<HTMLButtonElement>('[data-entrar]').forEach((b) =>
+      b.addEventListener('click', () => {
+        estado.activoId = b.dataset.entrar ?? null;
+        ir('perfil');
+      }),
+    );
+    raiz.querySelectorAll<HTMLButtonElement>('[data-crear]').forEach((b) =>
+      b.addEventListener('click', () => {
+        if (estado.perfiles.length >= MAX_PERFILES) return ir('selector', '', 'Ya hay 5 perfiles.');
+        if (estado.perfiles.length === 0 || sesionValida()) abrirEditor();
+        else pedirPin('editor');
+      }),
+    );
+    raiz.querySelectorAll<HTMLButtonElement>('[data-editar]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const perfil = estado.perfiles.find((p) => p.id === b.dataset.editar);
+        if (!perfil) return;
+        if (sesionValida()) abrirEditor(perfil);
+        else {
+          estado.editandoId = perfil.id;
+          pedirPin('editor');
+        }
+      }),
+    );
+    raiz.querySelector<HTMLButtonElement>('[data-cancelar]')?.addEventListener('click', () => ir('selector'));
+    raiz.querySelector<HTMLButtonElement>('[data-recuperar]')?.addEventListener('click', () => ir('recuperar'));
+    raiz.querySelector<HTMLButtonElement>('[data-cerrar-sesion]')?.addEventListener('click', () => {
+      estado.sesionHasta = 0;
+      ir('selector', 'Sesión de adulto cerrada.');
+    });
+    raiz.querySelector<HTMLInputElement>('#clave-guardada')?.addEventListener('change', (e) => {
+      const boton = raiz.querySelector<HTMLButtonElement>('[data-clave-ok]');
+      if (boton) boton.disabled = !(e.target as HTMLInputElement).checked;
+    });
+    raiz.querySelector<HTMLButtonElement>('[data-clave-ok]')?.addEventListener('click', () => {
+      estado.claveMostrada = null;
+      if (estado.pendientePrimerPerfil) {
+        estado.activoId = estado.pendientePrimerPerfil.id;
+        estado.pendientePrimerPerfil = null;
+        ir('perfil', 'Perfil creado y PIN de adulto configurado.');
+      } else {
+        ir('panel', 'PIN nuevo y clave de recuperación nueva guardados.');
+      }
+    });
+
+    const formPerfil = raiz.querySelector<HTMLFormElement>('#form-perfil');
+    if (formPerfil) {
+      formPerfil.addEventListener('input', () => {
+        const datos = new FormData(formPerfil);
+        estado.borradorAlias = String(datos.get('alias') ?? '');
+        const base = String(datos.get('base') ?? 'heroe') as BaseAvatar;
+        if (base !== estado.borradorAvatar.base) {
+          estado.borradorAvatar = {
+            base,
+            peinado: PEINADOS[base][0]?.id ?? 'corto',
+            tonoPiel: estado.borradorAvatar.tonoPiel,
+            traje: TRAJES[base][0]?.id ?? 'azul',
+          };
+          pintar(false);
+          raiz.querySelector<HTMLInputElement>('input[name="alias"]')?.focus();
+          return;
+        }
+        estado.borradorAvatar = {
+          base,
+          peinado: String(datos.get('peinado') ?? 'corto'),
+          tonoPiel: Number(datos.get('tono') ?? 2) as TonoPiel,
+          traje: String(datos.get('traje') ?? 'azul'),
+        };
+        const previa = raiz.querySelector('.previa');
+        if (previa) {
+          previa.innerHTML = `<h3>Vista previa</h3>${avatarHtml(estado.borradorAvatar, estado.borradorAlias || 'nuevo perfil', 'grande')}<p>${esc(descripcionAvatar(estado.borradorAvatar))}</p><p class="nota">128 combinaciones: 2 bases × 4 peinados × 4 tonos × 4 trajes. Sin accesorios, en standby.</p>`;
+        }
+      });
+      formPerfil.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const validado = validarAlias(estado.borradorAlias, estado.perfiles, estado.editandoId ?? undefined);
+        if (!validado.ok) return ir('editor', '', validado.mensaje);
+        if (!validarAvatar(estado.borradorAvatar)) return ir('editor', '', 'La combinación de avatar no es válida.');
+        if (estado.editandoId) {
+          const perfil = estado.perfiles.find((p) => p.id === estado.editandoId);
+          if (!perfil) return ir('selector', '', 'Ese perfil ya no existe.');
+          perfil.alias = validado.valor;
+          perfil.avatar = structuredClone(estado.borradorAvatar);
+          perfil.actualizadoEn = new Date().toISOString();
+          const guardado = await guardarPerfil(perfil);
+          if (!guardado.ok) return ir('editor', '', guardado.mensaje);
+          estado.activoId = perfil.id;
+          return ir('perfil', 'Perfil actualizado.');
+        }
+        if (estado.perfiles.length >= MAX_PERFILES) return ir('selector', '', 'Ya hay 5 perfiles.');
+        const perfil = crearPerfil(validado.valor, estado.borradorAvatar);
+        if (!estado.config) {
+          estado.pendientePrimerPerfil = perfil;
+          return ir('pin-inicial');
+        }
+        const guardado = await guardarPerfil(perfil);
+        if (!guardado.ok) return ir('editor', '', guardado.mensaje);
+        estado.perfiles.push(perfil);
+        estado.activoId = perfil.id;
+        ir('perfil', 'Perfil creado.');
+      });
+    }
+
+    const formPinInicial = raiz.querySelector<HTMLFormElement>('#form-pin-inicial');
+    formPinInicial?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const datos = new FormData(formPinInicial);
+      const pin = String(datos.get('pin') ?? '');
+      if (!pinValido(pin) || pin !== String(datos.get('pin2') ?? '')) {
+        return ir('pin-inicial', '', 'El PIN debe tener 4 dígitos y coincidir en los dos campos.');
+      }
+      if (!estado.pendientePrimerPerfil) return ir('selector', '', 'Falta el perfil pendiente.');
+      const clave = generarClaveRecuperacion();
+      const ahora = new Date().toISOString();
+      estado.config = {
+        pin: await crearVerificador(pin),
+        recuperacion: await crearVerificador(normalizarClave(clave)),
+        intentosFallidos: 0,
+        bloqueadoHasta: null,
+        creadoEn: ahora,
+        actualizadoEn: ahora,
+      };
+      const guardado = await guardarPrimerPerfilYConfig(estado.pendientePrimerPerfil, estado.config);
+      if (!guardado.ok) return ir('pin-inicial', '', guardado.mensaje);
+      estado.perfiles.push(estado.pendientePrimerPerfil);
+      estado.claveMostrada = clave;
+      estado.sesionHasta = Date.now() + SESION_ADULTO_MS;
+      ir('clave');
+    });
+
+    const formPin = raiz.querySelector<HTMLFormElement>('#form-pin');
+    formPin?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const pin = String(new FormData(formPin).get('pin') ?? '');
+      if (!(await comprobarPin(pin))) return pintar();
+      estado.sesionHasta = Date.now() + SESION_ADULTO_MS;
+      if (estado.destinoTrasPin === 'editor') {
+        const perfil = estado.perfiles.find((p) => p.id === estado.editandoId);
+        abrirEditor(perfil);
+      } else ir(estado.destinoTrasPin);
+    });
+
+    const formRecuperar = raiz.querySelector<HTMLFormElement>('#form-recuperar');
+    formRecuperar?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!estado.config) return;
+      const clave = normalizarClave(String(new FormData(formRecuperar).get('clave') ?? ''));
+      const ok = await comprobarVerificador(clave, estado.config.recuperacion);
+      if (!ok) return ir('recuperar', '', 'La clave de recuperación no es correcta.');
+      ir('pin-nuevo', 'Clave correcta. Crea un PIN nuevo.');
+    });
+
+    const formPinNuevo = raiz.querySelector<HTMLFormElement>('#form-pin-nuevo');
+    formPinNuevo?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!estado.config) return;
+      const datos = new FormData(formPinNuevo);
+      const pin = String(datos.get('pin') ?? '');
+      if (!pinValido(pin) || pin !== String(datos.get('pin2') ?? '')) {
+        return ir('pin-nuevo', '', 'El PIN debe tener 4 dígitos y coincidir en los dos campos.');
+      }
+      const clave = generarClaveRecuperacion();
+      estado.config = {
+        ...estado.config,
+        pin: await crearVerificador(pin),
+        recuperacion: await crearVerificador(normalizarClave(clave)),
+        intentosFallidos: 0,
+        bloqueadoHasta: null,
+        actualizadoEn: new Date().toISOString(),
+      };
+      const guardado = await guardarConfigAdulto(estado.config);
+      if (!guardado.ok) return ir('pin-nuevo', '', guardado.mensaje);
+      estado.claveMostrada = clave;
+      estado.sesionHasta = Date.now() + SESION_ADULTO_MS;
+      ir('clave');
+    });
+
+    raiz.querySelectorAll<HTMLInputElement>('[data-ajuste]').forEach((input) =>
+      input.addEventListener('change', async () => {
+        const clave = input.dataset.ajuste as keyof AjustesGlobales;
+        estado.ajustes[clave] = input.checked;
+        await guardarAjustes(estado.ajustes);
+        estado.mensaje = 'Ajuste guardado en este dispositivo.';
+        pintar(false);
+      }),
+    );
+
+    const formCambiar = raiz.querySelector<HTMLFormElement>('#form-cambiar-pin');
+    formCambiar?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!estado.config) return;
+      const datos = new FormData(formCambiar);
+      if (!(await comprobarPin(String(datos.get('actual') ?? '')))) return pintar();
+      const nuevo = String(datos.get('nuevo') ?? '');
+      if (!pinValido(nuevo) || nuevo !== String(datos.get('nuevo2') ?? '')) {
+        return ir('panel', '', 'El PIN nuevo debe tener 4 dígitos y coincidir.');
+      }
+      estado.config = { ...estado.config, pin: await crearVerificador(nuevo), actualizadoEn: new Date().toISOString() };
+      await guardarConfigAdulto(estado.config);
+      ir('panel', 'PIN cambiado. La clave de recuperación sigue siendo la misma.');
+    });
+
+    const abrirSensible = (tipo: 'borrar' | 'reiniciar', id: string | undefined) => {
+      const perfil = estado.perfiles.find((p) => p.id === id);
+      if (perfil) {
+        estado.sensible = { tipo, perfil, paso: 1 };
+        estado.error = '';
+        pintar();
+      }
+    };
+    raiz.querySelectorAll<HTMLButtonElement>('[data-borrar]').forEach((b) =>
+      b.addEventListener('click', () => abrirSensible('borrar', b.dataset.borrar)),
+    );
+    raiz.querySelectorAll<HTMLButtonElement>('[data-reiniciar]').forEach((b) =>
+      b.addEventListener('click', () => abrirSensible('reiniciar', b.dataset.reiniciar)),
+    );
+    raiz.querySelector<HTMLButtonElement>('[data-sensible-cancelar]')?.addEventListener('click', () => {
+      estado.sensible = null;
+      pintar();
+    });
+    raiz.querySelector<HTMLButtonElement>('[data-sensible-paso2]')?.addEventListener('click', () => {
+      if (estado.sensible) estado.sensible.paso = 2;
+      pintar();
+    });
+    const formSensible = raiz.querySelector<HTMLFormElement>('#form-sensible');
+    formSensible?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!estado.sensible) return;
+      const pin = String(new FormData(formSensible).get('pin') ?? '');
+      if (!(await comprobarPin(pin))) return pintar();
+      const { tipo, perfil } = estado.sensible;
+      if (tipo === 'borrar') {
+        const resultado = await borrarPerfil(perfil.id);
+        if (!resultado.ok) return pintar();
+        estado.perfiles = estado.perfiles.filter((p) => p.id !== perfil.id);
+        if (estado.activoId === perfil.id) estado.activoId = null;
+        estado.sensible = null;
+        ir('panel', `Perfil ${perfil.alias} borrado.`);
+      } else {
+        const reiniciado = reiniciarProgreso(perfil);
+        const resultado = await guardarPerfil(reiniciado);
+        if (!resultado.ok) return pintar();
+        estado.perfiles = estado.perfiles.map((p) => (p.id === perfil.id ? reiniciado : p));
+        estado.sensible = null;
+        ir('panel', `Progreso de ${perfil.alias} reiniciado. Alias y avatar se conservan.`);
+      }
+    });
+  }
+
+  pintar(false);
+}

@@ -2,9 +2,9 @@
 
 Aplicación web educativa de Matemáticas de 6.º en desarrollo incremental S0-S10.
 
-## Estado actual: Sprint 0
+## Estado actual: Sprint 1
 
-Este repositorio contiene la base técnica y de gobierno. Todavía **no** contiene perfiles reales de alumnado, mapa jugable, motor matemático, héroes, villanos ni Omega Prime. Esas piezas llegan en S1-S8 y no se fingen en la pantalla de arranque.
+Este repositorio contiene perfiles locales y PIN de adulto de S1: máximo 5 perfiles, alias inventado, avatar con 128 combinaciones, panel de adulto, ajustes y borrado o reinicio con doble confirmación. Todavía **no** contiene mapa jugable, motor matemático, héroes, villanos ni Omega Prime; llegan en S2-S8 y no se fingen.
 
 El motor de accesorios y personalizaciones está **en standby** por decisión de Juanjo.
 
@@ -23,7 +23,7 @@ Comprobación completa local:
 npm run check
 ```
 
-Eso ejecuta tipos, pruebas unitarias, build de producción y E2E de arranque/persistencia sintética. No sustituye prueba con lector de pantalla, dispositivos reales, alumnado ni validación docente.
+Eso ejecuta tipos, pruebas unitarias, build de producción y E2E de perfiles, PIN, recuperación, panel y borrado/reinicio. No sustituye prueba con lector de pantalla, dispositivos reales, alumnado ni validación docente.
 
 ## Estructura
 
@@ -44,4 +44,4 @@ El **código** está bajo licencia MIT. El contenido educativo, textos, ejercici
 
 ## Datos de menores
 
-En S0 solo se usan datos sintéticos. No subas datos reales de menores, PIN reales, claves, exportaciones reales ni capturas con datos personales.
+En desarrollo y pruebas solo se usan datos sintéticos. La app guarda alias y avatar en IndexedDB del dispositivo, sin cuentas ni servidor. No subas datos reales de menores, PIN reales, claves, exportaciones reales ni capturas con datos personales.

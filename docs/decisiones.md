@@ -18,8 +18,6 @@ Todas las decisiones siguientes fueron tomadas por Juanjo el **30 de diciembre d
 ## Decisiones pendientes
 
 - Responsables formales de producto, arquitectura, QA, UX, contenido docente y accesibilidad.
-- Máximo de perfiles y reglas de alias.
-- Alcance del panel adulto.
 - Desbloqueo de zonas, temas, villanos y Omega.
 - Estrellas gastables, logro permanente o doble contador.
 - Fuentes y usos completos de Créditos de Energía.
@@ -30,3 +28,17 @@ Todas las decisiones siguientes fueron tomadas por Juanjo el **30 de diciembre d
 - Teoría, glosario, catalán y revisión humana.
 - Publicación, hosting, privacidad y acta final.
 - D-19 de Grand Line queda archivada con el prototipo; no se traslada a la Academia.
+
+## Decisiones S1, 30 de diciembre de 2026
+
+| ID | Decisión | Texto o evidencia | Estado |
+|---|---|---|---|
+| D-S1-01 | Máximo 5 perfiles por dispositivo | «Máximo 5 perfiles» | Implementada |
+| D-S1-02 | Alias libre sin pedir nombre real | «Alias libre, sin pedir nombre real» | Implementada |
+| D-S1-03 | 4 trajes por avatar y 128 combinaciones, sustituye a 96 | «4 trajes por avatar, 128 combinaciones» | Implementada |
+| D-S1-04 | PIN adulto de 4 dígitos obligatorio | «PIN de 4 dígitos obligatorio» | Implementada |
+| D-S1-05 | Clave de recuperación mostrada una vez | «Clave de recuperación mostrada una vez» | Implementada |
+| D-S1-06 | Panel adulto completo construido por sprints | «Panel completo, por sprints» | S1: perfiles, PIN y ajustes |
+| D-S1-07 | Borrar o reiniciar con PIN y doble confirmación | «PIN y doble confirmación» | Implementada |
+| D-S1-08 | Usar las 21 imágenes aportadas para S1 | Decisiones imagen a imagen en chat | Implementadas con conversión |
+| D-S1-09 | Empezar S1 | «Comienza» | Autorizada |

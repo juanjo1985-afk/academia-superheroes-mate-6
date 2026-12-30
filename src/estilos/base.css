@@ -99,3 +99,50 @@ h2 { font-size: clamp(1.9rem, 5vw, 3.2rem); line-height: 1.05; margin: .2rem 0 1
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+body { background-image: var(--fondo-escritorio); background-size: cover; background-position: center; background-attachment: fixed; }
+.contenido { background: rgb(255 255 255 / .94); }
+.perfiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:1rem; margin:1.5rem 0; }
+.perfil-tarjeta { border:2px solid var(--borde); border-radius:1.2rem; padding:1rem; background:#fff; text-align:center; }
+.perfil-tarjeta.nueva { border-style:dashed; display:grid; place-items:center; align-content:center; min-height:360px; }
+.mas { font-size:5rem; line-height:1; color:var(--azul); font-weight:900; }
+.avatar { position:relative; display:block; width:160px; height:240px; margin:0 auto; }
+.avatar.grande { width:min(320px,80vw); height:auto; aspect-ratio:2/3; }
+.avatar.mini { width:72px; height:108px; margin:0; }
+.avatar img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
+.editor { display:grid; grid-template-columns:minmax(240px,360px) 1fr; gap:2rem; align-items:start; }
+.previa { text-align:center; border:2px solid var(--borde); border-radius:1.2rem; padding:1rem; background:#f8fcff; }
+.campo { display:grid; gap:.35rem; font-weight:800; margin:1rem 0; }
+.campo input { min-height:52px; border:2px solid var(--azul); border-radius:.8rem; padding:.65rem .8rem; font:inherit; background:#fff; color:var(--texto); }
+.opciones { border:2px solid var(--borde); border-radius:1rem; margin:1rem 0; padding:1rem; }
+.opciones legend { font-weight:900; padding:0 .4rem; }
+.chips { display:flex; flex-wrap:wrap; gap:.6rem; }
+.chips label { cursor:pointer; }
+.chips input { position:absolute; opacity:0; }
+.chips span { display:inline-flex; min-height:48px; align-items:center; border:2px solid var(--azul); border-radius:999px; padding:.55rem .9rem; background:#fff; font-weight:800; }
+.chips input:checked + span { background:var(--azul); color:#fff; }
+.chips input:focus-visible + span { outline:4px solid var(--foco); outline-offset:3px; }
+.acciones { display:flex; flex-wrap:wrap; gap:.7rem; margin-top:1rem; }
+.acciones button, button { min-height:48px; }
+button { border:2px solid var(--azul); border-radius:999px; background:#fff; color:var(--azul); font-weight:800; padding:.65rem 1rem; cursor:pointer; }
+button:disabled { opacity:.45; cursor:not-allowed; }
+.peligro { background:#b42318; border-color:#7a271a; color:#fff; }
+.error { border-left:6px solid #b42318; background:#fff1f0; padding:1rem; border-radius:.75rem; font-weight:700; }
+.nota { color:var(--texto-suave); }
+.formulario-estrecho { max-width:520px; }
+.clave { font-size:clamp(1.4rem,5vw,2.4rem); font-weight:900; letter-spacing:.08em; background:#fff7db; border:3px dashed var(--dorado); border-radius:1rem; padding:1.2rem; text-align:center; overflow-wrap:anywhere; }
+.confirmar { display:flex; gap:.7rem; align-items:center; min-height:48px; font-weight:700; }
+.confirmar input { width:26px; height:26px; flex:0 0 auto; }
+.filas { display:grid; gap:1rem; }
+.fila-perfil { display:grid; grid-template-columns:72px 1fr auto; gap:1rem; align-items:center; border:2px solid var(--borde); border-radius:1rem; padding:1rem; background:#fff; }
+.fondo-dialogo { position:fixed; inset:0; z-index:20; display:grid; place-items:center; padding:1rem; background:rgb(8 25 48 / .68); }
+.dialogo { width:min(560px,100%); background:#fff; color:var(--texto); border-radius:1.2rem; padding:1.5rem; box-shadow:0 24px 70px rgb(0 0 0 / .35); }
+body.texto-grande { font-size:118%; }
+body.contraste-alto { --texto:#000; --texto-suave:#1f2937; --azul:#002b66; --borde:#334155; --foco:#92400e; }
+body.movimiento-reducido *, body.movimiento-reducido *::before, body.movimiento-reducido *::after { animation-duration:.01ms !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
+@media (max-width:760px) {
+  body { background-image:var(--fondo-movil); }
+  .editor { grid-template-columns:1fr; }
+  .fila-perfil { grid-template-columns:72px 1fr; }
+  .fila-perfil .acciones { grid-column:1 / -1; }
+}

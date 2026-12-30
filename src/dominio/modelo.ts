@@ -1,5 +1,5 @@
-export const VERSION_ESQUEMA = 1 as const;
-export const VERSION_EXPORTACION = 1 as const;
+export const VERSION_ESQUEMA = 2 as const;
+export const VERSION_EXPORTACION = 2 as const;
 
 export type IdZona = 'zona-1' | 'zona-2' | 'zona-3' | 'zona-4' | 'zona-5' | 'zona-6';
 export type IdHeroe = 'voltix' | 'fractia' | 'quantor' | 'metron' | 'geometrix' | 'nebula';
@@ -82,9 +82,19 @@ export interface EntradaHistorial {
   detalle: string;
 }
 
+export type BaseAvatar = 'heroe' | 'heroina';
+export type TonoPiel = 1 | 2 | 3 | 4;
+export interface AvatarPerfil {
+  base: BaseAvatar;
+  peinado: string;
+  tonoPiel: TonoPiel;
+  traje: string;
+}
+
 export interface PerfilAlumno {
   id: string;
   alias: string;
+  avatar: AvatarPerfil;
   creadoEn: string;
   actualizadoEn: string;
   versionEsquema: typeof VERSION_ESQUEMA;
@@ -132,6 +142,7 @@ export function crearPerfilSintetico(ahora = new Date()): PerfilAlumno {
   return {
     id: 'perfil-sintetico-s0',
     alias: 'Recluta de prueba',
+    avatar: { base: 'heroe', peinado: 'corto', tonoPiel: 2, traje: 'azul' },
     creadoEn: fecha,
     actualizadoEn: fecha,
     versionEsquema: VERSION_ESQUEMA,
@@ -195,6 +206,11 @@ function esPerfil(valor: unknown): valor is PerfilAlumno {
     typeof valor.id === 'string' &&
     valor.id.length > 0 &&
     typeof valor.alias === 'string' &&
+    esObjeto(valor.avatar) &&
+    (valor.avatar.base === 'heroe' || valor.avatar.base === 'heroina') &&
+    typeof valor.avatar.peinado === 'string' &&
+    [1, 2, 3, 4].includes(valor.avatar.tonoPiel as number) &&
+    typeof valor.avatar.traje === 'string' &&
     valor.versionEsquema === VERSION_ESQUEMA &&
     esObjeto(valor.preferencias) &&
     esObjeto(valor.corazones) &&
@@ -206,6 +222,16 @@ function esPerfil(valor: unknown): valor is PerfilAlumno {
     esObjeto(valor.marcasDiarias) &&
     Array.isArray(valor.historial)
   );
+}
+
+export function migrarPerfil(valor: unknown): PerfilAlumno | null {
+  if (!esObjeto(valor)) return null;
+  const copia = structuredClone(valor) as Record<string, unknown>;
+  if (copia.versionEsquema === 1) {
+    copia.versionEsquema = VERSION_ESQUEMA;
+    copia.avatar = { base: 'heroe', peinado: 'corto', tonoPiel: 2, traje: 'azul' };
+  }
+  return esPerfil(copia) ? (copia as unknown as PerfilAlumno) : null;
 }
 
 export function validarExportacion(valor: unknown): Resultado<ExportacionAcademia> {

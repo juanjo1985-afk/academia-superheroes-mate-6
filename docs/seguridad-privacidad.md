@@ -7,13 +7,13 @@
 - Solo datos sintéticos en desarrollo, pruebas, capturas y CI.
 - Ningún PIN real, clave, exportación real ni dato de menor en el repo.
 
-## PIN adulto, diseño para S1/S9
+## PIN adulto implementado en S1
 
-- PIN protegido con PBKDF2-SHA256, sal aleatoria por perfil/dispositivo y parámetros revisados antes de implementar.
-- Bloqueo progresivo tras intentos fallidos.
-- Sesión adulta corta y operaciones sensibles reautenticadas: borrar perfil, reiniciar progreso e importar.
-- Clave de recuperación de alta entropía mostrada una vez; guardar solo su verificador derivado.
-- Procedimiento explícito si se pierden PIN y clave: no debe existir puerta trasera.
+- PIN de 4 dígitos protegido con PBKDF2-SHA256, 210.000 iteraciones, sal aleatoria de 16 bytes y hash de 32 bytes.
+- Bloqueo de 5 minutos tras 5 intentos fallidos.
+- Sesión adulta de 10 minutos; borrar, reiniciar y cambiar PIN reautentican con PIN.
+- Clave de recuperación de 20 caracteres generada con aleatoriedad criptográfica, mostrada una vez y guardada solo como verificador PBKDF2-SHA256 con sal propia. Al recuperar se crea PIN nuevo y clave nueva; la anterior deja de valer.
+- Sin PIN ni clave, las funciones de adulto quedan bloqueadas. No hay puerta trasera.
 
 ## JSON
 

@@ -12,8 +12,8 @@ export const CONTRATOS = [
 ] as const;
 
 export const SPRINTS = [
-  ['S0', 'Gobierno y base técnica', 'En curso: esta entrega'],
-  ['S1', 'Perfiles y PIN', 'Pendiente'],
+  ['S0', 'Gobierno y base técnica', 'Aceptado'],
+  ['S1', 'Perfiles y PIN', 'Esta entrega'],
   ['S2', 'Mapa y zonas', 'Pendiente'],
   ['S3', 'Motor matemático', 'Pendiente'],
   ['S4', 'Progreso y economía', 'Pendiente'],

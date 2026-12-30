@@ -3,5 +3,5 @@ export const MARCADOR_QA = '__academiaQA';
 
 export function instalarQa(): void {
   const ventana = window as unknown as Record<string, unknown>;
-  ventana[MARCADOR_QA] = { version: 's0', ruta: '/qa/intercambio' };
+  ventana[MARCADOR_QA] = { version: 's1', ruta: '/qa/intercambio' };
 }
