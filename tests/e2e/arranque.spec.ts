@@ -125,7 +125,7 @@ test('S2 mapa, zona, temas en orden y gasto de estrellas', async ({ page }) => {
   await page.getByRole('button', { name: 'Abrir por 5 estrellas' }).click();
   await expect(page.getByRole('dialog')).toContainText('te quedarán 5');
   await page.getByRole('button', { name: 'Abrir zona' }).click();
-  await expect(page.getByRole('heading', { name: 'Laboratorio de Fracciones' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Laboratorio de Fracciones', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Volver al mapa' }).click();
   await expect(page.getByText('⭐ 5 estrellas')).toBeVisible();
   await page.reload();
