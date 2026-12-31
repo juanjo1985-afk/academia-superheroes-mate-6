@@ -247,6 +247,7 @@ body.movimiento-reducido *, body.movimiento-reducido *::before, body.movimiento-
 .omega-vista > .eyebrow, .omega-vista > h2, .omega-vista > p { background:rgb(255 255 255 / .88); border-radius:.75rem; padding:.5rem .75rem; }
 .omega-vista .tarjeta { background:rgb(255 255 255 / .94); }
 @media (max-width:760px) { .omega-vista { background-image:var(--fondo-omega-movil); } }
+.omega-combate-imagen { height:220px; margin:.5rem auto; }
 .omega-imagen { width:100%; max-width:420px; height:340px; object-fit:contain; object-position:bottom; display:grid; place-items:center; align-content:center; gap:.35rem; margin:1rem auto; background:linear-gradient(180deg,#e6e0ff,#fff7df); border:2px solid var(--borde); border-radius:1.2rem; color:#31506f; }
 .omega-pendiente span { font-size:6rem; line-height:1; font-weight:900; color:var(--azul); }
 .omega-pendiente small { font-weight:900; letter-spacing:.06em; text-transform:uppercase; }

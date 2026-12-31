@@ -7,7 +7,7 @@ import {
 import { ZONAS } from '../../src/dominio/zonas';
 import { reclutarHeroe } from '../../src/dominio/heroes';
 import {
-  FONDO_OMEGA_ESCRITORIO, FONDO_OMEGA_MOVIL, IMAGEN_INSIGNIA_OMEGA, IMAGEN_OMEGA,
+  FONDO_OMEGA_ESCRITORIO, FONDO_OMEGA_MOVIL, IMAGEN_INSIGNIA_OMEGA, IMAGEN_OMEGA, IMAGEN_OMEGA_DANADO, IMAGEN_OMEGA_DERROTADO,
 } from '../../src/activos/imagenes-s8';
 
 function completarTodo(perfil: PerfilAlumno): PerfilAlumno {
@@ -29,6 +29,8 @@ function completarTodo(perfil: PerfilAlumno): PerfilAlumno {
 describe('S8 Omega Prime', () => {
   it('imágenes S8 integradas con tamaños objetivo', () => {
     expect(IMAGEN_OMEGA).toMatchObject({ archivo: 'omega-prime.webp', ancho: 1024, alto: 1536 }); expect(IMAGEN_OMEGA.src).toMatch(/^data:image\/webp;base64,/);
+    expect(IMAGEN_OMEGA_DANADO).toMatchObject({ archivo: 'omega-prime-danado.webp', ancho: 1024, alto: 1536 }); expect(IMAGEN_OMEGA_DANADO.src).toMatch(/^data:image\/webp;base64,/);
+    expect(IMAGEN_OMEGA_DERROTADO).toMatchObject({ archivo: 'omega-prime-derrotado.webp', ancho: 1024, alto: 1536 }); expect(IMAGEN_OMEGA_DERROTADO.src).toMatch(/^data:image\/webp;base64,/);
     expect(IMAGEN_INSIGNIA_OMEGA).toMatchObject({ archivo: 'insignia-omega.webp', ancho: 800, alto: 800 }); expect(IMAGEN_INSIGNIA_OMEGA.src).toMatch(/^data:image\/webp;base64,/);
     expect(FONDO_OMEGA_ESCRITORIO).toMatchObject({ archivo: 'fondo-omega-escritorio.webp', ancho: 1920, alto: 1080 }); expect(FONDO_OMEGA_ESCRITORIO.src).toMatch(/^data:image\/webp;base64,/);
     expect(FONDO_OMEGA_MOVIL).toMatchObject({ archivo: 'fondo-omega-movil.webp', ancho: 1080, alto: 1920 }); expect(FONDO_OMEGA_MOVIL.src).toMatch(/^data:image\/webp;base64,/);

@@ -395,6 +395,7 @@ test('completo: estados avanzados, combate, Omega ganado y las 6 zonas', async (
     await responderCorrecto(page, ej, i === omega.length - 1, 'Ver resultado del combate final');
   }
   await expect(page.getByRole('heading', { name: /Omega Prime derrotado/ })).toBeVisible();
+  await expect(page.getByAltText('Omega Prime derrotado')).toBeVisible();
   await pantalla(page, 'omega resultado ganado');
   await page.getByRole('button', { name: 'Volver a Omega Prime' }).click();
   await pantalla(page, 'omega ganado');

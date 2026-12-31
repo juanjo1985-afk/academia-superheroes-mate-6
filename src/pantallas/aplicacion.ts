@@ -11,7 +11,7 @@ import { PREGUNTAS_COMBATE, VILLANOS, cerrarCombate, estadoVillano, seleccionarC
 import { FONDO_VILLANOS_ESCRITORIO, FONDO_VILLANOS_MOVIL, IMAGENES_VILLANO } from '../activos/imagenes-s7';
 import { resumenProgreso } from '../dominio/progreso';
 import { CREDITOS_PRIMERA_VICTORIA_OMEGA, CREDITOS_REPETICION_OMEGA, OMEGA, PREGUNTAS_OMEGA, cerrarOmega, estadoOmega, progresoOmega, seleccionarOmega, type ResultadoOmega } from '../dominio/omega';
-import { FONDO_OMEGA_ESCRITORIO, FONDO_OMEGA_MOVIL, IMAGEN_INSIGNIA_OMEGA, IMAGEN_OMEGA } from '../activos/imagenes-s8';
+import { FONDO_OMEGA_ESCRITORIO, FONDO_OMEGA_MOVIL, IMAGEN_INSIGNIA_OMEGA, IMAGEN_OMEGA, IMAGEN_OMEGA_DANADO, IMAGEN_OMEGA_DERROTADO } from '../activos/imagenes-s8';
 import { MAX_INTENTOS, ayudasConHeroe, cerrarSesion, esCorrecta, mayoria, type ResultadoSesion } from '../dominio/motor';
 import { avatarHtml, descripcionAvatar } from '../componentes/avatar';
 import {
@@ -811,6 +811,19 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
     return `<div class="omega-imagen omega-pendiente" role="img" aria-label="Imagen de Omega Prime pendiente de entregar"><span aria-hidden="true">${OMEGA.icono}</span><small>Imagen pendiente</small></div>`;
   }
 
+  // A mitad del combate (desde la pregunta 15 de 30) Omega se muestra dañado.
+  function imagenOmegaCombate(indice: number): string {
+    const mitad = indice + 1 >= Math.ceil(PREGUNTAS_OMEGA / 2);
+    const img = mitad ? IMAGEN_OMEGA_DANADO : IMAGEN_OMEGA;
+    if (img.src) return `<img class="omega-imagen omega-combate-imagen" src="${img.src}" alt="${mitad ? 'Omega Prime dañado a mitad del combate' : 'Ilustración de Omega Prime'}" />`;
+    return imagenOmega();
+  }
+
+  function imagenOmegaDerrotado(): string {
+    if (IMAGEN_OMEGA_DERROTADO.src) return `<img class="omega-imagen" src="${IMAGEN_OMEGA_DERROTADO.src}" alt="Omega Prime derrotado" />`;
+    return '';
+  }
+
   function imagenInsigniaOmega(p: PerfilAlumno): string {
     if (IMAGEN_INSIGNIA_OMEGA.src) return `<img class="resultado-imagen" src="${IMAGEN_INSIGNIA_OMEGA.src}" alt="Insignia Omega${p.omega.insigniaOmega ? ' conseguida' : ''}" />`;
     return `<div class="resultado-imagen resultado-pendiente" role="img" aria-label="Insignia Omega${p.omega.insigniaOmega ? ' conseguida' : ' aún no conseguida'}. Imagen pendiente de entregar"><span aria-hidden="true">🏅</span><small>Imagen pendiente</small></div>`;
@@ -862,6 +875,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
     return `<section class="omega-vista" aria-labelledby="titulo-vista"${fondoOmega()}>
       <p class="eyebrow">Combate final · ${zona ? esc(zona.nombre) : ''} · ${ejercicio.codigoMat} · Pregunta ${estado.omegaCombate.indice + 1} de ${estado.omegaCombate.ejercicios.length}</p>
       <h2 id="titulo-vista" tabindex="-1">Contra Omega Prime</h2>
+      ${imagenOmegaCombate(estado.omegaCombate.indice)}
       ${barraProgreso(Math.round((estado.omegaCombate.indice / estado.omegaCombate.ejercicios.length) * 100), `Progreso del combate final: pregunta ${estado.omegaCombate.indice + 1} de ${estado.omegaCombate.ejercicios.length}`)}
       ${heroeActivoHtml(p)}<p>Aciertos: <strong>${estado.omegaCombate.aciertos}</strong> · Solo se gana con 30 de 30 · Intentos en esta pregunta: <strong>${estado.omegaCombate.intentosPregunta} de ${MAX_INTENTOS}</strong></p>${corazonesHtml(p)}
       <article class="tarjeta pregunta"><h3>${esc(ejercicio.enunciado)}</h3>
@@ -883,7 +897,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
     return `<section class="omega-vista" aria-labelledby="titulo-vista"${fondoOmega()}>
       <p class="eyebrow">Combate final · Resultado</p>
       <h2 id="titulo-vista" tabindex="-1">${r.ganado ? '¡Omega Prime derrotado!' : 'Omega Prime sigue en pie'}</h2>${avisos()}
-      ${r.ganado ? imagenInsigniaOmega(p) : imagenResultado('fallo')}
+      ${r.ganado ? `${imagenOmegaDerrotado()}${imagenInsigniaOmega(p)}` : imagenResultado('fallo')}
       <p class="intro">Has acertado <strong>${r.aciertos} de ${r.total}</strong>. ${r.ganado ? '30 de 30: desafío final superado.' : 'Solo se gana con 30 de 30; refuerza tus errores en el repaso y vuelve a intentarlo.'}</p>
       ${r.insigniaNueva ? '<p class="saldo">🏅 Insignia Omega conseguida</p>' : r.ganado ? '<p>La insignia Omega ya la tenías; no se duplica.</p>' : ''}
       <p>⚡ +${r.creditosGanados} Créditos de Energía${r.yaGanadoAntes && r.ganado ? ' (repetición 30 de 30)' : ''}</p>

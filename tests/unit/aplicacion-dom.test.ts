@@ -424,17 +424,23 @@ describe('aplicación DOM: zonas, equipo, villanos y Omega', () => {
     }
     await esperarTexto('Omega Prime sigue en pie');
     expect(texto()).toContain('29 de 30');
+    // Al perder/no perfecto no se muestra el Omega dañado.
+    expect(document.querySelector('img[alt="Omega Prime dañado a mitad del combate"]')).toBeNull();
+    expect(document.querySelector('img[alt="Omega Prime derrotado"]')).toBeNull();
     clic('[data-nav="omega"]');
     // Segunda vez: rotación distinta, pleno.
     const q2 = structuredClone(q);
     q2.omega.combates = 1;
     const seleccion2 = seleccionarOmega(q2);
     clic('[data-empezar-omega]');
-    for (const ejercicio of seleccion2) {
+    for (const [i, ejercicio] of seleccion2.entries()) {
       await esperarTexto(ejercicio.enunciado);
+      if (i === 13) expect(document.querySelector('img[alt="Omega Prime dañado a mitad del combate"]')).toBeNull();
+      if (i === 14) expect(document.querySelector('img[alt="Omega Prime dañado a mitad del combate"]')).not.toBeNull();
       await responderYSiguiente('form-omega', '[data-siguiente-omega]', ejercicio);
     }
     await esperarTexto('¡Omega Prime derrotado!');
+    expect(document.querySelector('img[alt="Omega Prime derrotado"]')).not.toBeNull();
     expect(texto()).toContain('Insignia Omega conseguida');
     expect(texto()).toContain('+150 Créditos');
     clic('[data-nav="progreso"]');
