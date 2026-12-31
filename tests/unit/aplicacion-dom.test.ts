@@ -131,8 +131,9 @@ describe('aplicación DOM: primer uso y reto', () => {
   it('sin perfiles: publicación, panel sin PIN, crear perfil, PIN, clave y mapa', async () => {
     await montar();
     expect(texto()).toContain('Elige tu perfil');
-    expect(texto()).toContain('NO_VALIDADO');
+    expect(texto()).toContain('Contenido en revisión. Úsalo con un adulto.');
     clic('[data-nav="ruta"]');
+    expect(texto()).toContain('NO_VALIDADO');
     expect(texto()).toContain('Publicación y estado del contenido');
     expect(texto()).toContain('Catalán desactivado');
     clic('[data-nav="panel"]');
@@ -213,7 +214,7 @@ describe('aplicación DOM: primer uso y reto', () => {
     }
     await esperarTexto('¡Tema completado!');
     expect(texto()).toContain('+1 estrella');
-    expect(texto()).toContain('Créditos de Energía');
+    expect(texto()).toContain('de energía');
     clic('[data-nav="progreso"]');
     expect(texto()).toContain('Mi progreso');
     expect(texto()).toContain('1 de 54 temas');
@@ -243,7 +244,7 @@ describe('aplicación DOM: primer uso y reto', () => {
     clic('[data-empezar-repaso]');
     // Primera: fallo y luego acierto (error superado).
     responder('form-repaso', sesion[0]!, false);
-    await esperarTexto('en repaso no pierdes corazones');
+    await esperarTexto('En repaso no pierdes corazones');
     await responderYSiguiente('form-repaso', '[data-siguiente-repaso]', sesion[0]!);
     for (const ejercicio of sesion.slice(1)) {
       await esperarTexto(ejercicio.enunciado);
@@ -390,7 +391,7 @@ describe('aplicación DOM: zonas, equipo, villanos y Omega', () => {
     expect(texto()).toContain('1 de 6');
     clic('[data-villano="caos-numerico"]');
     expect(texto()).toContain('Repetir combate');
-    expect(texto()).toContain('créditos reducidos');
+    expect(texto()).toContain('misma energía');
   });
 
   it('Omega bloqueado, disponible, 29/30 pierde y 30/30 gana con insignia', { timeout: 120000 }, async () => {
@@ -442,7 +443,7 @@ describe('aplicación DOM: zonas, equipo, villanos y Omega', () => {
     await esperarTexto('¡Omega Prime derrotado!');
     expect(document.querySelector('img[alt="Omega Prime derrotado"]')).not.toBeNull();
     expect(texto()).toContain('Insignia Omega conseguida');
-    expect(texto()).toContain('+150 Créditos');
+    expect(texto()).toContain('+150 de energía');
     clic('[data-nav="progreso"]');
     expect(texto()).toContain('Insignia Omega conseguida');
     clic('[data-nav="omega"]');
@@ -455,7 +456,7 @@ describe('aplicación DOM: panel de adulto', () => {
     clic('[data-nav="panel"]');
     await esperarTexto('Introduce el PIN de adulto');
     await enviarPin('form-pin', '0000');
-    await esperarTexto('PIN incorrecto');
+    await esperarTexto('Ese PIN no coincide');
     await enviarPin('form-pin', PIN);
     await esperar(() => raiz.querySelector('#titulo-vista')?.textContent === 'Panel de adulto');
   }
@@ -498,7 +499,7 @@ describe('aplicación DOM: panel de adulto', () => {
     campo('form-cambiar-pin', 'nuevo', '135790');
     campo('form-cambiar-pin', 'nuevo2', '135790');
     enviar('form-cambiar-pin');
-    await esperarTexto('PIN incorrecto');
+    await esperarTexto('Ese PIN no coincide');
     campo('form-cambiar-pin', 'actual', PIN);
     campo('form-cambiar-pin', 'nuevo', '135790');
     campo('form-cambiar-pin', 'nuevo2', '9999');
@@ -517,7 +518,7 @@ describe('aplicación DOM: panel de adulto', () => {
     expect(raiz.querySelector('.dialogo')).toBeNull();
     clic('[data-exportar="perfil-1"]');
     await enviarPin('form-exportar', '0000');
-    await esperarTexto('PIN incorrecto');
+    await esperarTexto('Ese PIN no coincide');
     await enviarPin('form-exportar', pinNuevo);
     await esperarTexto('JSON de Nova descargado');
     expect(descargas).toHaveLength(1);
@@ -594,7 +595,7 @@ describe('aplicación DOM: panel de adulto', () => {
     clic('[data-reiniciar="perfil-1"]');
     clic('[data-sensible-paso2]');
     await enviarPin('form-sensible', '0000');
-    await esperarTexto('PIN incorrecto');
+    await esperarTexto('Ese PIN no coincide');
     await enviarPin('form-sensible', PIN);
     await esperarTexto('reiniciado');
     // Borrar Leo.

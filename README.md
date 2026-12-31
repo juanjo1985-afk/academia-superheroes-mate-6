@@ -74,3 +74,13 @@ migración del antiguo de 4, exportación en claro documentada, glosario
 dentro de la pregunta, selección con ✓, contraste alto sin fondos y
 deshabilitados con motivo. Detalle en `docs/cierre-seguridad-p2p3.md`.
 Contenido NO_VALIDADO; `ci.yml` con WebKit pendiente de subida manual.
+
+## Sprint UX-A
+
+Superficie alumno según PDF UX/UI: banner corto «Contenido en
+revisión. Úsalo con un adulto» (aviso largo NO_VALIDADO en adulto y
+Publicación), fuera «Sprint 10» de la cabecera, tonos de piel con
+muestra y etiqueta, CTA «Probar otra vez»/«Pedir pista» tras fallo y
+«Siguiente ejercicio» tras acierto, y microcopy de aprendizaje
+(energía como único término alumno). Detalle en `docs/cierre-ux-a.md`.
+Contenido NO_VALIDADO.

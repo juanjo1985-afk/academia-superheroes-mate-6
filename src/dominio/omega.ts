@@ -13,7 +13,7 @@ export const OMEGA = {
   nombre: 'Omega Prime',
   icono: 'Ω',
   descripcion:
-    'El desafío final de la Academia: reúne todo lo aprendido en las 6 zonas. Hay niveles Bronce, Plata, Oro y Casi perfecto con créditos; la victoria e insignia son con 30 de 30.',
+    'El desafío final de la Academia: reúne todo lo aprendido en las 6 zonas. Hay niveles Bronce, Plata, Oro y Casi perfecto con energía; la victoria e insignia son con 30 de 30.',
 } as const;
 
 export type EstadoOmega = 'bloqueado' | 'disponible' | 'ganado';
@@ -95,9 +95,9 @@ export interface ResultadoOmega {
 
 /**
  * Cierra el combate final: ganar es 30 de 30, sin mayoría. Primera
- * victoria: 150 créditos e insignia única, idempotente por operación
+ * victoria: 150 de energía e insignia única, idempotente por operación
  * `omega-prime`, sin mascota. Repetir y volver a hacer 30 de 30 da
- * 50 créditos; cualquier otro resultado no da créditos. La recompensa
+ * 50 de energía; cualquier otro resultado no da créditos. La recompensa
  * es fija: Quantor no la altera. Si sigue bloqueado no se aplica nada.
  */
 export function cerrarOmega(
@@ -157,9 +157,9 @@ export function cerrarOmega(
     fecha: ahora.toISOString(),
     detalle: ganado
       ? yaGanadoAntes
-        ? `Omega Prime derrotado otra vez: ${aciertos} de ${total}, +${creditosGanados} créditos en ${intentos} intentos`
-        : `Omega Prime derrotado: ${aciertos} de ${total}, insignia Omega y +${creditosGanados} créditos en ${intentos} intentos`
-      : `Combate contra Omega Prime nivel ${nivelOmega(aciertos)}: ${aciertos} de ${total}, +${creditosGanados} créditos (la victoria e insignia son con 30 de 30) en ${intentos} intentos`,
+        ? `Omega Prime derrotado otra vez: ${aciertos} de ${total}, +${creditosGanados} de energía en ${intentos} intentos`
+        : `Omega Prime derrotado: ${aciertos} de ${total}, insignia Omega y +${creditosGanados} de energía en ${intentos} intentos`
+      : `Combate contra Omega Prime nivel ${nivelOmega(aciertos)}: ${aciertos} de ${total}, +${creditosGanados} de energía (la victoria e insignia son con 30 de 30) en ${intentos} intentos`,
   });
   copia.actualizadoEn = ahora.toISOString();
   return {

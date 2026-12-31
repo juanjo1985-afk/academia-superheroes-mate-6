@@ -115,7 +115,7 @@ async function agotarConAyudas(
     }
     if (ejercicio.opciones) {
       await page.getByRole('radio', { name: erronea!, exact: true }).check();
-      await page.getByRole('button', { name: 'Comprobar respuesta' }).click();
+      await page.getByRole('button', { name: /Comprobar respuesta|Probar otra vez/ }).click();
     } else {
       await page.getByLabel('Tu respuesta').fill('respuesta-imposible-zzz');
       await page.getByLabel('Tu respuesta').press('Enter');
@@ -162,7 +162,7 @@ for (const zona of ZONAS) {
         const lista = ejerciciosDeTema(tema.codigo);
         for (const [i, ej] of lista.entries()) {
           await agotarConAyudas(page, ej, conteos, { conCorazones: true, primerFalloDelTest });
-          await page.getByRole('button', { name: i === lista.length - 1 ? 'Ver resultado' : 'Siguiente pregunta' }).click();
+          await page.getByRole('button', { name: i === lista.length - 1 ? 'Ver resultado' : 'Siguiente ejercicio' }).click();
         }
         await expect(page.getByRole('heading', { name: 'Casi, a reforzar' })).toBeVisible();
         await page.getByRole('button', { name: 'Volver a la zona' }).click();
@@ -199,7 +199,7 @@ for (const cuarto of [0, 1, 2, 3]) {
           const descarte = conteosNuevos();
           await agotarConAyudas(page, ej, descarte, { conCorazones: false, primerFalloDelTest: () => false });
         }
-        await page.getByRole('button', { name: i === sesion.length - 1 ? 'Ver resultado del repaso' : 'Siguiente pregunta' }).click();
+        await page.getByRole('button', { name: i === sesion.length - 1 ? 'Ver resultado del repaso' : 'Siguiente ejercicio' }).click();
       }
       await expect(page.getByRole('heading', { name: 'Repaso sin completar' })).toBeVisible();
     }

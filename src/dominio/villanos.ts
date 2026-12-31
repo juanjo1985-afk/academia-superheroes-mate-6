@@ -84,7 +84,7 @@ export interface ResultadoCombate {
 
 /**
  * Cierra el combate: ganar es acertar la mayoría. La primera victoria da
- * 1 estrella una sola vez (idempotente por operación) y créditos por
+ * 1 estrella una sola vez (idempotente por operación) y de energía por
  * acierto; repetir da créditos reducidos y ninguna estrella nueva.
  * Si el villano sigue bloqueado no se aplica nada.
  */
@@ -132,8 +132,8 @@ export function cerrarCombate(
     tipo: ganado ? 'villano-ganado' : 'villano-combate',
     fecha: ahora.toISOString(),
     detalle: ganado
-      ? `${villano.nombre} derrotado: ${aciertos} de ${total}${estrellaNueva ? ', +1 estrella' : yaGanadoAntes ? ' (repetición, sin estrella nueva)' : ''}, +${creditosGanados} créditos${bonusQuantor ? ' (Quantor +50 %)' : ''} en ${intentos} intentos`
-      : `Combate contra ${villano.nombre} sin ganar: ${aciertos} de ${total}, +${creditosGanados} créditos${bonusQuantor ? ' (Quantor +50 %)' : ''} en ${intentos} intentos`,
+      ? `${villano.nombre} derrotado: ${aciertos} de ${total}${estrellaNueva ? ', +1 estrella' : yaGanadoAntes ? ' (repetición, sin estrella nueva)' : ''}, +${creditosGanados} de energía${bonusQuantor ? ' (Quantor +50 %)' : ''} en ${intentos} intentos`
+      : `Combate contra ${villano.nombre} sin ganar: ${aciertos} de ${total}, +${creditosGanados} de energía${bonusQuantor ? ' (Quantor +50 %)' : ''} en ${intentos} intentos`,
   });
   copia.actualizadoEn = ahora.toISOString();
   return {

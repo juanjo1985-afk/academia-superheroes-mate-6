@@ -141,7 +141,7 @@ async function responderCorrecto(page: Page, ejercicio: Ejercicio, ultimo: boole
     const correcta = ejercicio.opciones.find((o) => esCorrecta(ejercicio, o));
     if (!correcta) throw new Error(`Sin opción correcta en ${ejercicio.id}`);
     await page.getByRole('radio', { name: correcta, exact: true }).check();
-    await page.getByRole('button', { name: 'Comprobar respuesta' }).click();
+    await page.getByRole('button', { name: /Comprobar respuesta|Probar otra vez/ }).click();
   } else {
     await page.getByLabel('Tu respuesta').fill(ejercicio.respuesta);
     await page.getByLabel('Tu respuesta').press('Enter');
@@ -152,7 +152,7 @@ async function responderCorrecto(page: Page, ejercicio: Ejercicio, ultimo: boole
   } catch {
     throw new Error(`Respuesta no aceptada en ${ejercicio.id}: ${await page.locator('.pregunta').innerText()}`);
   }
-  await page.getByRole('button', { name: ultimo ? botonFinal : 'Siguiente pregunta' }).click();
+  await page.getByRole('button', { name: ultimo ? botonFinal : 'Siguiente ejercicio' }).click();
 }
 
 async function responderMal(page: Page, veces = 3): Promise<void> {
@@ -314,7 +314,7 @@ test('completo: juego básico, equipo, repaso, villanos y Omega bloqueados', asy
       await responderMal(page, 3);
       await expect(page.getByText(/Respuesta correcta/)).toBeVisible();
       if (i === 0) await pantalla(page, 'repaso fallo con solución');
-      await page.getByRole('button', { name: i === sesion.length - 1 ? 'Ver resultado del repaso' : 'Siguiente pregunta' }).click();
+      await page.getByRole('button', { name: i === sesion.length - 1 ? 'Ver resultado del repaso' : 'Siguiente ejercicio' }).click();
     } else {
       await responderCorrecto(page, ej, i === sesion.length - 1, 'Ver resultado del repaso');
     }

@@ -14,7 +14,7 @@ export interface Heroe {
 export const HEROES: Heroe[] = [
   { id: 'voltix', nombre: 'Voltix', zona: 'zona-1', zonaNombre: 'Centro de Poder Numérico', icono: '⚡', habilidad: 'Máximo 6 corazones mientras sea tu héroe activo.' },
   { id: 'fractia', nombre: 'Fractia', zona: 'zona-2', zonaNombre: 'Laboratorio de Fracciones', icono: '🧩', habilidad: '+2 corazones al completar el primer repaso del día.' },
-  { id: 'quantor', nombre: 'Quantor', zona: 'zona-3', zonaNombre: 'Centro de Recursos', icono: '⚖️', habilidad: '+50 % de Créditos de Energía en los retos.' },
+  { id: 'quantor', nombre: 'Quantor', zona: 'zona-3', zonaNombre: 'Centro de Recursos', icono: '⚖️', habilidad: '+50 % de energía en los retos.' },
   { id: 'metron', nombre: 'Metrón', zona: 'zona-4', zonaNombre: 'Estación de Medidas', icono: '⏱️', habilidad: 'Recuperas 1 corazón cada 20 minutos.' },
   { id: 'geometrix', nombre: 'Geometrix', zona: 'zona-5', zonaNombre: 'Laboratorio Geométrico', icono: '🛡️', habilidad: 'Evita la primera pérdida de corazón de cada día.' },
   { id: 'nebula', nombre: 'Nébula', zona: 'zona-6', zonaNombre: 'Cámara del Desafío Supremo', icono: '🌌', habilidad: 'Pista extra desde el principio de cada pregunta.' },

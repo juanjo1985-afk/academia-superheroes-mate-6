@@ -9,7 +9,7 @@ async function crearPrimerPerfil(page: Page): Promise<string> {
   await page.getByLabel('Alias inventado').fill('Nova');
   await page.getByRole('radio', { name: 'Heroína', exact: true }).check();
   await page.getByLabel('Coleta alta con mechones azules').check();
-  await page.getByLabel('Tono 3').check();
+  await page.getByLabel('Medio', { exact: true }).check();
   await page.getByLabel('Azul y dorado').check();
   await expect(page.getByText(/Heroína, peinado coleta alta/)).toBeVisible();
   await page.getByRole('button', { name: 'Continuar' }).click();
@@ -57,7 +57,7 @@ test('S1 panel adulto, editar, reiniciar y borrar con doble confirmación', asyn
   await page.getByRole('button', { name: 'Entiendo, continuar' }).click();
   await page.getByLabel('PIN de adulto', { exact: true }).fill('0000');
   await page.getByRole('button', { name: 'Borrar definitivamente' }).click();
-  await expect(page.getByRole('dialog').getByRole('alert')).toContainText('PIN incorrecto');
+  await expect(page.getByRole('dialog').getByRole('alert')).toContainText('Ese PIN no coincide');
   await page.getByLabel('PIN de adulto', { exact: true }).fill('246810');
   await page.getByRole('button', { name: 'Borrar definitivamente' }).click();
   await expect(page.getByText('Perfil Nova Prime borrado.')).toBeVisible();
@@ -144,15 +144,17 @@ test('S3 reto con intentos, ayuda, mayoría y estrella', async ({ page }) => {
   await page.getByRole('button', { name: 'Empezar el reto' }).click();
   await expect(page.getByText('Pregunta 1 de 10')).toBeVisible();
   await page.getByLabel('Tu respuesta').fill('999');
-  await page.getByRole('button', { name: 'Comprobar respuesta' }).click();
+  await page.getByRole('button', { name: /Comprobar respuesta|Probar otra vez/ }).click();
   await expect(page.getByText(/Te quedan 2 intentos/)).toBeVisible();
   await expect(page.getByText(/Orientación/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Probar otra vez' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Pedir pista' })).toBeVisible();
   const respuestas = ['7000', '6.000 + 40 + 0,2 + 0,008', '3,09 < 3,109 < 3,9', 'No: 0,45 < 0,50.', '6000', '8.000 + 30 + 0,4 + 0,006.', '2,053 < 2,305 < 2,35.', '80000', '700.000 + 9.000 + 300 + 6', '90.099 < 90.909 < 99.009'];
   for (const [indice, respuesta] of respuestas.entries()) {
     await page.getByLabel('Tu respuesta').fill(respuesta);
-    await page.getByRole('button', { name: 'Comprobar respuesta' }).click();
+    await page.getByRole('button', { name: /Comprobar respuesta|Probar otra vez/ }).click();
     await expect(page.getByText('¡Correcto! Buen trabajo.')).toBeVisible();
-    await page.getByRole('button', { name: indice === respuestas.length - 1 ? 'Ver resultado' : 'Siguiente pregunta' }).click();
+    await page.getByRole('button', { name: indice === respuestas.length - 1 ? 'Ver resultado' : 'Siguiente ejercicio' }).click();
   }
   await expect(page.getByRole('heading', { name: '¡Tema completado!' })).toBeVisible();
   await expect(page.getByText('Has acertado 10 de 10.')).toBeVisible();
@@ -177,7 +179,7 @@ test('S5 corazones, bloqueo sin corazones y repaso con recompensa diaria', async
   await page.getByRole('button', { name: 'Empezar MAT-01' }).click();
   await page.getByRole('button', { name: 'Empezar el reto' }).click();
   await page.getByLabel('Tu respuesta').fill('999');
-  await page.getByRole('button', { name: 'Comprobar respuesta' }).click();
+  await page.getByRole('button', { name: /Comprobar respuesta|Probar otra vez/ }).click();
   await expect(page.getByText(/−1 corazón; te quedan 4/)).toBeVisible();
   await expect(page.getByText('4 de 5 corazones')).toBeVisible();
 
@@ -220,7 +222,7 @@ test('S5 corazones, bloqueo sin corazones y repaso con recompensa diaria', async
     await page.getByLabel('Tu respuesta').fill(respuesta);
     await page.getByLabel('Tu respuesta').press('Enter'); // envío por teclado, mismo formulario
     await expect(page.getByText('¡Correcto! Error superado.')).toBeVisible();
-    await page.getByRole('button', { name: indice === respuestas.length - 1 ? 'Ver resultado del repaso' : 'Siguiente pregunta' }).click();
+    await page.getByRole('button', { name: indice === respuestas.length - 1 ? 'Ver resultado del repaso' : 'Siguiente ejercicio' }).click();
   }
   await expect(page.getByRole('heading', { name: '¡Repaso completado!' })).toBeVisible();
   await expect(page.getByText('❤️ +1 corazón')).toBeVisible();
@@ -312,14 +314,14 @@ test('S7 villano bloqueado, combate ganado con estrella y persiste', async ({ pa
   await expect(page.getByRole('heading', { name: 'Contra Caos Numérico' })).toBeVisible();
   await expect(page.getByText('Pregunta 1 de 10')).toBeVisible();
   await page.getByLabel('Tu respuesta').fill('999');
-  await page.getByRole('button', { name: 'Comprobar respuesta' }).click();
+  await page.getByRole('button', { name: /Comprobar respuesta|Probar otra vez/ }).click();
   await expect(page.getByText(/−1 corazón; te quedan 4/)).toBeVisible();
   const respuestas = ['7000', '8,38', '34', '−5 < −2 < 0 < +1', '31,55', '102', '8, resto 1', '256', '6, 12, 18, 24, 30.', 'sí; no divisible por 2, 3 o 5 (basta probar primos hasta √31).'];
   for (const [indice, respuesta] of respuestas.entries()) {
     await page.getByLabel('Tu respuesta').fill(respuesta);
-    await page.getByRole('button', { name: 'Comprobar respuesta' }).click();
+    await page.getByRole('button', { name: /Comprobar respuesta|Probar otra vez/ }).click();
     await expect(page.getByText('¡Correcto! Buen golpe al villano.')).toBeVisible();
-    await page.getByRole('button', { name: indice === respuestas.length - 1 ? 'Ver resultado del combate' : 'Siguiente pregunta' }).click();
+    await page.getByRole('button', { name: indice === respuestas.length - 1 ? 'Ver resultado del combate' : 'Siguiente ejercicio' }).click();
   }
   await expect(page.getByRole('heading', { name: /Caos Numérico derrotado/ })).toBeVisible();
   await expect(page.getByText('Has acertado 10 de 10.')).toBeVisible();
@@ -376,7 +378,7 @@ test('S8 Omega bloqueado, combate final 30 de 30 con insignia y persiste', async
   await expect(page.getByRole('heading', { name: 'Contra Omega Prime' })).toBeVisible();
   await expect(page.getByText('Pregunta 1 de 30')).toBeVisible();
   await page.getByLabel('Tu respuesta').fill('999');
-  await page.getByRole('button', { name: 'Comprobar respuesta' }).click();
+  await page.getByRole('button', { name: /Comprobar respuesta|Probar otra vez/ }).click();
   await expect(page.getByText(/−1 corazón; te quedan 4/)).toBeVisible();
   const respuestas = [
     '7.000', '8,38', '34', '−5 < −2 < 0 < +1', '31,55',
@@ -392,12 +394,12 @@ test('S8 Omega bloqueado, combate final 30 de 30 con insignia y persiste', async
     await page.getByLabel('Tu respuesta').fill(respuesta);
     await page.getByLabel('Tu respuesta').press('Enter');
     await expect(page.getByText('¡Correcto! Buen golpe a Omega Prime.')).toBeVisible();
-    await page.getByRole('button', { name: indice === respuestas.length - 1 ? 'Ver resultado del combate final' : 'Siguiente pregunta' }).click();
+    await page.getByRole('button', { name: indice === respuestas.length - 1 ? 'Ver resultado del combate final' : 'Siguiente ejercicio' }).click();
   }
   await expect(page.getByRole('heading', { name: /Omega Prime derrotado/ })).toBeVisible();
   await expect(page.getByText('Has acertado 30 de 30.')).toBeVisible();
   await expect(page.getByText('🏅 Insignia Omega conseguida')).toBeVisible();
-  await expect(page.getByText(/\+150 Créditos de Energía/)).toBeVisible();
+  await expect(page.getByText(/\+150 de energía/)).toBeVisible();
   await page.reload();
   await page.getByRole('button', { name: 'Entrar como Nova' }).click();
   await expect(page.getByText(/Ganado, insignia Omega conseguida/)).toBeVisible();
@@ -422,7 +424,7 @@ test('S9 exporta un perfil con PIN e importa añadiendo o sustituyendo', async (
   await expect(page.getByRole('dialog')).toContainText('No contiene PIN, hash ni clave');
   await page.getByLabel('PIN de adulto para exportar').fill('0000');
   await page.getByRole('button', { name: 'Descargar JSON' }).click();
-  await expect(page.getByRole('dialog').getByRole('alert')).toContainText('PIN incorrecto');
+  await expect(page.getByRole('dialog').getByRole('alert')).toContainText('Ese PIN no coincide');
   await page.getByLabel('PIN de adulto para exportar').fill('246810');
   const descargaPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Descargar JSON' }).click();
@@ -544,7 +546,7 @@ test('P0 ajustes sin PIN, TTS, explicación real y economía solvente', async ({
   await page.getByRole('button', { name: 'Empezar el reto' }).click();
   await expect(page.getByRole('button', { name: 'Escuchar la pregunta' })).toBeVisible();
   await page.getByLabel('Tu respuesta').fill('999');
-  await page.getByRole('button', { name: 'Comprobar respuesta' }).click();
+  await page.getByRole('button', { name: /Comprobar respuesta|Probar otra vez/ }).click();
   await expect(page.getByText(/Orientación \(MAT-01\)/)).toBeVisible();
 });
 

@@ -243,7 +243,7 @@ export function cerrarSesion(
       id: crypto.randomUUID(),
       tipo: 'creditos-tema',
       fecha: ahora.toISOString(),
-      detalle: `${creditosGanados} créditos por ${codigoMat}${yaCompletado ? ' (repetición)' : ''}${bonusQuantor ? ' (Quantor +50 %)' : ''}`,
+      detalle: `${creditosGanados} de energía por ${codigoMat}${yaCompletado ? ' (repetición)' : ''}${bonusQuantor ? ' (Quantor +50 %)' : ''}`,
     });
   }
   copia.actualizadoEn = ahora.toISOString();

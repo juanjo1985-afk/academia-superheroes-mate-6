@@ -324,3 +324,9 @@ body.texto-grande .contenido { max-width:62rem; margin-inline:auto; }
 button:disabled { opacity:.65; }
 @media (prefers-contrast: more) { :root { --texto:#000; --texto-suave:#1f2937; --borde:#334155; } }
 @media (max-width:760px) { .heroe-imagen, .villano-imagen { height:220px; } .omega-imagen { height:260px; } }
+
+/* UX-A: muestras de tono y banner corto */
+.muestra-tono{display:inline-block;width:1.35rem;height:1.35rem;border-radius:50%;border:2px solid rgb(16 35 63 / .55);margin-right:.5rem;vertical-align:-.3rem}
+.chips input:checked + span .muestra-tono{border-color:#fff;box-shadow:0 0 0 2px var(--azul)}
+.aviso-corto{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:space-between;padding:.55rem .9rem}
+.aviso-corto button{min-height:40px;padding:.35rem .8rem}

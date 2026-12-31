@@ -492,7 +492,7 @@ describe('avatar: descripción accesible', () => {
             });
             expect(descripcion).toBe(
               `${etiquetaBase}, peinado ${PEINADO_TEXTO[base][peinado.id]}, ` +
-                `tono de piel ${tonoPiel}, traje ${TRAJE_TEXTO[base][traje.id]}`,
+                `tono de piel ${['claro','medio claro','medio','oscuro'][tonoPiel-1]}, traje ${TRAJE_TEXTO[base][traje.id]}`,
             );
           }
         }
@@ -503,10 +503,10 @@ describe('avatar: descripción accesible', () => {
   it('con peinado o traje desconocidos usa el identificador tal cual', () => {
     expect(
       descripcionAvatar({ base: 'heroina', peinado: 'mohicano', tonoPiel: 4, traje: 'dorado' }),
-    ).toBe('Heroína, peinado mohicano, tono de piel 4, traje dorado');
+    ).toBe('Heroína, peinado mohicano, tono de piel oscuro, traje dorado');
     expect(
       descripcionAvatar({ base: 'heroe', peinado: 'cresta', tonoPiel: 1, traje: 'plateado' }),
-    ).toBe('Héroe, peinado cresta, tono de piel 1, traje plateado');
+    ).toBe('Héroe, peinado cresta, tono de piel claro, traje plateado');
   });
 });
 
@@ -518,7 +518,7 @@ describe('avatar: HTML por capas', () => {
     const span = contenedor.querySelector('span.avatar');
     expect(span?.getAttribute('role')).toBe('img');
     expect(span?.getAttribute('aria-label')).toBe(
-      'Avatar de Luna: Heroína, peinado coleta alta con mechones azules, tono de piel 2, traje verde',
+      'Avatar de Luna: Heroína, peinado coleta alta con mechones azules, tono de piel medio claro, traje verde',
     );
     const imagenes = [...contenedor.querySelectorAll('img')];
     expect(imagenes.map((img) => img.getAttribute('src'))).toEqual(capasAvatar(avatar));
@@ -536,7 +536,7 @@ describe('avatar: HTML por capas', () => {
     conClase.innerHTML = avatarHtml(avatar, 'Sol', 'avatar-grande');
     expect(conClase.querySelector('span')?.className).toBe('avatar avatar-grande');
     expect(conClase.querySelector('span')?.getAttribute('aria-label')).toBe(
-      'Avatar de Sol: Héroe, peinado rizado, tono de piel 4, traje rojo',
+      'Avatar de Sol: Héroe, peinado rizado, tono de piel oscuro, traje rojo',
     );
     const sinClase = document.createElement('div');
     sinClase.innerHTML = avatarHtml(avatar, 'Sol');
