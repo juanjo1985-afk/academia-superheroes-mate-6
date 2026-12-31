@@ -65,3 +65,12 @@ sesión con confirmación y reanudar; modo simple; opciones mezcladas;
 formato guiado, bloc de notas y apoyo visual esquemático; PIN opcional del
 alumno, ajustes por perfil, «Qué ve el adulto» y clave copiable/descargable.
 Detalle en `docs/cierre-p1-psicopedagogico.md`. Contenido NO_VALIDADO.
+
+## Sprint Seguridad+P2/P3
+
+Privacidad formal en la app, inventario por asset
+(`docs/inventario-assets.md`), PIN de adulto nuevo de 6 a 8 dígitos con
+migración del antiguo de 4, exportación en claro documentada, glosario
+dentro de la pregunta, selección con ✓, contraste alto sin fondos y
+deshabilitados con motivo. Detalle en `docs/cierre-seguridad-p2p3.md`.
+Contenido NO_VALIDADO; `ci.yml` con WebKit pendiente de subida manual.

@@ -59,8 +59,21 @@ export async function comprobarVerificador(secreto: string, verificador: Verific
   return diferencia === 0;
 }
 
-export function pinValido(pin: string): boolean {
+/** PIN de adulto nuevo: 6 a 8 dígitos (decisión de Juanjo, sprint Seguridad+P2/P3). */
+export function pinAdultoValido(pin: string): boolean {
+  return /^\d{6,8}$/.test(pin);
+}
+/** Verificación: acepta el PIN antiguo de 4 dígitos para migrar sin bloquear a nadie. */
+export function pinVerificableAdulto(pin: string): boolean {
+  return /^\d{4,8}$/.test(pin);
+}
+/** PIN opcional del alumno: sigue en 4 dígitos por fricción baja; residual documentado. */
+export function pinAlumnoValido(pin: string): boolean {
   return /^\d{4}$/.test(pin);
+}
+/** Compatibilidad: crear PIN de adulto. */
+export function pinValido(pin: string): boolean {
+  return pinAdultoValido(pin);
 }
 
 const ALFABETO = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';

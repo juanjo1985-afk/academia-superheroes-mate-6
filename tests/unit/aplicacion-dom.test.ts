@@ -12,7 +12,7 @@ import { seleccionarOmega } from '../../src/dominio/omega';
 import { ZONAS } from '../../src/dominio/zonas';
 import { crearExportacionPerfil } from '../../src/dominio/intercambio';
 
-const PIN = '2468';
+const PIN = '246810';
 const CLAVE = 'ABCD-EFGH-JKLM-NPQR-STUV';
 let raiz: HTMLElement;
 let descargas: string[] = [];
@@ -161,7 +161,7 @@ describe('aplicación DOM: primer uso y reto', () => {
     await esperarTexto('Crea el PIN de adulto');
     // PIN que no coincide.
     await enviarPin('form-pin-inicial', PIN, '1111');
-    await esperarTexto('debe tener 4 dígitos y coincidir');
+    await esperarTexto('debe tener de 6 a 8 dígitos y coincidir');
     await enviarPin('form-pin-inicial', PIN, PIN);
     await esperarTexto('Clave de recuperación');
     const clave = raiz.querySelector('.clave')!.textContent!;
@@ -495,21 +495,21 @@ describe('aplicación DOM: panel de adulto', () => {
     expect(document.body.classList.contains('contraste-alto')).toBe(true);
     // Cambiar PIN: actual mal, nuevo que no coincide, correcto.
     campo('form-cambiar-pin', 'actual', '0000');
-    campo('form-cambiar-pin', 'nuevo', '1357');
-    campo('form-cambiar-pin', 'nuevo2', '1357');
+    campo('form-cambiar-pin', 'nuevo', '135790');
+    campo('form-cambiar-pin', 'nuevo2', '135790');
     enviar('form-cambiar-pin');
     await esperarTexto('PIN incorrecto');
     campo('form-cambiar-pin', 'actual', PIN);
-    campo('form-cambiar-pin', 'nuevo', '1357');
+    campo('form-cambiar-pin', 'nuevo', '135790');
     campo('form-cambiar-pin', 'nuevo2', '9999');
     enviar('form-cambiar-pin');
-    await esperarTexto('debe tener 4 dígitos y coincidir');
+    await esperarTexto('debe tener de 6 a 8 dígitos y coincidir');
     campo('form-cambiar-pin', 'actual', PIN);
-    campo('form-cambiar-pin', 'nuevo', '1357');
-    campo('form-cambiar-pin', 'nuevo2', '1357');
+    campo('form-cambiar-pin', 'nuevo', '135790');
+    campo('form-cambiar-pin', 'nuevo2', '135790');
     enviar('form-cambiar-pin');
     await esperarTexto('PIN cambiado');
-    const pinNuevo = '1357';
+    const pinNuevo = '135790';
     // Exportar: cancelar, PIN mal, PIN bien descarga.
     clic('[data-exportar="perfil-1"]');
     expect(texto()).toContain('Exportar a Nova');
@@ -620,9 +620,9 @@ describe('aplicación DOM: panel de adulto', () => {
     campo('form-recuperar', 'clave', CLAVE.toLowerCase());
     enviar('form-recuperar');
     await esperarTexto('Crea un PIN nuevo');
-    await enviarPin('form-pin-nuevo', '1357', '9999');
-    await esperarTexto('debe tener 4 dígitos y coincidir');
-    await enviarPin('form-pin-nuevo', '1357', '1357');
+    await enviarPin('form-pin-nuevo', '135790', '9999');
+    await esperarTexto('debe tener de 6 a 8 dígitos y coincidir');
+    await enviarPin('form-pin-nuevo', '135790', '135790');
     await esperarTexto('Clave de recuperación');
     const casilla = raiz.querySelector<HTMLInputElement>('#clave-guardada')!;
     casilla.checked = true;

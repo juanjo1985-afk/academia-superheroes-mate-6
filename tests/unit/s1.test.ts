@@ -6,7 +6,9 @@ import {
   estadoBloqueo,
   generarClaveRecuperacion,
   normalizarClave,
+  pinAlumnoValido,
   pinValido,
+  pinVerificableAdulto,
   registrarFallo,
   type ConfigAdulto,
 } from '../../src/dominio/seguridad';
@@ -42,10 +44,16 @@ describe('S1 perfiles y avatar', () => {
 });
 
 describe('S1 PIN y recuperación', () => {
-  it('acepta solo PIN de 4 dígitos', () => {
-    expect(pinValido('1234')).toBe(true);
-    expect(pinValido('123')).toBe(false);
-    expect(pinValido('12a4')).toBe(false);
+  it('PIN adulto nuevo de 6 a 8 dígitos; antiguo de 4 verificable para migrar', () => {
+    expect(pinValido('123456')).toBe(true);
+    expect(pinValido('12345678')).toBe(true);
+    expect(pinValido('1234')).toBe(false);
+    expect(pinValido('123456789')).toBe(false);
+    expect(pinValido('12a456')).toBe(false);
+    expect(pinVerificableAdulto('1234')).toBe(true);
+    expect(pinVerificableAdulto('123')).toBe(false);
+    expect(pinAlumnoValido('1234')).toBe(true);
+    expect(pinAlumnoValido('123456')).toBe(false);
   });
   it('guarda verificador PBKDF2 y comprueba sin guardar el secreto', async () => {
     const verificador = await crearVerificador('2468');

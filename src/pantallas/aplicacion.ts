@@ -28,7 +28,7 @@ import {
 } from '../datos/indexeddb';
 import type { AvatarPerfil, BaseAvatar, IdHeroe, IdVillano, IdZona, PerfilAlumno, TonoPiel } from '../dominio/modelo';
 import { ZONAS, abrirZona, estadoTema, progresoZona, siguienteTema, zonaAbierta, zonaPorId } from '../dominio/zonas';
-import { GLOSARIO, buscarGlosario } from '../dominio/glosario';
+import { GLOSARIO, buscarGlosario, terminosDeTema } from '../dominio/glosario';
 import { NOTA_EXPLICACIONES, explicacionDeTema } from '../dominio/explicaciones';
 import { MAX_PERFILES, PEINADOS, TRAJES, crearPerfil, normalizarAlias, reiniciarProgreso, validarAlias, validarAvatar } from '../dominio/perfiles';
 import { LIMITE_IMPORTACION_BYTES, aliasSugerido, analizarImportacion, crearExportacionPerfil, nombreArchivoExportacion, prepararImportacion, type ModoImportacion, type VistaPreviaImportacion } from '../dominio/intercambio';
@@ -39,7 +39,9 @@ import {
   estadoBloqueo,
   generarClaveRecuperacion,
   normalizarClave,
-  pinValido,
+  pinAdultoValido,
+  pinAlumnoValido,
+  pinVerificableAdulto,
   registrarAcierto,
   registrarFallo,
   type ConfigAdulto,
@@ -164,14 +166,42 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       ${estado.activoId ? `<button type="button" data-nav="progreso" ${estado.vista === 'progreso' ? 'aria-current="page"' : ''}>Mi progreso</button><button type="button" data-nav="mapa" ${['mapa','zona','tema','reto','resultado'].includes(estado.vista) ? 'aria-current="page"' : ''}>Mapa</button><button type="button" data-nav="equipo" ${estado.vista === 'equipo' ? 'aria-current="page"' : ''}>Equipo</button><button type="button" data-nav="repaso" ${['repaso','repaso-reto','repaso-resultado'].includes(estado.vista) ? 'aria-current="page"' : ''}>Repaso</button><button type="button" data-nav="villanos" ${['villanos','villano','combate','combate-resultado'].includes(estado.vista) ? 'aria-current="page"' : ''}>Villanos</button><button type="button" data-nav="omega" ${['omega','omega-combate','omega-resultado'].includes(estado.vista) ? 'aria-current="page"' : ''}>Omega</button>` : ''}
       <button type="button" data-nav="glosario" ${estado.vista === 'glosario' ? 'aria-current="page"' : ''}>Glosario</button>
       <button type="button" data-nav="ajustes" ${estado.vista === 'ajustes' ? 'aria-current="page"' : ''}>Ajustes</button>
-      <button type="button" data-nav="panel">Panel de adulto</button>
-      <button type="button" data-nav="ruta" ${estado.vista === 'ruta' ? 'aria-current="page"' : ''}>Publicación</button>
-    </nav>`;
+      <button type="button" class="nav-discreto" data-nav="panel">Panel de adulto</button>
+      <button type="button" class="nav-discreto" data-nav="ruta" ${estado.vista === 'ruta' ? 'aria-current="page"' : ''}>Publicación</button>
+    </nav>
+    <p class="estas-aqui" aria-label="Estás aquí">Estás aquí: <strong>${esc(nombreVista())}</strong></p>`;
   }
 
   function avisos(): string {
     return `${estado.mensaje ? `<p class="resultado" role="status">${esc(estado.mensaje)}</p>` : ''}
       ${estado.error ? `<p class="error" role="alert">${esc(estado.error)}</p>` : ''}`;
+  }
+
+  function nombreVista(): string {
+    const nombres: Record<Vista, string> = { selector: 'Perfiles', editor: 'Crear o editar perfil', 'pin-inicial': 'PIN de adulto', clave: 'Clave de recuperación', pin: 'PIN de adulto', recuperar: 'Recuperar PIN', 'pin-nuevo': 'PIN nuevo', panel: 'Panel de adulto', mapa: 'Mapa', zona: 'Zona', tema: 'Tema', reto: 'Reto', resultado: 'Resultado', progreso: 'Mi progreso', equipo: 'Equipo', repaso: 'Repaso', 'repaso-reto': 'Repaso', 'repaso-resultado': 'Resultado del repaso', villanos: 'Villanos', villano: 'Villano', combate: 'Combate', 'combate-resultado': 'Resultado del combate', omega: 'Omega Prime', 'omega-combate': 'Combate final', 'omega-resultado': 'Resultado final', glosario: 'Glosario', ajustes: 'Ajustes', ruta: 'Publicación' };
+    return nombres[estado.vista];
+  }
+
+  function privacidadHtml(): string {
+    return `<article class="tarjeta"><h3>Privacidad local</h3>
+      <p>Responsable en casa o en el centro: la persona adulta que supervisa el uso. Finalidad: practicar matemáticas de 6.º con perfiles locales.</p>
+      <ul>
+        <li>Sin cuentas y sin servidor propio: perfiles, progreso, PIN y ajustes quedan <strong>solo en este dispositivo</strong> (IndexedDB del navegador).</li>
+        <li>No se ceden datos a terceros desde la app. Usa alias inventado, sin nombre real, apellidos ni colegio.</li>
+        <li>Borrar un perfil (panel de adulto, con PIN y doble confirmación) elimina su progreso de este dispositivo.</li>
+        <li>El JSON exportado va <strong>en claro, sin cifrar</strong> (decisión documentada): es un dato personal, guárdalo como tal y no lo compartas por canales inseguros. No contiene PIN, hash ni clave de recuperación.</li>
+        <li>El PIN de adulto nuevo tiene 6 a 8 dígitos; el antiguo de 4 sigue entrando para migrar, y conviene cambiarlo en el panel. El PIN opcional del alumno sigue en 4 dígitos: protege el perfil de miradas en casa, no es una barrera fuerte.</li>
+      </ul></article>`;
+  }
+
+  function creditosHtml(): string {
+    return `<article class="tarjeta"><h3>Créditos y derechos</h3>
+      <p>Código con licencia MIT. Contenido, textos e imágenes <strong>sin licenciar</strong> hasta cerrar derechos; no reutilizar fuera de esta práctica supervisada sin permiso.</p>
+      <ul>
+        <li>Imágenes S1-S8 aportadas por Juanjo e incrustadas en la app (avatar por capas, zonas, fondos, héroes, villanos, Omega Prime e insignia): procedencia y licencia por imagen pendientes de cerrar.</li>
+        <li>440 ejercicios, 54 explicaciones y glosario de 108 términos: NO_VALIDADO, pendientes de revisión docente.</li>
+        <li>Inventario por asset en el repositorio: <code>docs/inventario-assets.md</code>.</li>
+      </ul></article>`;
   }
 
   function controlesAjustes(): string {
@@ -184,7 +214,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
 
   function botonEscuchar(texto: string, etiqueta = 'Escuchar'): string {
     if (!estado.ajustes.lecturaVoz) return '';
-    return `<button type="button" data-escuchar="${esc(texto)}" aria-label="${esc(etiqueta)}">🔊 ${esc(etiqueta)}</button>`;
+    return `<button type="button" data-escuchar="${esc(texto)}" aria-label="${esc(etiqueta)}"><span aria-hidden="true">🔊</span> ${esc(etiqueta)}</button>`;
   }
 
   function opcionesHtml(ejercicio: Ejercicio, resuelta: boolean): string {
@@ -209,6 +239,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
   function bloqueApoyo(ejercicio: Ejercicio, resuelta: boolean): string {
     const p = activo();
     return `<p class="formato-respuesta">💡 ${esc(formatoRespuesta(ejercicio))}</p>${apoyoVisualHtml(ejercicio)}
+      <details class="bloc"><summary>Palabras de este tema (glosario)</summary><dl>${terminosDeTema(ejercicio.codigoMat).map((g) => `<div><dt><strong>${esc(g.termino)}</strong></dt><dd>${esc(g.definicion)}</dd></div>`).join('') || '<p>Sin términos para este tema.</p>'}</dl><p class="nota">Glosario NO_VALIDADO, pendiente de revisión docente. Consultarlo no abandona la sesión ni cuesta corazones.</p></details>
       <details class="bloc"><summary>Bloc de notas (no se corrige)</summary><label class="campo">Escribe aquí tus cuentas<textarea rows="3" aria-label="Bloc de notas para cuentas"></textarea></label></details>
       ${!resuelta && p ? `<p><button type="button" data-ayuda-creditos>⚡ Ayuda extra con ${COSTE_AYUDA_CREDITOS} créditos (tienes ${p.economia.creditosEnergia})</button></p>` : ''}`;
   }
@@ -219,6 +250,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       <article class="tarjeta"><h3>Accesibilidad</h3>${controlesAjustes()}
       <p class="nota">Estos ajustes no necesitan PIN de adulto${p ? ` y se guardan en tu perfil (${esc(p.alias)}) y en este dispositivo` : ' y se guardan en este dispositivo'}. La lectura en voz alta usa la voz del navegador en castellano; el catalán sigue desactivado hasta revisión humana.</p>
       <p>${botonEscuchar('Hola. Así suena la lectura en voz alta de la Academia.', 'Probar la voz')}</p></article>
+      ${privacidadHtml()}
       ${p ? `<article class="tarjeta"><h3>Tu PIN de perfil (opcional)</h3>
       <p>${p.pinAlumno ? 'Tu perfil pide PIN al entrar. Puedes cambiarlo o quitarlo.' : 'Si pones un PIN, nadie podrá entrar en tu perfil sin él. Es opcional.'}</p>
       <form id="form-pin-propio" class="formulario-estrecho">
@@ -281,11 +313,13 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
   }
 
   function formularioPin(titulo: string, texto: string, id: string, boton: string, doble = false): string {
+    const crear = doble;
     return `<section aria-labelledby="titulo-vista"><p class="eyebrow">Zona de adulto</p>
       <h2 id="titulo-vista" tabindex="-1">${titulo}</h2><p class="intro">${texto}</p>${avisos()}
       <form id="${id}" class="formulario-estrecho">
-        <label class="campo">PIN de 4 dígitos<input name="pin" inputmode="numeric" autocomplete="off" pattern="[0-9]{4}" maxlength="4" required type="password" /></label>
-        ${doble ? '<label class="campo">Repite el PIN<input name="pin2" inputmode="numeric" autocomplete="off" pattern="[0-9]{4}" maxlength="4" required type="password" /></label>' : ''}
+        <label class="campo">${crear ? 'PIN de adulto de 6 a 8 dígitos' : 'PIN de adulto'}<input name="pin" inputmode="numeric" autocomplete="off" pattern="${crear ? '[0-9]{6,8}' : '[0-9]{4,8}'}" maxlength="8" required type="password" /></label>
+        ${crear ? '<p class="nota">Elige de 6 a 8 dígitos. Si tu PIN antiguo tenía 4, seguirá entrando hasta que lo cambies.</p>' : ''}
+        ${doble ? '<label class="campo">Repite el PIN<input name="pin2" inputmode="numeric" autocomplete="off" pattern="[0-9]{6,8}" maxlength="8" required type="password" /></label>' : ''}
         <button class="accion" type="submit">${boton}</button>
       </form>
       ${id === 'form-pin' ? '<p><button type="button" data-recuperar>He olvidado el PIN</button></p>' : ''}
@@ -341,9 +375,9 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
           ${controlesAjustes()}
           <p class="nota">Catalán: pendiente de revisión humana, no se activa en S1.</p></article>
         <article class="tarjeta"><h3>Seguridad</h3>
-          <form id="form-cambiar-pin"><label class="campo">PIN actual<input name="actual" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required /></label>
-          <label class="campo">PIN nuevo<input name="nuevo" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required /></label>
-          <label class="campo">Repite el PIN nuevo<input name="nuevo2" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required /></label>
+          <form id="form-cambiar-pin"><label class="campo">PIN actual<input name="actual" type="password" inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" required /></label>
+          <label class="campo">PIN nuevo de 6 a 8 dígitos<input name="nuevo" type="password" inputmode="numeric" pattern="[0-9]{6,8}" maxlength="8" required /></label>
+          <label class="campo">Repite el PIN nuevo<input name="nuevo2" type="password" inputmode="numeric" pattern="[0-9]{6,8}" maxlength="8" required /></label>
           <button class="accion" type="submit">Cambiar PIN</button></form></article>
         <article class="tarjeta"><h3>Importar un perfil JSON</h3>
           <p>${estado.perfiles.length} perfil(es) guardados en IndexedDB. Sin cuentas ni envío a servidor.</p>
@@ -354,11 +388,12 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
             </label>
             <p id="ayuda-importar" class="nota">Un solo perfil, máximo 5 MB. Primero verás una vista previa; todavía no se guardará nada.</p>
             <label class="campo">PIN de adulto para revisar la importación
-              <input name="pin" type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]{4}" maxlength="4" required />
+              <input name="pin" type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]{4,8}" maxlength="8" required />
             </label>
             <button class="accion" type="submit">Revisar archivo</button>
           </form></article>
       </div>
+      ${privacidadHtml()}${creditosHtml()}
       <p><button type="button" data-cerrar-sesion>Cerrar sesión de adulto</button></p></section>`;
   }
 
@@ -391,7 +426,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
         </label>
         <p id="ayuda-alias-importar" class="nota">Si añades y el alias ya existe, usa uno distinto. Si sustituyes, puedes conservar el mismo alias.</p>
         <label class="campo">PIN de adulto para confirmar la importación
-          <input name="pin" type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]{4}" maxlength="4" required />
+          <input name="pin" type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]{4,8}" maxlength="8" required />
         </label>
         <div class="acciones">
           <button class="accion" type="submit" ${sinHueco ? 'disabled' : ''}>Importar perfil</button>
@@ -458,7 +493,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
           ${abierta
             ? `<button class="accion" type="button" data-zona="${zona.id}">Entrar en ${esc(zona.nombre)}</button>`
             : `<p>Cuesta <strong>${zona.costeEstrellas} estrellas</strong>.${faltan > 0 ? ` Te faltan ${faltan}.` : ' Puedes abrirla ahora.'}</p>
-               <button class="accion" type="button" data-abrir-zona="${zona.id}" ${faltan > 0 ? 'disabled' : ''}>Abrir por ${zona.costeEstrellas} estrellas</button>`}
+               <button class="accion" type="button" data-abrir-zona="${zona.id}" ${faltan > 0 ? 'disabled aria-describedby="motivo-zona-' + zona.id + '"' : ''}>Abrir por ${zona.costeEstrellas} estrellas</button>${faltan > 0 ? `<small id="motivo-zona-${zona.id}">Deshabilitado: te faltan ${faltan} estrellas. Completa temas para ganarlas.</small>` : ''}`}
           ${(() => { const v = villanoDeZona(zona.id); const ev = estadoVillano(p, v.id); return `<p>Villano: <strong>${v.icono} ${esc(v.nombre)}</strong> · ${ev === 'ganado' ? '✓ Ganado' : ev === 'disponible' ? '⚔️ Disponible' : '🔒 Bloqueado hasta completar la zona'}</p>`; })()}
           <span class="sr-solo">Estado: ${estadoZona}</span>
         </div></article>`;
@@ -494,7 +529,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       return `<li class="tema ${estadoT}">
         <div><strong>${tema.codigo}</strong><span>${esc(tema.titulo)}</span><em>${etiqueta}</em></div>
         ${estadoT === 'bloqueado'
-          ? `<button type="button" disabled aria-label="${tema.codigo} bloqueado">Bloqueado</button>`
+          ? `<span><button type="button" disabled aria-label="${tema.codigo} bloqueado">Bloqueado</button> <small>Completa el tema anterior para abrirlo.</small></span>`
           : `<button class="accion" type="button" data-tema="${tema.codigo}">${estadoT === 'completado' ? 'Repasar' : 'Empezar'} ${tema.codigo}</button>`}
       </li>`;
     }).join('');
@@ -629,6 +664,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
         <button class="accion" type="button" data-nav="villanos">Ir a villanos</button></article>
         ${(() => { const eo = estadoOmega(p); const po = progresoOmega(p); return `<article class="tarjeta omega-tarjeta ${eo}"><h3>${OMEGA.icono} Omega Prime</h3>${imagenInsigniaOmega(p)}<p class="saldo">${eo === 'ganado' ? '✓ Ganado' : eo === 'disponible' ? '⚔️ Disponible' : '🔒 Bloqueado'}</p><p>${po.temasCompletados}/${po.temasTotal} temas · ${po.villanosGanados}/${po.villanosTotal} villanos · ${p.omega.combates} combates · mejor ${p.omega.mejorAciertos} de ${PREGUNTAS_OMEGA}${p.omega.insigniaOmega ? ' · Insignia Omega conseguida' : ''}</p><button class="accion" type="button" data-nav="omega">Ir a Omega Prime</button></article>`; })()}
       </div>
+      <article class="tarjeta"><h3>Tu aprendizaje</h3><p>${r.temasDominados > 0 ? `Ya dominas ${r.temasDominados} tema(s) al 80 % a primer intento. Dominar vale más que completar deprisa.` : 'Todavía no dominas ningún tema: dominado es completar con el 80 % a primer intento. Repasar errores es el camino.'}</p><p class="nota">Antes de repetir, piensa: ¿qué estrategia te funcionó y qué error quieres evitar? Repetir vale lo mismo que la primera vez.</p></article>
       <article class="tarjeta"><h3>Qué ve el adulto</h3>
       <p>En el panel de adulto se ven tu alias, avatar, temas completados y dominados, estrellas, créditos, corazones, héroe activo, villanos, Omega, errores pendientes e historial de movimientos. No se ven tus respuestas escritas una a una ni tu PIN de perfil. Todo queda en este dispositivo, sin cuentas.</p></article>
       <article class="tarjeta"><h3>Movimientos recientes</h3>
@@ -1048,6 +1084,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       </div>
       <h3>Ruta S0-S10</h3>
       <ol class="ruta">${filas.map(([c, n, e]) => `<li><strong>${c}</strong><span>${n}</span><em>${e}</em></li>`).join('')}</ol>
+      ${creditosHtml()}${privacidadHtml()}
       <p>Accesorios y personalizaciones siguen en standby.</p></section>`;
   }
 
@@ -1062,7 +1099,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
            <div class="acciones"><button type="button" data-sensible-cancelar>Cancelar</button>
            <button class="peligro" type="button" data-sensible-paso2>Entiendo, continuar</button></div>`
         : `<p>Segunda confirmación: introduce el PIN de adulto para ${tipo === 'borrar' ? 'borrar' : 'reiniciar'}.</p>${avisos()}
-           <form id="form-sensible"><label class="campo">PIN de adulto<input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required /></label>
+           <form id="form-sensible"><label class="campo">PIN de adulto<input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" required /></label>
            <div class="acciones"><button type="button" data-sensible-cancelar>Cancelar</button>
            <button class="peligro" type="submit">${tipo === 'borrar' ? 'Borrar definitivamente' : 'Reiniciar definitivamente'}</button></div></form>`}
     </div></div>`;
@@ -1101,10 +1138,10 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
     if (!perfil) return '';
     return `<div class="fondo-dialogo"><div class="dialogo" role="dialog" aria-modal="true" aria-labelledby="dialogo-titulo" aria-describedby="dialogo-descripcion">
       <h2 id="dialogo-titulo">Exportar a ${esc(perfil.alias)}</h2>
-      <p id="dialogo-descripcion">Se descargará un JSON con un solo perfil y su progreso. No contiene PIN, hash ni clave de recuperación. Guárdalo como un dato personal.</p>${avisos()}
+      <p id="dialogo-descripcion">Se descargará un JSON con un solo perfil y su progreso. No contiene PIN, hash ni clave de recuperación. Va en claro, sin cifrar: guárdalo como un dato personal.</p>${avisos()}
       <form id="form-exportar">
         <label class="campo">PIN de adulto para exportar
-          <input name="pin" type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]{4}" maxlength="4" required />
+          <input name="pin" type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]{4,8}" maxlength="8" required />
         </label>
         <div class="acciones"><button type="button" data-exportar-cancelar>Cancelar</button>
         <button class="accion" type="submit">Descargar JSON</button></div>
@@ -1212,7 +1249,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       estado.error = `Demasiados intentos. Espera ${bloqueo.segundos} segundos.`;
       return false;
     }
-    const ok = pinValido(pin) && (await comprobarVerificador(pin, estado.config.pin));
+    const ok = pinVerificableAdulto(pin) && (await comprobarVerificador(pin, estado.config.pin));
     estado.config = ok ? registrarAcierto(estado.config) : registrarFallo(estado.config);
     await guardarConfigAdulto(estado.config);
     if (!ok) {
@@ -1918,8 +1955,8 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       e.preventDefault();
       const datos = new FormData(formPinInicial);
       const pin = String(datos.get('pin') ?? '');
-      if (!pinValido(pin) || pin !== String(datos.get('pin2') ?? '')) {
-        return ir('pin-inicial', '', 'El PIN debe tener 4 dígitos y coincidir en los dos campos.');
+      if (!pinAdultoValido(pin) || pin !== String(datos.get('pin2') ?? '')) {
+        return ir('pin-inicial', '', 'El PIN de adulto debe tener de 6 a 8 dígitos y coincidir en los dos campos.');
       }
       if (!estado.pendientePrimerPerfil) return ir('selector', '', 'Falta el perfil pendiente.');
       const clave = generarClaveRecuperacion();
@@ -1984,8 +2021,8 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       if (!estado.config) return;
       const datos = new FormData(formPinNuevo);
       const pin = String(datos.get('pin') ?? '');
-      if (!pinValido(pin) || pin !== String(datos.get('pin2') ?? '')) {
-        return ir('pin-nuevo', '', 'El PIN debe tener 4 dígitos y coincidir en los dos campos.');
+      if (!pinAdultoValido(pin) || pin !== String(datos.get('pin2') ?? '')) {
+        return ir('pin-nuevo', '', 'El PIN de adulto debe tener de 6 a 8 dígitos y coincidir en los dos campos.');
       }
       const clave = generarClaveRecuperacion();
       estado.config = {
@@ -2008,7 +2045,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       e.preventDefault();
       const perfil = activo(); if (!perfil) return;
       const pin = String(new FormData(formPinPropio).get('pin') ?? '');
-      if (!pinValido(pin)) return ir('ajustes', '', 'Tu PIN debe tener 4 dígitos.');
+      if (!pinAlumnoValido(pin)) return ir('ajustes', '', 'Tu PIN debe tener 4 dígitos.');
       const actualizado = structuredClone(perfil);
       actualizado.pinAlumno = await crearVerificador(pin);
       actualizado.actualizadoEn = new Date().toISOString();
@@ -2055,8 +2092,8 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       const datos = new FormData(formCambiar);
       if (!(await comprobarPin(String(datos.get('actual') ?? '')))) return pintar();
       const nuevo = String(datos.get('nuevo') ?? '');
-      if (!pinValido(nuevo) || nuevo !== String(datos.get('nuevo2') ?? '')) {
-        return ir('panel', '', 'El PIN nuevo debe tener 4 dígitos y coincidir.');
+      if (!pinAdultoValido(nuevo) || nuevo !== String(datos.get('nuevo2') ?? '')) {
+        return ir('panel', '', 'El PIN nuevo debe tener de 6 a 8 dígitos y coincidir.');
       }
       estado.config = { ...estado.config, pin: await crearVerificador(nuevo), actualizadoEn: new Date().toISOString() };
       await guardarConfigAdulto(estado.config);

@@ -37,8 +37,8 @@ async function crearPrimerPerfil(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Crear perfil' }).click();
   await page.getByLabel('Alias inventado').fill('Nova');
   await page.getByRole('button', { name: 'Continuar' }).click();
-  await page.getByLabel('PIN de 4 dígitos', { exact: true }).fill('2468');
-  await page.getByLabel('Repite el PIN').fill('2468');
+  await page.getByLabel('PIN de adulto de 6 a 8 dígitos', { exact: true }).fill('246810');
+  await page.getByLabel('Repite el PIN').fill('246810');
   await page.getByRole('button', { name: 'Crear PIN' }).click();
   await page.getByLabel('La he guardado en un lugar seguro').check();
   await page.getByRole('button', { name: 'Terminar' }).click();

@@ -302,3 +302,25 @@ body.modo-simple .nav [data-nav="panel"], body.modo-simple .nav [data-nav="ruta"
 .tabla-apoyo { border-collapse: collapse; }
 .tabla-apoyo th, .tabla-apoyo td { border: 1px solid #94a3b8; padding: .35rem .6rem; }
 .bloc textarea { width: 100%; }
+
+/* Seguridad+P2/P3: selección no solo por color, contraste real, texto, nav adulto */
+.chips input:checked + span, .chips-columna input:checked + span { border-width:4px; }
+.chips input:checked + span::before, .chips-columna input:checked + span::before { content:"✓ " / ""; font-weight:900; }
+.nav button[aria-current="page"] { text-decoration:underline; text-underline-offset:4px; }
+.nav button[aria-current="page"]::before { content:"✓ " / ""; }
+.nav-adulto { display:inline-block; }
+.nav-adulto summary { min-height:48px; display:inline-flex; align-items:center; border:2px dashed var(--azul); border-radius:999px; padding:.65rem 1rem; font-weight:800; color:var(--azul); background:#fff; cursor:pointer; }
+.nav-adulto button { margin:.3rem .3rem 0 0; }
+body.modo-simple .nav-discreto { display:none; }
+.nav-discreto { border-style:dashed !important; font-size:.92em; opacity:.92; }
+.estas-aqui { margin:.25rem 0 .75rem; color:var(--texto-suave); font-weight:700; }
+body.contraste-alto { background:#fff !important; background-image:none !important; }
+body.contraste-alto .reto-vista, body.contraste-alto .repaso-vista, body.contraste-alto .villanos-vista,
+body.contraste-alto .omega-vista, body.contraste-alto .progreso-vista, body.contraste-alto .mapa-vista,
+body.contraste-alto .equipo-vista { background-image:none !important; background:#fff; }
+body.contraste-alto .contenido, body.contraste-alto .tarjeta { background:#fff; border-color:#000; }
+body.texto-grande { font-size:125%; line-height:1.7; letter-spacing:.01em; }
+body.texto-grande .contenido { max-width:62rem; margin-inline:auto; }
+button:disabled { opacity:.65; }
+@media (prefers-contrast: more) { :root { --texto:#000; --texto-suave:#1f2937; --borde:#334155; } }
+@media (max-width:760px) { .heroe-imagen, .villano-imagen { height:220px; } .omega-imagen { height:260px; } }

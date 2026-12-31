@@ -26,3 +26,20 @@ La API QA solo se carga con `VITE_QA=1`. El build de producción se verifica aut
 ## Artefactos CI
 
 Sin datos reales. Revisar trazas y capturas antes de compartirlas. Retención corta y acceso limitado al repo privado.
+
+## Sprint Seguridad+P2/P3 (31 dic 2026)
+
+- PIN de adulto nuevo de 6 a 8 dígitos al crear, recuperar o cambiar
+  (decisión de Juanjo). La verificación acepta de 4 a 8 dígitos: el PIN
+  antiguo de 4 sigue entrando para migrar sin bloquear; residual: hasta
+  cambiarlo, su espacio sigue siendo de 10.000 combinaciones con bloqueo
+  tras 5 fallos. Se recomienda cambiarlo en el panel.
+- PIN opcional del alumno de 4 dígitos: residual aceptado por fricción
+  baja; protege de miradas en casa, no es barrera fuerte. Nunca se exporta.
+- Exportación JSON en claro por decisión expresa de Juanjo («Lo
+  documentado»): sin cifrar, con aviso al exportar y en la privacidad de
+  la app. Quien obtenga el archivo puede leer alias y progreso; guardarlo
+  como dato personal. Cifrar con el PIN de 4 dígitos habría dado falsa
+  seguridad; si se cifra en el futuro, con frase de paso.
+- Privacidad formal visible en Ajustes, panel y Publicación; inventario
+  por asset en `docs/inventario-assets.md`.

@@ -64,8 +64,8 @@ async function crearPrimerPerfil(page: Page): Promise<string> {
   await page.getByRole('button', { name: 'Crear perfil' }).click();
   await page.getByLabel('Alias inventado').fill('Nova');
   await page.getByRole('button', { name: 'Continuar' }).click();
-  await page.getByLabel('PIN de 4 dígitos', { exact: true }).fill('2468');
-  await page.getByLabel('Repite el PIN').fill('2468');
+  await page.getByLabel('PIN de adulto de 6 a 8 dígitos', { exact: true }).fill('246810');
+  await page.getByLabel('Repite el PIN').fill('246810');
   await page.getByRole('button', { name: 'Crear PIN' }).click();
   await expect(page.getByRole('heading', { name: 'Clave de recuperación' })).toBeVisible();
   const clave = (await page.locator('.clave').textContent())?.trim() ?? '';
@@ -209,21 +209,21 @@ test('completo: acceso, glosario, publicación y panel de adulto', async ({ page
   await page.getByRole('button', { name: 'Exportar JSON de Nova' }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await pantalla(page, 'diálogo exportar');
-  await page.getByLabel('PIN de adulto para exportar').fill('2468');
+  await page.getByLabel('PIN de adulto para exportar').fill('246810');
   const descargaPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Descargar JSON' }).click();
   const ruta = await (await descargaPromise).path();
   if (!ruta) throw new Error('Sin descarga de exportación');
   await page.getByLabel('Archivo JSON del perfil').setInputFiles(ruta);
-  await page.getByLabel('PIN de adulto para revisar la importación').fill('2468');
+  await page.getByLabel('PIN de adulto para revisar la importación').fill('246810');
   await page.getByRole('button', { name: 'Revisar archivo' }).click();
   await expect(page.getByRole('heading', { name: 'Vista previa de importación' })).toBeVisible();
   await pantalla(page, 'vista previa importación');
   await page.getByRole('button', { name: 'Cancelar importación' }).click();
   await page.getByLabel('Archivo JSON del perfil').setInputFiles({
-    name: 'malo.json', mimeType: 'application/json', buffer: Buffer.from('{"pin":"2468"}'),
+    name: 'malo.json', mimeType: 'application/json', buffer: Buffer.from('{"pin":"246810"}'),
   });
-  await page.getByLabel('PIN de adulto para revisar la importación').fill('2468');
+  await page.getByLabel('PIN de adulto para revisar la importación').fill('246810');
   await page.getByRole('button', { name: 'Revisar archivo' }).click();
   await expect(page.getByRole('alert').filter({ hasText: 'No se ha importado nada' })).toBeVisible();
   await pantalla(page, 'importación rechazada');
@@ -246,8 +246,8 @@ test('completo: acceso, glosario, publicación y panel de adulto', async ({ page
   await page.getByRole('button', { name: 'Comprobar clave' }).click();
   await expect(page.getByRole('heading', { name: 'Crea un PIN nuevo' })).toBeVisible();
   await pantalla(page, 'PIN nuevo');
-  await page.getByLabel('PIN de 4 dígitos', { exact: true }).fill('1357');
-  await page.getByLabel('Repite el PIN').fill('1357');
+  await page.getByLabel('PIN de adulto de 6 a 8 dígitos', { exact: true }).fill('135790');
+  await page.getByLabel('Repite el PIN').fill('135790');
   await page.getByRole('button', { name: 'Guardar PIN nuevo' }).click();
   await expect(page.getByRole('heading', { name: 'Clave de recuperación' })).toBeVisible();
   await pantalla(page, 'clave nueva');
