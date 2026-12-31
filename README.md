@@ -36,12 +36,12 @@ Eso ejecuta tipos, pruebas unitarias, build de producción y E2E de perfiles, PI
 - `contenido/`: banco bruto **no validado**, separado del código.
 - `docs/`: decisiones, trazabilidad, riesgos, seguridad, UX y cierre S0.
 - `tests/unit/`: dominio, IndexedDB simulado, conteos de contenido y flujos DOM completos de la aplicación (jsdom).
-- `tests/e2e/`: arranque, teclado, movimiento reducido, persistencia y suite completa en 3 dispositivos emulados (Huawei Mate 8, iPhone 14 WebKit, Samsung Tab 10): 30 pruebas por dispositivo, 332 ejercicios de tema + 108 de refuerzo respondidos uno a uno, 54 explicaciones, glosario de 108 términos y axe WCAG 2.2 AA. Ver `docs/glosario-y-playwright-completo.md`.
+- `tests/e2e/`: arranque, teclado, movimiento reducido, persistencia y suite completa en 3 dispositivos emulados (Huawei Mate 8, iPhone 14 WebKit, Samsung Tab 10): 30 pruebas por dispositivo, 332 ejercicios de tema + 108 de refuerzo respondidos uno a uno, 54 explicaciones, glosario de 108 términos y axe WCAG 2.2 AA. Ver `docs/glosario-y-playwright-completo.md`. `tests/e2e/errores-ayudas.spec.ts` agota los 440 ejercicios con 3 fallos forzados comprobando la ayuda progresiva exacta (1.320 errores, 2.640 ayudas) en Huawei Mate 8; ver `docs/errores-ayudas-mate8.md`.
 - Glosario buscable por zona y tema (108 términos, 2 por tema MAT-01..MAT-54), marcado **NO_VALIDADO**.
 
 ## Cobertura
 
-`npm run coverage` mide Vitest sobre `src/**/*.ts` (fuera solo `src/activos/**`, imágenes en base64, y `src/vite-env.d.ts`) con umbral de **80 % de líneas**. Al subirla el 31 dic 2026: 94,31 % líneas, 88,89 % sentencias, 94,74 % funciones y 78,30 % ramas, con 126 pruebas unitarias/DOM. La interfaz se prueba en jsdom recorriendo perfiles, PIN, reto, repaso, equipo, villanos, Omega y panel de adulto; Playwright cubre además el navegador real.
+`npm run coverage` mide Vitest sobre `src/**/*.ts` (fuera solo `src/activos/**`, imágenes en base64, y `src/vite-env.d.ts`) con umbral de **80 % de líneas**. Al subirla el 31 dic 2026: 94,25 % líneas, 88,85 % sentencias, 94,74 % funciones y 78,24 % ramas, con 126 pruebas unitarias/DOM. La interfaz se prueba en jsdom recorriendo perfiles, PIN, reto, repaso, equipo, villanos, Omega y panel de adulto; Playwright cubre además el navegador real.
 
 ## Licencia y contenido
 

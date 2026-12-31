@@ -503,7 +503,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       <form id="form-reto">${opciones}
       ${resuelta ? '' : '<button class="accion" type="submit">Comprobar respuesta</button>'}</form>
       ${estado.sesion.feedback ? `<div class="${estado.sesion.feedbackOk ? 'resultado' : 'error'}" role="${estado.sesion.feedbackOk ? 'status' : 'alert'}">${estado.sesion.feedbackOk ? imagenResultado('acierto') : imagenResultado('fallo')}<p>${esc(estado.sesion.feedback)}</p></div>` : ''}
-      ${ayudas.length && !resuelta ? `<div class="ayudas"><h4>Ayudas${heroeActivo(p)?.id === 'nebula' ? ' (con pista extra de Nébula)' : ''}</h4><ol>${ayudas.map((a) => `<li>${esc(a)}</li>`).join('')}</ol></div>` : ''}
+      ${ayudas.length && (!resuelta || estado.sesion.mostrarSolucion) ? `<div class="ayudas"><h4>Ayudas${heroeActivo(p)?.id === 'nebula' ? ' (con pista extra de Nébula)' : ''}</h4><ol>${ayudas.map((a) => `<li>${esc(a)}</li>`).join('')}</ol></div>` : ''}
       ${estado.sesion.mostrarSolucion ? `<p class="resultado">Respuesta correcta: <strong>${esc(ejercicio.respuesta)}</strong></p>` : ''}
       ${resuelta ? `<p><button class="accion" type="button" data-siguiente>${p.corazones.actuales === 0 ? 'Ir al repaso' : estado.sesion.indice + 1 >= ejercicios.length ? 'Ver resultado' : 'Siguiente pregunta'}</button></p>` : ''}
       </article>
@@ -603,7 +603,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       <form id="form-repaso">${opciones}
       ${resuelta ? '' : '<button class="accion" type="submit">Comprobar respuesta</button>'}</form>
       ${estado.repaso.feedback ? `<div class="${estado.repaso.feedbackOk ? 'resultado' : 'error'}" role="${estado.repaso.feedbackOk ? 'status' : 'alert'}">${estado.repaso.feedbackOk ? imagenResultado('acierto') : imagenResultado('fallo')}<p>${esc(estado.repaso.feedback)}</p></div>` : ''}
-      ${ayudas.length && !resuelta ? `<div class="ayudas"><h4>Ayudas${heroeActivo(p)?.id === 'nebula' ? ' (con pista extra de Nébula)' : ''}</h4><ol>${ayudas.map((a) => `<li>${esc(a)}</li>`).join('')}</ol></div>` : ''}
+      ${ayudas.length && (!resuelta || estado.repaso.mostrarSolucion) ? `<div class="ayudas"><h4>Ayudas${heroeActivo(p)?.id === 'nebula' ? ' (con pista extra de Nébula)' : ''}</h4><ol>${ayudas.map((a) => `<li>${esc(a)}</li>`).join('')}</ol></div>` : ''}
       ${estado.repaso.mostrarSolucion ? `<p class="resultado">Respuesta correcta: <strong>${esc(ejercicio.respuesta)}</strong></p>` : ''}
       ${resuelta ? `<p><button class="accion" type="button" data-siguiente-repaso>${estado.repaso.indice + 1 >= estado.repaso.ejercicios.length ? 'Ver resultado del repaso' : 'Siguiente pregunta'}</button></p>` : ''}
       </article>
@@ -772,7 +772,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       <form id="form-combate">${opciones}
       ${resuelta ? '' : '<button class="accion" type="submit">Comprobar respuesta</button>'}</form>
       ${estado.combate.feedback ? `<div class="${estado.combate.feedbackOk ? 'resultado' : 'error'}" role="${estado.combate.feedbackOk ? 'status' : 'alert'}">${estado.combate.feedbackOk ? imagenResultado('acierto') : imagenResultado('fallo')}<p>${esc(estado.combate.feedback)}</p></div>` : ''}
-      ${ayudas.length && !resuelta ? `<div class="ayudas"><h4>Ayudas${heroeActivo(p)?.id === 'nebula' ? ' (con pista extra de Nébula)' : ''}</h4><ol>${ayudas.map((a) => `<li>${esc(a)}</li>`).join('')}</ol></div>` : ''}
+      ${ayudas.length && (!resuelta || estado.combate.mostrarSolucion) ? `<div class="ayudas"><h4>Ayudas${heroeActivo(p)?.id === 'nebula' ? ' (con pista extra de Nébula)' : ''}</h4><ol>${ayudas.map((a) => `<li>${esc(a)}</li>`).join('')}</ol></div>` : ''}
       ${estado.combate.mostrarSolucion ? `<p class="resultado">Respuesta correcta: <strong>${esc(ejercicio.respuesta)}</strong></p>` : ''}
       ${resuelta ? `<p><button class="accion" type="button" data-siguiente-combate>${p.corazones.actuales === 0 ? 'Ir al repaso' : estado.combate.indice + 1 >= estado.combate.ejercicios.length ? 'Ver resultado del combate' : 'Siguiente pregunta'}</button></p>` : ''}
       </article>
@@ -868,7 +868,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       <form id="form-omega">${opciones}
       ${resuelta ? '' : '<button class="accion" type="submit">Comprobar respuesta</button>'}</form>
       ${estado.omegaCombate.feedback ? `<div class="${estado.omegaCombate.feedbackOk ? 'resultado' : 'error'}" role="${estado.omegaCombate.feedbackOk ? 'status' : 'alert'}">${estado.omegaCombate.feedbackOk ? imagenResultado('acierto') : imagenResultado('fallo')}<p>${esc(estado.omegaCombate.feedback)}</p></div>` : ''}
-      ${ayudas.length && !resuelta ? `<div class="ayudas"><h4>Ayudas${heroeActivo(p)?.id === 'nebula' ? ' (con pista extra de Nébula)' : ''}</h4><ol>${ayudas.map((a) => `<li>${esc(a)}</li>`).join('')}</ol></div>` : ''}
+      ${ayudas.length && (!resuelta || estado.omegaCombate.mostrarSolucion) ? `<div class="ayudas"><h4>Ayudas${heroeActivo(p)?.id === 'nebula' ? ' (con pista extra de Nébula)' : ''}</h4><ol>${ayudas.map((a) => `<li>${esc(a)}</li>`).join('')}</ol></div>` : ''}
       ${estado.omegaCombate.mostrarSolucion ? `<p class="resultado">Respuesta correcta: <strong>${esc(ejercicio.respuesta)}</strong></p>` : ''}
       ${resuelta ? `<p><button class="accion" type="button" data-siguiente-omega>${p.corazones.actuales === 0 ? 'Ir al repaso' : estado.omegaCombate.indice + 1 >= estado.omegaCombate.ejercicios.length ? 'Ver resultado del combate final' : 'Siguiente pregunta'}</button></p>` : ''}
       </article>
