@@ -1,6 +1,6 @@
 # Imágenes S8 — Omega Prime
 
-Pendientes de Juanjo: 2 de S8 (fondos Omega). Omega Prime e insignia integrados el 31-12-2026.
+Pendientes: 0. Omega Prime, insignia y fondos Omega integrados el 31-12-2026; imágenes completas.
 S1-S5 completos; Voltix, Fractia, fondo equipo escritorio y Caos
 Numérico integrados el 31-12-2026.
 
@@ -12,6 +12,4 @@ Numérico integrados el 31-12-2026.
 | fondo-omega-movil.webp | 1080×1920 | Versión vertical |
 
 Sin mascota holográfica, por decisión de Juanjo del 31-12-2026.
-Registro en `src/activos/imagenes-s8.ts` con fallback por código mientras
-`src` sea null; al entregarlas se convierten a WebP y se incrustan igual
-que S2-S7.
+Registro en `src/activos/imagenes-s8.ts`; convertidas a WebP e incrustadas igual que S2-S7.

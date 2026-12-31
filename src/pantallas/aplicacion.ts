@@ -959,7 +959,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
         <article class="tarjeta"><p class="estado">NO_VALIDADO</p><h3>Banco sin validar</h3><p>Ejercicios y explicaciones sin validación docente. Práctica supervisada, no material oficial cerrado.</p></article>
         <article class="tarjeta"><p class="estado">Privacidad local</p><h3>Sin cuentas</h3><p>Perfiles, PIN y progreso solo en este dispositivo. Alias inventado, sin datos personales.</p></article>
         <article class="tarjeta"><p class="estado">Idioma</p><h3>Castellano activo</h3><p>Catalán desactivado hasta revisión humana; no se ofrece selector catalán en esta publicación.</p></article>
-        <article class="tarjeta"><p class="estado">Imágenes</p><h3>2 pendientes</h3><p>S8 con fallback por código hasta que lleguen las imágenes finales.</p></article>
+        <article class="tarjeta"><p class="estado">Imágenes</p><h3>Completas</h3><p>S1-S8 integradas, incluidos Omega Prime, insignia y fondos Omega.</p></article>
         <article class="tarjeta"><p class="estado">Responsable</p><h3>Juanjo</h3><p>Publicación firmada por Juanjo como responsable, sin revisión externa.</p></article>
         <article class="tarjeta"><p class="estado">Licencia</p><h3>MIT solo código</h3><p>Contenido, textos e imágenes no están bajo MIT hasta cerrar derechos.</p></article>
       </div>

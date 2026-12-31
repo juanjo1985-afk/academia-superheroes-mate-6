@@ -27,11 +27,11 @@ function completarTodo(perfil: PerfilAlumno): PerfilAlumno {
 }
 
 describe('S8 Omega Prime', () => {
-  it('imágenes placeholder con tamaños objetivo', () => {
+  it('imágenes S8 integradas con tamaños objetivo', () => {
     expect(IMAGEN_OMEGA).toMatchObject({ archivo: 'omega-prime.webp', ancho: 1024, alto: 1536 }); expect(IMAGEN_OMEGA.src).toMatch(/^data:image\/webp;base64,/);
     expect(IMAGEN_INSIGNIA_OMEGA).toMatchObject({ archivo: 'insignia-omega.webp', ancho: 800, alto: 800 }); expect(IMAGEN_INSIGNIA_OMEGA.src).toMatch(/^data:image\/webp;base64,/);
-    expect(FONDO_OMEGA_ESCRITORIO).toMatchObject({ ancho: 1920, alto: 1080, src: null });
-    expect(FONDO_OMEGA_MOVIL).toMatchObject({ ancho: 1080, alto: 1920, src: null });
+    expect(FONDO_OMEGA_ESCRITORIO).toMatchObject({ archivo: 'fondo-omega-escritorio.webp', ancho: 1920, alto: 1080 }); expect(FONDO_OMEGA_ESCRITORIO.src).toMatch(/^data:image\/webp;base64,/);
+    expect(FONDO_OMEGA_MOVIL).toMatchObject({ archivo: 'fondo-omega-movil.webp', ancho: 1080, alto: 1920 }); expect(FONDO_OMEGA_MOVIL.src).toMatch(/^data:image\/webp;base64,/);
   });
 
   it('bloqueado hasta completar 54 temas y 6 villanos', () => {
