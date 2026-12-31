@@ -35,8 +35,12 @@ Eso ejecuta tipos, pruebas unitarias, build de producción y E2E de perfiles, PI
 - `src/qa/`: API QA solo para pruebas; no debe llegar a producción.
 - `contenido/`: banco bruto **no validado**, separado del código.
 - `docs/`: decisiones, trazabilidad, riesgos, seguridad, UX y cierre S0.
-- `tests/unit/`: contratos, IndexedDB simulado y conteos de contenido.
+- `tests/unit/`: dominio, IndexedDB simulado, conteos de contenido y flujos DOM completos de la aplicación (jsdom).
 - `tests/e2e/`: arranque, teclado, movimiento reducido y persistencia sintética tras recarga.
+
+## Cobertura
+
+`npm run coverage` mide Vitest sobre `src/**/*.ts` (fuera solo `src/activos/**`, imágenes en base64, y `src/vite-env.d.ts`) con umbral de **80 % de líneas**. Al subirla el 31 dic 2026: 94,51 % líneas, 88,96 % sentencias, 95,40 % funciones y 78,13 % ramas, con 123 pruebas unitarias/DOM. La interfaz se prueba en jsdom recorriendo perfiles, PIN, reto, repaso, equipo, villanos, Omega y panel de adulto; Playwright cubre además el navegador real.
 
 ## Licencia y contenido
 
