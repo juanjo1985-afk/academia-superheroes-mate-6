@@ -447,7 +447,7 @@ describe('aplicación DOM: zonas, equipo, villanos y Omega', () => {
     expect(texto()).toContain('Insignia Omega conseguida');
     clic('[data-nav="omega"]');
     expect(texto()).toContain('Repetir el combate final');
-  }, 30000);
+  });
 });
 
 describe('aplicación DOM: panel de adulto', () => {
@@ -565,7 +565,7 @@ describe('aplicación DOM: panel de adulto', () => {
     await esperarTexto('Introduce el PIN de adulto');
     clic('[data-cancelar]');
     await esperarTexto('Elige tu perfil');
-  }, 30000);
+  });
 
   it('editar, crear otro, reiniciar y borrar con doble confirmación', async () => {
     const p = perfilBase();

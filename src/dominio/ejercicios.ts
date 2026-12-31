@@ -44,7 +44,7 @@ export const EJERCICIOS: Ejercicio[] = [
  {
   "id": "EJ-MAT01-T05",
   "codigoMat": "MAT-01",
-  "enunciado": "Valor del 6 en 16.204,083..",
+  "enunciado": "Valor del 6 en 16.204,083.",
   "opciones": null,
   "respuesta": "6.000.",
   "pista": "localiza los millares; pista 2: compara 16.204 con 10.204."
@@ -52,7 +52,7 @@ export const EJERCICIOS: Ejercicio[] = [
  {
   "id": "EJ-MAT01-T06",
   "codigoMat": "MAT-01",
-  "enunciado": "Descompón 8.030,406..",
+  "enunciado": "Descompón 8.030,406.",
   "opciones": null,
   "respuesta": "8.000 + 30 + 0,4 + 0,006.",
   "pista": "anota las posiciones no nulas."
@@ -60,7 +60,7 @@ export const EJERCICIOS: Ejercicio[] = [
  {
   "id": "EJ-MAT01-T07",
   "codigoMat": "MAT-01",
-  "enunciado": "Ordena 2,305; 2,35; 2,053..",
+  "enunciado": "Ordena 2,305; 2,35; 2,053.",
   "opciones": null,
   "respuesta": "2,053 < 2,305 < 2,35.",
   "pista": "iguala a tres decimales: 2,305; 2,350; 2,053."
@@ -68,7 +68,7 @@ export const EJERCICIOS: Ejercicio[] = [
  {
   "id": "EJ-MAT01-T08",
   "codigoMat": "MAT-01",
-  "enunciado": "valor del 8 en 482.015.",
+  "enunciado": "Valor del 8 en 482.015.",
   "opciones": null,
   "respuesta": "80.000",
   "pista": null
@@ -76,7 +76,7 @@ export const EJERCICIOS: Ejercicio[] = [
  {
   "id": "EJ-MAT01-T09",
   "codigoMat": "MAT-01",
-  "enunciado": "descomponer 709.306.",
+  "enunciado": "Descomponer 709.306.",
   "opciones": null,
   "respuesta": "700.000 + 9.000 + 300 + 6",
   "pista": null
@@ -84,7 +84,7 @@ export const EJERCICIOS: Ejercicio[] = [
  {
   "id": "EJ-MAT01-T10",
   "codigoMat": "MAT-01",
-  "enunciado": "ordenar 90.099, 90.909 y 99.009.",
+  "enunciado": "Ordenar 90.099, 90.909 y 99.009.",
   "opciones": null,
   "respuesta": "90.099 < 90.909 < 99.009",
   "pista": null
@@ -124,7 +124,7 @@ export const EJERCICIOS: Ejercicio[] = [
  {
   "id": "EJ-MAT02-T05",
   "codigoMat": "MAT-02",
-  "enunciado": "Redondea 7,846 a centésimas..",
+  "enunciado": "Redondea 7,846 a centésimas.",
   "opciones": null,
   "respuesta": "7,85.",
   "pista": "observa la milésima (6)."
@@ -132,7 +132,7 @@ export const EJERCICIOS: Ejercicio[] = [
  {
   "id": "EJ-MAT02-T06",
   "codigoMat": "MAT-02",
-  "enunciado": "Redondea 3.475 a centenas..",
+  "enunciado": "Redondea 3.475 a centenas.",
   "opciones": null,
   "respuesta": "3.500.",
   "pista": "está entre 3.400 y 3.500; compara distancias."
@@ -140,7 +140,7 @@ export const EJERCICIOS: Ejercicio[] = [
  {
   "id": "EJ-MAT02-T07",
   "codigoMat": "MAT-02",
-  "enunciado": "Estima 49 × 21 con 50 × 20; calcula el resultado exacto y el error absoluto..",
+  "enunciado": "Estima 49 × 21 con 50 × 20; calcula el resultado exacto y el error absoluto.",
   "opciones": null,
   "respuesta": "estimación 1.000, exacto 1.029, error 29.",
   "pista": "error = |estimación − exacto|."
@@ -164,7 +164,7 @@ export const EJERCICIOS: Ejercicio[] = [
  {
   "id": "EJ-MAT02-T10",
   "codigoMat": "MAT-02",
-  "enunciado": "estima 198 × 49 y comprueba el orden de magnitud.",
+  "enunciado": "Estima 198 × 49 y comprueba el orden de magnitud.",
   "opciones": null,
   "respuesta": "200 × 50 ≈ 10.000 (exacto 9.702)",
   "pista": null
@@ -204,7 +204,7 @@ export const EJERCICIOS: Ejercicio[] = [
  {
   "id": "EJ-MAT03-T05",
   "codigoMat": "MAT-03",
-  "enunciado": "Convierte XXVII..",
+  "enunciado": "Convierte XXVII.",
   "opciones": null,
   "respuesta": "27.",
   "pista": "suma 10 + 10 + 5 + 1 + 1."
@@ -212,7 +212,7 @@ export const EJERCICIOS: Ejercicio[] = [
  {
   "id": "EJ-MAT03-T06",
   "codigoMat": "MAT-03",
-  "enunciado": "Escribe 146 en romano..",
+  "enunciado": "Escribe 146 en romano.",
   "opciones": null,
   "respuesta": "CXLVI.",
   "pista": "100 + 40 + 6."
@@ -220,7 +220,7 @@ export const EJERCICIOS: Ejercicio[] = [
  {
   "id": "EJ-MAT03-T07",
   "codigoMat": "MAT-03",
-  "enunciado": "Corrige IC para 99..",
+  "enunciado": "Corrige IC para 99.",
   "opciones": null,
   "respuesta": "XCIX.",
   "pista": "90 = XC y 9 = IX; I no puede restarse a C."
@@ -244,7 +244,7 @@ export const EJERCICIOS: Ejercicio[] = [
  {
   "id": "EJ-MAT03-T10",
   "codigoMat": "MAT-03",
-  "enunciado": "detectar el error en IL para 49.",
+  "enunciado": "Detectar el error en IL para 49.",
   "opciones": null,
   "respuesta": "49 se escribe XLIX, no IL",
   "pista": null
@@ -284,7 +284,7 @@ export const EJERCICIOS: Ejercicio[] = [
  {
   "id": "EJ-MAT04-T05",
   "codigoMat": "MAT-04",
-  "enunciado": "Ordena −6, +2, −1, 0..",
+  "enunciado": "Ordena −6, +2, −1, 0.",
   "opciones": null,
   "respuesta": "−6 < −1 < 0 < +2.",
   "pista": "recorre la recta de izquierda a derecha."
@@ -292,7 +292,7 @@ export const EJERCICIOS: Ejercicio[] = [
  {
   "id": "EJ-MAT04-T06",
   "codigoMat": "MAT-04",
-  "enunciado": "Temperatura de +4 °C a −3 °C: variación..",
+  "enunciado": "Temperatura de +4 °C a −3 °C: variación.",
   "opciones": null,
   "respuesta": "−7 °C.",
   "pista": "final − inicial = −3 − 4."
@@ -308,7 +308,7 @@ export const EJERCICIOS: Ejercicio[] = [
  {
   "id": "EJ-MAT04-T08",
   "codigoMat": "MAT-04",
-  "enunciado": "ordenar −7, 0, 3, −2.",
+  "enunciado": "Ordenar −7, 0, 3, −2.",
   "opciones": null,
   "respuesta": "−7 < −2 < 0 < 3",
   "pista": null
@@ -316,7 +316,7 @@ export const EJERCICIOS: Ejercicio[] = [
  {
   "id": "EJ-MAT04-T09",
   "codigoMat": "MAT-04",
-  "enunciado": "cambio de −3 a +5 °C.",
+  "enunciado": "Cambio de −3 a +5 °C.",
   "opciones": null,
   "respuesta": "+8 °C",
   "pista": null
@@ -324,7 +324,7 @@ export const EJERCICIOS: Ejercicio[] = [
  {
   "id": "EJ-MAT04-T10",
   "codigoMat": "MAT-04",
-  "enunciado": "ascensor de planta −2 a 6: ¿cuántas plantas sube?",
+  "enunciado": "Ascensor de planta −2 a 6: ¿cuántas plantas sube?",
   "opciones": null,
   "respuesta": "8 plantas",
   "pista": null
@@ -364,7 +364,7 @@ export const EJERCICIOS: Ejercicio[] = [
  {
   "id": "EJ-MAT05-T05",
   "codigoMat": "MAT-05",
-  "enunciado": "Calcula 18,7 + 6,85..",
+  "enunciado": "Calcula 18,7 + 6,85.",
   "opciones": null,
   "respuesta": "25,55.",
   "pista": "18,70 + 6,85."
@@ -372,7 +372,7 @@ export const EJERCICIOS: Ejercicio[] = [
  {
   "id": "EJ-MAT05-T06",
   "codigoMat": "MAT-05",
-  "enunciado": "Calcula 100 − 48,375..",
+  "enunciado": "Calcula 100 − 48,375.",
   "opciones": null,
   "respuesta": "51,625.",
   "pista": "escribe 100,000."
@@ -444,7 +444,7 @@ export const EJERCICIOS: Ejercicio[] = [
  {
   "id": "EJ-MAT06-T05",
   "codigoMat": "MAT-06",
-  "enunciado": "Calcula 16 × 7..",
+  "enunciado": "Calcula 16 × 7.",
   "opciones": null,
   "respuesta": "112.",
   "pista": "10 × 7 + 6 × 7."
@@ -452,7 +452,7 @@ export const EJERCICIOS: Ejercicio[] = [
  {
   "id": "EJ-MAT06-T06",
   "codigoMat": "MAT-06",
-  "enunciado": "Calcula 3,2 × 15..",
+  "enunciado": "Calcula 3,2 × 15.",
   "opciones": null,
   "respuesta": "48.",
   "pista": "3,2 × (10 + 5)."
@@ -460,7 +460,7 @@ export const EJERCICIOS: Ejercicio[] = [
  {
   "id": "EJ-MAT06-T07",
   "codigoMat": "MAT-06",
-  "enunciado": "Sin multiplicación larga, calcula 24 × 98..",
+  "enunciado": "Sin multiplicación larga, calcula 24 × 98.",
   "opciones": null,
   "respuesta": "24 × (100 − 2) = 2.352.",
   "pista": "resta dos grupos de 24 a 2.400."
@@ -524,7 +524,7 @@ export const EJERCICIOS: Ejercicio[] = [
  {
   "id": "EJ-MAT07-T05",
   "codigoMat": "MAT-07",
-  "enunciado": "Calcula 58 ÷ 7..",
+  "enunciado": "Calcula 58 ÷ 7.",
   "opciones": null,
   "respuesta": "cociente 8, resto 2.",
   "pista": "7 × 8 = 56."
@@ -604,7 +604,7 @@ export const EJERCICIOS: Ejercicio[] = [
  {
   "id": "EJ-MAT08-T05",
   "codigoMat": "MAT-08",
-  "enunciado": "Mentalmente 75 + 49..",
+  "enunciado": "Mentalmente 75 + 49.",
   "opciones": null,
   "respuesta": "124.",
   "pista": "75 + 50 − 1."
@@ -612,7 +612,7 @@ export const EJERCICIOS: Ejercicio[] = [
  {
   "id": "EJ-MAT08-T06",
   "codigoMat": "MAT-08",
-  "enunciado": "Mentalmente 25 × 16..",
+  "enunciado": "Mentalmente 25 × 16.",
   "opciones": null,
   "respuesta": "400.",
   "pista": "25 × 4 × 4."
@@ -620,7 +620,7 @@ export const EJERCICIOS: Ejercicio[] = [
  {
   "id": "EJ-MAT08-T07",
   "codigoMat": "MAT-08",
-  "enunciado": "Estima 79 × 31 como 80 × 30 y calcula error absoluto..",
+  "enunciado": "Estima 79 × 31 como 80 × 30 y calcula error absoluto.",
   "opciones": null,
   "respuesta": "2.400; exacto 2.449; error 49.",
   "pista": "79 × (30 + 1)."
@@ -644,7 +644,7 @@ export const EJERCICIOS: Ejercicio[] = [
  {
   "id": "EJ-MAT08-T10",
   "codigoMat": "MAT-08",
-  "enunciado": "estima 49×21 y comprueba 1.029.",
+  "enunciado": "Estima 49×21 y comprueba 1.029.",
   "opciones": null,
   "respuesta": "estimación 50×20=1.000, coherente con 1.029",
   "pista": null
@@ -652,7 +652,7 @@ export const EJERCICIOS: Ejercicio[] = [
  {
   "id": "EJ-MAT09-T01",
   "codigoMat": "MAT-09",
-  "enunciado": "Escribe los cinco primeros múltiplos positivos de 6..",
+  "enunciado": "Escribe los cinco primeros múltiplos positivos de 6.",
   "opciones": null,
   "respuesta": "6, 12, 18, 24, 30.",
   "pista": "suma 6 repetidamente."
@@ -660,7 +660,7 @@ export const EJERCICIOS: Ejercicio[] = [
  {
   "id": "EJ-MAT09-T02",
   "codigoMat": "MAT-09",
-  "enunciado": "Encuentra todos los divisores positivos de 24..",
+  "enunciado": "Encuentra todos los divisores positivos de 24.",
   "opciones": null,
   "respuesta": "1, 2, 3, 4, 6, 8, 12, 24.",
   "pista": "parejas de factores."
@@ -676,7 +676,7 @@ export const EJERCICIOS: Ejercicio[] = [
  {
   "id": "EJ-MAT09-T04",
   "codigoMat": "MAT-09",
-  "enunciado": "tres múltiplos de 7.",
+  "enunciado": "Tres múltiplos de 7.",
   "opciones": null,
   "respuesta": "7, 14, 21",
   "pista": null
@@ -684,7 +684,7 @@ export const EJERCICIOS: Ejercicio[] = [
  {
   "id": "EJ-MAT09-T05",
   "codigoMat": "MAT-09",
-  "enunciado": "divisores de 18.",
+  "enunciado": "Divisores de 18.",
   "opciones": null,
   "respuesta": "1,2,3,6,9,18",
   "pista": null
@@ -708,7 +708,7 @@ export const EJERCICIOS: Ejercicio[] = [
  {
   "id": "EJ-MAT10-T02",
   "codigoMat": "MAT-10",
-  "enunciado": "Calcula m.c.d.(36,48)..",
+  "enunciado": "Calcula m.c.d.(36,48).",
   "opciones": null,
   "respuesta": "12.",
   "pista": "divisores comunes o factorización."
@@ -732,7 +732,7 @@ export const EJERCICIOS: Ejercicio[] = [
  {
   "id": "EJ-MAT10-T05",
   "codigoMat": "MAT-10",
-  "enunciado": "m.c.d.(18,30).",
+  "enunciado": "M.c.d.(18,30).",
   "opciones": null,
   "respuesta": "6",
   "pista": null
@@ -740,7 +740,7 @@ export const EJERCICIOS: Ejercicio[] = [
  {
   "id": "EJ-MAT10-T06",
   "codigoMat": "MAT-10",
-  "enunciado": "autobuses cada 12 y 18 min, juntos a las 08:30: ¿próxima coincidencia?",
+  "enunciado": "Autobuses cada 12 y 18 min, juntos a las 08:30: ¿próxima coincidencia?",
   "opciones": null,
   "respuesta": "09:06",
   "pista": null
@@ -748,7 +748,7 @@ export const EJERCICIOS: Ejercicio[] = [
  {
   "id": "EJ-MAT11-T01",
   "codigoMat": "MAT-11",
-  "enunciado": "7 + 4 × 5..",
+  "enunciado": "7 + 4 × 5.",
   "opciones": null,
   "respuesta": "27.",
   "pista": "primero 4 × 5."
@@ -756,7 +756,7 @@ export const EJERCICIOS: Ejercicio[] = [
  {
   "id": "EJ-MAT11-T02",
   "codigoMat": "MAT-11",
-  "enunciado": "(18 − 6) ÷ 3 + 2²..",
+  "enunciado": "(18 − 6) ÷ 3 + 2².",
   "opciones": null,
   "respuesta": "8.",
   "pista": "paréntesis, potencia, división, suma."
@@ -764,7 +764,7 @@ export const EJERCICIOS: Ejercicio[] = [
  {
   "id": "EJ-MAT11-T03",
   "codigoMat": "MAT-11",
-  "enunciado": "36 ÷ 3 × 2 − 5..",
+  "enunciado": "36 ÷ 3 × 2 − 5.",
   "opciones": null,
   "respuesta": "19.",
   "pista": "36 ÷ 3 = 12; luego ×2."
@@ -788,7 +788,7 @@ export const EJERCICIOS: Ejercicio[] = [
  {
   "id": "EJ-MAT11-T06",
   "codigoMat": "MAT-11",
-  "enunciado": "comparar 24÷(3×2) y 24÷3×2.",
+  "enunciado": "Comparar 24÷(3×2) y 24÷3×2.",
   "opciones": null,
   "respuesta": "4 frente a 16",
   "pista": null
@@ -828,7 +828,7 @@ export const EJERCICIOS: Ejercicio[] = [
  {
   "id": "EJ-MAT12-T05",
   "codigoMat": "MAT-12",
-  "enunciado": "representa 7/4 como número mixto.",
+  "enunciado": "Representa 7/4 como número mixto.",
   "opciones": null,
   "respuesta": "1 3/4",
   "pista": null
@@ -836,7 +836,7 @@ export const EJERCICIOS: Ejercicio[] = [
  {
   "id": "EJ-MAT12-T06",
   "codigoMat": "MAT-12",
-  "enunciado": "tres pizzas para cuatro personas: ¿cuánto recibe cada una?",
+  "enunciado": "Tres pizzas para cuatro personas: ¿cuánto recibe cada una?",
   "opciones": null,
   "respuesta": "3/4 de pizza",
   "pista": null
@@ -868,7 +868,7 @@ export const EJERCICIOS: Ejercicio[] = [
  {
   "id": "EJ-MAT13-T04",
   "codigoMat": "MAT-13",
-  "enunciado": "completa 2/3 = ?/12.",
+  "enunciado": "Completa 2/3 = ?/12.",
   "opciones": null,
   "respuesta": "8/12",
   "pista": null
@@ -876,7 +876,7 @@ export const EJERCICIOS: Ejercicio[] = [
  {
   "id": "EJ-MAT13-T05",
   "codigoMat": "MAT-13",
-  "enunciado": "simplifica 18/24.",
+  "enunciado": "Simplifica 18/24.",
   "opciones": null,
   "respuesta": "3/4",
   "pista": null
@@ -916,7 +916,7 @@ export const EJERCICIOS: Ejercicio[] = [
  {
   "id": "EJ-MAT14-T04",
   "codigoMat": "MAT-14",
-  "enunciado": "ordena 1/4, 3/4 y 2/4.",
+  "enunciado": "Ordena 1/4, 3/4 y 2/4.",
   "opciones": null,
   "respuesta": "1/4<2/4<3/4",
   "pista": null
@@ -924,7 +924,7 @@ export const EJERCICIOS: Ejercicio[] = [
  {
   "id": "EJ-MAT14-T05",
   "codigoMat": "MAT-14",
-  "enunciado": "compara 5/6 y 7/9.",
+  "enunciado": "Compara 5/6 y 7/9.",
   "opciones": null,
   "respuesta": "5/6>7/9",
   "pista": null
@@ -980,7 +980,7 @@ export const EJERCICIOS: Ejercicio[] = [
  {
   "id": "EJ-MAT15-T06",
   "codigoMat": "MAT-15",
-  "enunciado": "una ruta recorre 2/5 por la mañana y 1/3 por la tarde: ¿qué parte queda?",
+  "enunciado": "Una ruta recorre 2/5 por la mañana y 1/3 por la tarde: ¿qué parte queda?",
   "opciones": null,
   "respuesta": "1-11/15=4/15",
   "pista": null
@@ -1028,7 +1028,7 @@ export const EJERCICIOS: Ejercicio[] = [
  {
   "id": "EJ-MAT16-T06",
   "codigoMat": "MAT-16",
-  "enunciado": "con 3 litros de zumo, ¿cuántos vasos de 3/4 L se llenan?",
+  "enunciado": "Con 3 litros de zumo, ¿cuántos vasos de 3/4 L se llenan?",
   "opciones": null,
   "respuesta": "4 vasos",
   "pista": null
@@ -1060,7 +1060,7 @@ export const EJERCICIOS: Ejercicio[] = [
  {
   "id": "EJ-MAT17-T04",
   "codigoMat": "MAT-17",
-  "enunciado": "ordena 2,07 y 2,7.",
+  "enunciado": "Ordena 2,07 y 2,7.",
   "opciones": null,
   "respuesta": "2,07<2,7",
   "pista": null
@@ -1108,7 +1108,7 @@ export const EJERCICIOS: Ejercicio[] = [
  {
   "id": "EJ-MAT18-T04",
   "codigoMat": "MAT-18",
-  "enunciado": "convierte 1/4 en decimal.",
+  "enunciado": "Convierte 1/4 en decimal.",
   "opciones": null,
   "respuesta": "0,25",
   "pista": null
@@ -1116,7 +1116,7 @@ export const EJERCICIOS: Ejercicio[] = [
  {
   "id": "EJ-MAT18-T05",
   "codigoMat": "MAT-18",
-  "enunciado": "convierte 0,375 a fracción irreducible.",
+  "enunciado": "Convierte 0,375 a fracción irreducible.",
   "opciones": null,
   "respuesta": "3/8",
   "pista": null
@@ -1124,7 +1124,7 @@ export const EJERCICIOS: Ejercicio[] = [
  {
   "id": "EJ-MAT18-T06",
   "codigoMat": "MAT-18",
-  "enunciado": "compara 0,65, 2/3 y 3/5 de una misma cantidad.",
+  "enunciado": "Compara 0,65, 2/3 y 3/5 de una misma cantidad.",
   "opciones": null,
   "respuesta": "2/3≈0,6667 > 0,65 > 3/5=0,6",
   "pista": null
@@ -1174,7 +1174,7 @@ export const EJERCICIOS: Ejercicio[] = [
   "codigoMat": "MAT-19",
   "enunciado": "Un taxi cobra 4 € fijos y 2 € por kilómetro. ¿Es proporcional directamente el precio a los kilómetros?",
   "opciones": null,
-  "respuesta": "No; el coste inicial de 4 € impide la proporcionalidad directa..",
+  "respuesta": "No; el coste inicial de 4 € impide la proporcionalidad directa.",
   "pista": null
  },
  {
@@ -1270,7 +1270,7 @@ export const EJERCICIOS: Ejercicio[] = [
   "codigoMat": "MAT-21",
   "enunciado": "Un producto de 100 € baja un 20 % y luego sube un 20 %. ¿Vuelve a costar 100 €?",
   "opciones": null,
-  "respuesta": "No, queda en 96 €..",
+  "respuesta": "No, queda en 96 €.",
   "pista": null
  },
  {
@@ -1366,7 +1366,7 @@ export const EJERCICIOS: Ejercicio[] = [
   "codigoMat": "MAT-23",
   "enunciado": "Oferta A: 2 L por 3,60 €; B: 1,5 L por 2,85 €. ¿Cuál tiene menor precio por litro?",
   "opciones": null,
-  "respuesta": "A: 1,80 €/L frente a B: 1,90 €/L..",
+  "respuesta": "A: 1,80 €/L frente a B: 1,90 €/L.",
   "pista": null
  },
  {
@@ -1750,7 +1750,7 @@ export const EJERCICIOS: Ejercicio[] = [
   "codigoMat": "MAT-31",
   "enunciado": "Un polígono tiene 8 lados iguales pero ángulos diferentes. ¿Es necesariamente regular?",
   "opciones": null,
-  "respuesta": "No: regular exige también ángulos iguales..",
+  "respuesta": "No: regular exige también ángulos iguales.",
   "pista": null
  },
  {
@@ -1846,7 +1846,7 @@ export const EJERCICIOS: Ejercicio[] = [
   "codigoMat": "MAT-33",
   "enunciado": "¿Un desarrollo de seis cuadrados en una fila puede formar un cubo sin superposición? Explica.",
   "opciones": null,
-  "respuesta": "No: una fila de seis cuadrados no es una red válida de cubo..",
+  "respuesta": "No: una fila de seis cuadrados no es una red válida de cubo.",
   "pista": null
  },
  {
@@ -1894,7 +1894,7 @@ export const EJERCICIOS: Ejercicio[] = [
   "codigoMat": "MAT-34",
   "enunciado": "¿Pueden dos rectas paralelas del plano cortarse? Razona.",
   "opciones": null,
-  "respuesta": "No, por definición en geometría euclidiana plana..",
+  "respuesta": "No, por definición en geometría euclidiana plana.",
   "pista": null
  },
  {
@@ -1942,7 +1942,7 @@ export const EJERCICIOS: Ejercicio[] = [
   "codigoMat": "MAT-35",
   "enunciado": "¿Son iguales (2,5) y (5,2)? Explica.",
   "opciones": null,
-  "respuesta": "No: el orden de las coordenadas importa..",
+  "respuesta": "No: el orden de las coordenadas importa.",
   "pista": null
  },
  {
@@ -2116,7 +2116,7 @@ export const EJERCICIOS: Ejercicio[] = [
  {
   "id": "EJ-MAT42-T01",
   "codigoMat": "MAT-42",
-  "enunciado": "x − 8 = 15.",
+  "enunciado": "Resuelve x − 8 = 15.",
   "opciones": null,
   "respuesta": "Solución razonada. x = 23",
   "pista": "Pista. Suma 8 a ambos lados."
@@ -2190,7 +2190,7 @@ export const EJERCICIOS: Ejercicio[] = [
   "codigoMat": "MAT-45",
   "enunciado": "En una clase de 24, se encuesta a 8. Identifica población y muestra.",
   "opciones": null,
-  "respuesta": "Solución. Población: 24; muestra: 8.",
+  "respuesta": "Población: 24; muestra: 8.",
   "pista": "Pista. Distingue el conjunto completo de quienes responden."
  },
  {
@@ -2198,7 +2198,7 @@ export const EJERCICIOS: Ejercicio[] = [
   "codigoMat": "MAT-45",
   "enunciado": "¿Por qué encuestar solo al equipo de fútbol sobre deportes favoritos puede sesgar?",
   "opciones": null,
-  "respuesta": "Solución. Porque excluye preferencias de quienes no pertenecen al equipo.",
+  "respuesta": "Porque excluye preferencias de quienes no pertenecen al equipo.",
   "pista": "Pista. ¿Todos tuvieron igual oportunidad de participar?"
  },
  {
@@ -2206,7 +2206,7 @@ export const EJERCICIOS: Ejercicio[] = [
   "codigoMat": "MAT-45",
   "enunciado": "Propón una selección menos sesgada de 10 alumnos entre 30.",
   "opciones": null,
-  "respuesta": "Solución. Numerar los 30 y extraer 10 números distintos al azar; explicar posibles límites.",
+  "respuesta": "Numerar los 30 y extraer 10 números distintos al azar; explicar posibles límites.",
   "pista": "Pista. Evita escoger solo voluntarios."
  },
  {
@@ -2219,7 +2219,7 @@ export const EJERCICIOS: Ejercicio[] = [
    "Solo quienes leen más",
    "Los cinco primeros de la lista de biblioteca"
   ],
-  "respuesta": "B) Alumnado elegido al azar de todas las clases de sexto",
+  "respuesta": "Alumnado elegido al azar de todas las clases de sexto",
   "pista": "Pista 1: Identifica población objetivo. Pista 2: Comprueba quién puede ser elegido. Pista 3: Descarta muestras limitadas a lectores habituales."
  },
  {
@@ -2232,7 +2232,7 @@ export const EJERCICIOS: Ejercicio[] = [
    "72 %",
    "90 %"
   ],
-  "respuesta": "B) 20 %",
+  "respuesta": "20 %",
   "pista": "Pista 1: Distingue respuestas de población. Pista 2: Divide 18 entre 90. Pista 3: Convierte 0,2 en porcentaje."
  },
  {
@@ -2245,7 +2245,7 @@ export const EJERCICIOS: Ejercicio[] = [
    "La muestra es siempre aleatoria",
    "Todas las respuestas son falsas"
   ],
-  "respuesta": "B) La selección puede favorecer al fútbol",
+  "respuesta": "La selección puede favorecer al fútbol",
   "pista": "Pista 1: ¿Quiénes no fueron preguntados? Pista 2: Compara muestra y población. Pista 3: Busca sesgo de selección."
  },
  {
@@ -2258,7 +2258,7 @@ export const EJERCICIOS: Ejercicio[] = [
    "5, 4 y 3",
    "3, 5 y 4"
   ],
-  "respuesta": "B) 4, 5 y 3",
+  "respuesta": "4, 5 y 3",
   "pista": "Pista 1: Cuenta toda la población. Pista 2: Calcula la fracción de cada clase. Pista 3: Comprueba que la muestra suma 12."
  },
  {
@@ -2271,7 +2271,7 @@ export const EJERCICIOS: Ejercicio[] = [
    "La encuesta es representativa porque todos respondieron",
    "Una muestra siempre representa a su población"
   ],
-  "respuesta": "B) La encuesta describe a los ciclistas consultados, pero no a toda la escuela",
+  "respuesta": "La encuesta describe a los ciclistas consultados, pero no a toda la escuela",
   "pista": null
  },
  {
@@ -2279,7 +2279,7 @@ export const EJERCICIOS: Ejercicio[] = [
   "codigoMat": "MAT-46",
   "enunciado": "Con frecuencias 4, 3 y 5, ¿cuántas respuestas hay?",
   "opciones": null,
-  "respuesta": "Solución. 12.",
+  "respuesta": "12.",
   "pista": "Pista. Suma todas las categorías."
  },
  {
@@ -2287,7 +2287,7 @@ export const EJERCICIOS: Ejercicio[] = [
   "codigoMat": "MAT-46",
   "enunciado": "De 20 respuestas, 6 eligen bicicleta. ¿Porcentaje?",
   "opciones": null,
-  "respuesta": "Solución. 30 %.",
+  "respuesta": "30 %.",
   "pista": "Pista. 6/20 × 100."
  },
  {
@@ -2295,7 +2295,7 @@ export const EJERCICIOS: Ejercicio[] = [
   "codigoMat": "MAT-46",
   "enunciado": "Una barra de valor 10 parece el doble que una de 8 por eje truncado. ¿Qué problema hay?",
   "opciones": null,
-  "respuesta": "Solución. La escala puede exagerar diferencias; revisar origen, unidades y marcas.",
+  "respuesta": "La escala puede exagerar diferencias; revisar origen, unidades y marcas.",
   "pista": "Pista. Comprueba el eje vertical."
  },
  {
@@ -2308,7 +2308,7 @@ export const EJERCICIOS: Ejercicio[] = [
    "30",
    "32"
   ],
-  "respuesta": "C) 30",
+  "respuesta": "30",
   "pista": "Pista 1: Busca todas las categorías. Pista 2: Suma sus frecuencias. Pista 3: Comprueba que no falta ninguna."
  },
  {
@@ -2321,7 +2321,7 @@ export const EJERCICIOS: Ejercicio[] = [
    "25 %",
    "40 %"
   ],
-  "respuesta": "C) 25 %",
+  "respuesta": "25 %",
   "pista": "Pista 1: Cuenta el total. Pista 2: Forma 10/40. Pista 3: Transforma 1/4 en porcentaje."
  },
  {
@@ -2334,7 +2334,7 @@ export const EJERCICIOS: Ejercicio[] = [
    "9",
    "12"
   ],
-  "respuesta": "B) 6",
+  "respuesta": "6",
   "pista": "Pista 1: Identifica las dos barras. Pista 2: Resta sus alturas. Pista 3: Verifica que comparas frecuencias, no porcentajes."
  },
  {
@@ -2347,7 +2347,7 @@ export const EJERCICIOS: Ejercicio[] = [
    "62,5 %",
    "50 %"
   ],
-  "respuesta": "B) 37,5 %",
+  "respuesta": "37,5 %",
   "pista": "Pista 1: Identifica el total. Pista 2: Resta las dos categorías conocidas. Pista 3: Convierte la frecuencia restante en porcentaje."
  },
  {
@@ -2360,7 +2360,7 @@ export const EJERCICIOS: Ejercicio[] = [
    "25 %",
    "35 %"
   ],
-  "respuesta": "C) 25 %",
+  "respuesta": "25 %",
   "pista": null
  },
  {
@@ -2368,7 +2368,7 @@ export const EJERCICIOS: Ejercicio[] = [
   "codigoMat": "MAT-47",
   "enunciado": "Calcula la media de 4, 6 y 8.",
   "opciones": null,
-  "respuesta": "Solución. 6.",
+  "respuesta": "6.",
   "pista": "Pista. Suma y divide entre 3."
  },
  {
@@ -2376,7 +2376,7 @@ export const EJERCICIOS: Ejercicio[] = [
   "codigoMat": "MAT-47",
   "enunciado": "Mediana y moda de 1, 2, 2, 5, 9.",
   "opciones": null,
-  "respuesta": "Solución. Mediana 2; moda 2.",
+  "respuesta": "Mediana 2; moda 2.",
   "pista": "Pista. Ordena antes de elegir el centro."
  },
  {
@@ -2384,7 +2384,7 @@ export const EJERCICIOS: Ejercicio[] = [
   "codigoMat": "MAT-47",
   "enunciado": "Datos 2, 3, 3, 4, 18: compara media y mediana.",
   "opciones": null,
-  "respuesta": "Solución. Media 6; mediana 3; el 18 eleva la media.",
+  "respuesta": "Media 6; mediana 3; el 18 eleva la media.",
   "pista": "Pista. Calcula ambas y observa el extremo."
  },
  {
@@ -2397,7 +2397,7 @@ export const EJERCICIOS: Ejercicio[] = [
    "7",
    "11"
   ],
-  "respuesta": "B) 6",
+  "respuesta": "6",
   "pista": "Pista 1: Cuenta repeticiones. Pista 2: Busca el dato más frecuente. Pista 3: No confundas moda con media."
  },
  {
@@ -2410,7 +2410,7 @@ export const EJERCICIOS: Ejercicio[] = [
    "6",
    "8"
   ],
-  "respuesta": "B) 5",
+  "respuesta": "5",
   "pista": "Pista 1: Ordena los datos. Pista 2: Hay dos centrales. Pista 3: Calcula su promedio."
  },
  {
@@ -2423,7 +2423,7 @@ export const EJERCICIOS: Ejercicio[] = [
    "8",
    "9"
   ],
-  "respuesta": "B) 7",
+  "respuesta": "7",
   "pista": "Pista 1: Suma los valores. Pista 2: Cuenta los datos. Pista 3: Divide 21 entre 3."
  },
  {
@@ -2436,7 +2436,7 @@ export const EJERCICIOS: Ejercicio[] = [
    "2",
    "5"
   ],
-  "respuesta": "B) 1",
+  "respuesta": "1",
   "pista": "Pista 1: Calcula la suma y divide entre seis. Pista 2: La mediana usa los dos valores centrales. Pista 3: Resta mediana a media."
  },
  {
@@ -2449,7 +2449,7 @@ export const EJERCICIOS: Ejercicio[] = [
    "6",
    "8"
   ],
-  "respuesta": "B) 3",
+  "respuesta": "3",
   "pista": null
  },
  {
@@ -2457,7 +2457,7 @@ export const EJERCICIOS: Ejercicio[] = [
   "codigoMat": "MAT-48",
   "enunciado": "¿Cuál tiene mayor rango: 3,4,5 o 1,4,7?",
   "opciones": null,
-  "respuesta": "Solución. El segundo: 6 frente a 2.",
+  "respuesta": "El segundo: 6 frente a 2.",
   "pista": "Pista. Máximo menos mínimo."
  },
  {
@@ -2465,7 +2465,7 @@ export const EJERCICIOS: Ejercicio[] = [
   "codigoMat": "MAT-48",
   "enunciado": "¿Basta una encuesta a 3 personas para describir todo un barrio?",
   "opciones": null,
-  "respuesta": "Solución. No; muestra muy pequeña y quizá sesgada.",
+  "respuesta": "No; muestra muy pequeña y quizá sesgada.",
   "pista": "Pista. Piensa en representatividad."
  },
  {
@@ -2473,12 +2473,12 @@ export const EJERCICIOS: Ejercicio[] = [
   "codigoMat": "MAT-48",
   "enunciado": "Dos grupos tienen media 10 y rangos 2 y 14. ¿Qué se puede afirmar?",
   "opciones": null,
-  "respuesta": "Solución. Comparten media, pero el segundo presenta mayor amplitud; no se deduce toda la distribución.",
+  "respuesta": "Comparten media, pero el segundo presenta mayor amplitud; no se deduce toda la distribución.",
   "pista": "Pista. No confundas rango con todos los detalles."
  },
  {
   "id": "EJ-MAT48-T04",
-  "codigoMat": "MAT-48",
+  "codigoMat": "MAT-49",
   "enunciado": "En un dado equilibrado, ¿cuál es P(obtener un número par)?",
   "opciones": [
    "1/6",
@@ -2486,12 +2486,12 @@ export const EJERCICIOS: Ejercicio[] = [
    "1/2",
    "2/3"
   ],
-  "respuesta": "C) 1/2",
+  "respuesta": "1/2",
   "pista": "Pista 1: Enumera caras. Pista 2: Cuenta pares. Pista 3: Divide favorables entre posibles."
  },
  {
   "id": "EJ-MAT48-T05",
-  "codigoMat": "MAT-48",
+  "codigoMat": "MAT-49",
   "enunciado": "En una caja hay 2 fichas verdes y 6 amarillas iguales. ¿Cuál es P(verde)?",
   "opciones": [
    "1/2",
@@ -2499,12 +2499,12 @@ export const EJERCICIOS: Ejercicio[] = [
    "1/6",
    "3/4"
   ],
-  "respuesta": "B) 1/4",
+  "respuesta": "1/4",
   "pista": "Pista 1: Cuenta todas las fichas. Pista 2: Cuenta verdes. Pista 3: Simplifica 2/8."
  },
  {
   "id": "EJ-MAT48-T06",
-  "codigoMat": "MAT-48",
+  "codigoMat": "MAT-49",
   "enunciado": "Una ruleta equilibrada tiene cuatro sectores iguales numerados 1-4. ¿Cuál es P(5)?",
   "opciones": [
    "0",
@@ -2512,12 +2512,12 @@ export const EJERCICIOS: Ejercicio[] = [
    "1/2",
    "1"
   ],
-  "respuesta": "A) 0",
+  "respuesta": "0",
   "pista": "Pista 1: Mira los resultados posibles. Pista 2: ¿Existe un sector 5? Pista 3: Un suceso imposible tiene probabilidad cero."
  },
  {
   "id": "EJ-MAT48-T07",
-  "codigoMat": "MAT-48",
+  "codigoMat": "MAT-49",
   "enunciado": "Una bolsa contiene 3 bolas rojas, 2 azules y 1 verde. Se extrae una bola, se devuelve y se extrae otra. ¿Cuál es la probabilidad de obtener dos azules?",
   "opciones": [
    "1/3",
@@ -2525,12 +2525,12 @@ export const EJERCICIOS: Ejercicio[] = [
    "1/9",
    "2/9"
   ],
-  "respuesta": "C) 1/9",
+  "respuesta": "1/9",
   "pista": "Pista 1: Calcula la probabilidad de azul una vez. Pista 2: La devolución mantiene la misma probabilidad. Pista 3: Multiplica ambas probabilidades."
  },
  {
   "id": "EJ-MAT48-T08",
-  "codigoMat": "MAT-48",
+  "codigoMat": "MAT-49",
   "enunciado": "Una bolsa tiene 3 bolas rojas y 1 azul, iguales salvo por el color. ¿Cuál es la probabilidad de sacar azul?",
   "opciones": [
    "1/2",
@@ -2538,7 +2538,7 @@ export const EJERCICIOS: Ejercicio[] = [
    "1/4",
    "3/4"
   ],
-  "respuesta": "C) 1/4",
+  "respuesta": "1/4",
   "pista": null
  },
  {
@@ -2546,7 +2546,7 @@ export const EJERCICIOS: Ejercicio[] = [
   "codigoMat": "MAT-49",
   "enunciado": "En una bolsa con 2 bolas rojas y 3 azules iguales, P(roja).",
   "opciones": null,
-  "respuesta": "Solución. 2/5.",
+  "respuesta": "2/5.",
   "pista": "Pista. Favorables / total."
  },
  {
@@ -2554,7 +2554,7 @@ export const EJERCICIOS: Ejercicio[] = [
   "codigoMat": "MAT-49",
   "enunciado": "Con dado justo, P(número mayor que 4).",
   "opciones": null,
-  "respuesta": "Solución. 2/6 = 1/3.",
+  "respuesta": "2/6 = 1/3.",
   "pista": "Pista. Cuenta 5 y 6."
  },
  {
@@ -2562,7 +2562,7 @@ export const EJERCICIOS: Ejercicio[] = [
   "codigoMat": "MAT-49",
   "enunciado": "En 20 lanzamientos salen 14 caras. ¿Prueba que la moneda es injusta?",
   "opciones": null,
-  "respuesta": "Solución. No necesariamente; es una muestra limitada y puede haber fluctuación.",
+  "respuesta": "No necesariamente; es una muestra limitada y puede haber fluctuación.",
   "pista": "Pista. Distingue frecuencia y probabilidad."
  },
  {
@@ -2575,7 +2575,7 @@ export const EJERCICIOS: Ejercicio[] = [
    "1/4",
    "1"
   ],
-  "respuesta": "C) 1/4",
+  "respuesta": "1/4",
   "pista": "Pista 1: Enumera secuencias. Pista 2: Cuenta cuatro resultados. Pista 3: Solo uno tiene dos caras."
  },
  {
@@ -2588,7 +2588,7 @@ export const EJERCICIOS: Ejercicio[] = [
    "1/6",
    "1/2"
   ],
-  "respuesta": "C) 1/6",
+  "respuesta": "1/6",
   "pista": "Pista 1: Considera solo la nueva tirada. Pista 2: El dado no recuerda. Pista 3: Cuenta 1 de 6."
  },
  {
@@ -2601,7 +2601,7 @@ export const EJERCICIOS: Ejercicio[] = [
    "60 %",
    "80 %"
   ],
-  "respuesta": "C) 60 %",
+  "respuesta": "60 %",
   "pista": "Pista 1: Distingue frecuencia observada. Pista 2: Divide 30 entre 50. Pista 3: Convierte a porcentaje."
  },
  {
@@ -2614,7 +2614,7 @@ export const EJERCICIOS: Ejercicio[] = [
    "1/2",
    "3/4"
   ],
-  "respuesta": "C) 1/2",
+  "respuesta": "1/2",
   "pista": "Pista 1: El primer resultado ya se conoce. Pista 2: ¿Qué debe salir en el segundo lanzamiento? Pista 3: La moneda sigue equilibrada."
  },
  {
@@ -2627,7 +2627,7 @@ export const EJERCICIOS: Ejercicio[] = [
    "1/2",
    "1"
   ],
-  "respuesta": "C) 1/2",
+  "respuesta": "1/2",
   "pista": null
  },
  {
@@ -2635,7 +2635,7 @@ export const EJERCICIOS: Ejercicio[] = [
   "codigoMat": "MAT-50",
   "enunciado": "2 sabores y 4 toppings: ¿cuántas parejas?",
   "opciones": null,
-  "respuesta": "Solución. 8.",
+  "respuesta": "8.",
   "pista": "Pista. Dibuja dos ramas y cuatro opciones."
  },
  {
@@ -2643,7 +2643,7 @@ export const EJERCICIOS: Ejercicio[] = [
   "codigoMat": "MAT-50",
   "enunciado": "Con 3 rutas y 2 horarios, ¿cuántos planes?",
   "opciones": null,
-  "respuesta": "Solución. 6.",
+  "respuesta": "6.",
   "pista": "Pista. Multiplica elecciones independientes."
  },
  {
@@ -2651,7 +2651,7 @@ export const EJERCICIOS: Ejercicio[] = [
   "codigoMat": "MAT-50",
   "enunciado": "Dos monedas: enumera resultados y P(exactamente una cara).",
   "opciones": null,
-  "respuesta": "Solución. CC, CX, XC, XX; 2/4 = 1/2.",
+  "respuesta": "CC, CX, XC, XX; 2/4 = 1/2.",
   "pista": "Pista. Enumera ordenadamente los cuatro resultados."
  },
  {
@@ -2664,7 +2664,7 @@ export const EJERCICIOS: Ejercicio[] = [
    "8",
    "9"
   ],
-  "respuesta": "B) 6",
+  "respuesta": "6",
   "pista": "Pista 1: Elige una camiseta. Pista 2: Combínala con ambos pantalones. Pista 3: Repite para las tres."
  },
  {
@@ -2677,7 +2677,7 @@ export const EJERCICIOS: Ejercicio[] = [
    "8",
    "9"
   ],
-  "respuesta": "B) 6",
+  "respuesta": "6",
   "pista": "Pista 1: Elige decenas. Pista 2: Quedan dos unidades. Pista 3: El orden importa."
  },
  {
@@ -2690,7 +2690,7 @@ export const EJERCICIOS: Ejercicio[] = [
    "8",
    "9"
   ],
-  "respuesta": "B) 7",
+  "respuesta": "7",
   "pista": "Pista 1: Cuenta todas las parejas. Pista 2: Multiplica 2 por 4. Pista 3: Resta una sola combinación."
  },
  {
@@ -2703,7 +2703,7 @@ export const EJERCICIOS: Ejercicio[] = [
    "12",
    "14"
   ],
-  "respuesta": "B) 10",
+  "respuesta": "10",
   "pista": "Pista 1: Cuenta códigos que empiezan por 1. Pista 2: Cuenta los que terminan por 4. Pista 3: Resta los contados dos veces."
  },
  {
@@ -2716,7 +2716,7 @@ export const EJERCICIOS: Ejercicio[] = [
    "4",
    "3"
   ],
-  "respuesta": "B) 5",
+  "respuesta": "5",
   "pista": null
  },
  {
@@ -2724,7 +2724,7 @@ export const EJERCICIOS: Ejercicio[] = [
   "codigoMat": "MAT-51",
   "enunciado": "Hay 19 personas y coches de 5 plazas. ¿Cuántos coches?",
   "opciones": null,
-  "respuesta": "Solución. 4 coches.",
+  "respuesta": "4 coches.",
   "pista": "Pista. Una división con resto exige un coche más."
  },
  {
@@ -2732,7 +2732,7 @@ export const EJERCICIOS: Ejercicio[] = [
   "codigoMat": "MAT-51",
   "enunciado": "Una receta para 4 usa 300 g; para 12, ¿cuánto?",
   "opciones": null,
-  "respuesta": "Solución. 900 g.",
+  "respuesta": "900 g.",
   "pista": "Pista. El factor es 3."
  },
  {
@@ -2740,7 +2740,7 @@ export const EJERCICIOS: Ejercicio[] = [
   "codigoMat": "MAT-51",
   "enunciado": "Una excursión cuesta 120 € de autobús y 7 € por alumno. Con 20 alumnos, ¿coste total?",
   "opciones": null,
-  "respuesta": "Solución. 120 + 7 × 20 = 260 €.",
+  "respuesta": "120 + 7 × 20 = 260 €.",
   "pista": "Pista. Separa coste fijo y variable."
  },
  {
@@ -2748,7 +2748,7 @@ export const EJERCICIOS: Ejercicio[] = [
   "codigoMat": "MAT-52",
   "enunciado": "Calcula 15 × 12 de dos maneras.",
   "opciones": null,
-  "respuesta": "Solución. 180: 15×(10+2)=150+30; o 12×(10+5)=120+60.",
+  "respuesta": "180: 15×(10+2)=150+30; o 12×(10+5)=120+60.",
   "pista": "Pista. Descompón un factor."
  },
  {
@@ -2756,7 +2756,7 @@ export const EJERCICIOS: Ejercicio[] = [
   "codigoMat": "MAT-52",
   "enunciado": "¿Por qué 3/4 de 60 es 45?",
   "opciones": null,
-  "respuesta": "Solución. 60 ÷ 4 × 3 = 45; se toman tres de cuatro partes iguales.",
+  "respuesta": "60 ÷ 4 × 3 = 45; se toman tres de cuatro partes iguales.",
   "pista": "Pista. Usa un dibujo de cuatro partes."
  },
  {
@@ -2764,7 +2764,7 @@ export const EJERCICIOS: Ejercicio[] = [
   "codigoMat": "MAT-52",
   "enunciado": "Refuta: «si duplico el lado de un cuadrado, duplico su área».",
   "opciones": null,
-  "respuesta": "Solución. Falso: lado 2 área 4; lado 4 área 16; se cuadruplica.",
+  "respuesta": "Falso: lado 2 área 4; lado 4 área 16; se cuadruplica.",
   "pista": "Pista. Compara dos ejemplos."
  },
  {
@@ -2772,7 +2772,7 @@ export const EJERCICIOS: Ejercicio[] = [
   "codigoMat": "MAT-53",
   "enunciado": "Calcula área de un patio de 6 m × 4 m.",
   "opciones": null,
-  "respuesta": "Solución. 24 m².",
+  "respuesta": "24 m².",
   "pista": "Pista. Multiplica dimensiones."
  },
  {
@@ -2780,7 +2780,7 @@ export const EJERCICIOS: Ejercicio[] = [
   "codigoMat": "MAT-53",
   "enunciado": "De 24 m² se reservan 6 m² de paso. ¿Área útil?",
   "opciones": null,
-  "respuesta": "Solución. 18 m².",
+  "respuesta": "18 m².",
   "pista": "Pista. Resta zona no cultivable."
  },
  {
@@ -2788,7 +2788,7 @@ export const EJERCICIOS: Ejercicio[] = [
   "codigoMat": "MAT-53",
   "enunciado": "Cada maceta ocupa 1,5 m² en 18 m². ¿Máximo ideal y qué limitación indicarías?",
   "opciones": null,
-  "respuesta": "Solución. 12 macetas; la disposición y pasillos pueden reducirlo.",
+  "respuesta": "12 macetas; la disposición y pasillos pueden reducirlo.",
   "pista": "Pista. Divide y cuestiona el supuesto."
  },
  {
@@ -2796,7 +2796,7 @@ export const EJERCICIOS: Ejercicio[] = [
   "codigoMat": "MAT-54",
   "enunciado": "3 botellas de 1,5 L: ¿cuántos litros?",
   "opciones": null,
-  "respuesta": "Solución. 4,5 L.",
+  "respuesta": "4,5 L.",
   "pista": "Pista. Multiplica 3 por 1,5."
  },
  {
@@ -2804,7 +2804,7 @@ export const EJERCICIOS: Ejercicio[] = [
   "codigoMat": "MAT-54",
   "enunciado": "Precio 40 €, descuento 15 %. ¿Pago?",
   "opciones": null,
-  "respuesta": "Solución. 34 €.",
+  "respuesta": "34 €.",
   "pista": "Pista. 15 % de 40 = 6."
  },
  {
@@ -2812,7 +2812,7 @@ export const EJERCICIOS: Ejercicio[] = [
   "codigoMat": "MAT-54",
   "enunciado": "Una clase recauda 120 €; gasta 25 % en materiales y 18 € en transporte. ¿Saldo?",
   "opciones": null,
-  "respuesta": "Solución. 120 − 30 − 18 = 72 €.",
+  "respuesta": "120 − 30 − 18 = 72 €.",
   "pista": "Pista. Calcula el porcentaje antes de restar."
  }
 ];

@@ -39,6 +39,7 @@ function valorToken(token: string): number | null {
   const fraccion = t.match(/^(-?\d+)\/(\d+)$/);
   if (fraccion && Number(fraccion[2]) !== 0) return Number(fraccion[1]) / Number(fraccion[2]);
   const limpio = t
+    .replace(/\s(?=\d{3}(\D|$))/g, '')
     .replace(/\.(?=\d{3}(\D|$))/g, '')
     .replace(',', '.');
   if (!/^-?\d+(?:\.\d+)?$/.test(limpio)) return null;
@@ -55,7 +56,7 @@ export function valoresNumericos(texto: string): number[] {
     .replace(/\btres cuartos\b/g, ' 0,75 ')
     .replace(/\bun cuarto\b/g, ' 0,25 ')
     .replace(/\bun tercio\b/g, ' 0,3333333333 ');
-  const patron = /-?\d+\s+\d+\s*\/\s*\d+|-?\d+\s*\/\s*\d+|-?\d+(?:[.,]\d+)?\s*%|-?\d{1,3}(?:\.\d{3})+(?:,\d+)?|-?\d+(?:[.,]\d+)?|\b(?:cero|uno|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|veinte|treinta|cuarenta|cincuenta|sesenta|setenta|ochenta|noventa|cien)\b/g;
+  const patron = /-?\d+\s+\d+\s*\/\s*\d+|-?\d+\s*\/\s*\d+|-?\d+(?:[.,]\d+)?\s*%|-?\d{1,3}(?: \d{3})+(?:,\d+)?|-?\d{1,3}(?:\.\d{3})+(?:,\d+)?|-?\d+(?:[.,]\d+)?|\b(?:cero|uno|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|veinte|treinta|cuarenta|cincuenta|sesenta|setenta|ochenta|noventa|cien)\b/g;
   return [...limpio.matchAll(patron)]
     .map((m) => valorToken(m[0]))
     .filter((v): v is number => v !== null);
@@ -170,6 +171,12 @@ export function ayudasProgresivas(ejercicio: Ejercicio): string[] {
       : `Estrategia para este ejercicio: usa la idea de ${ejercicio.codigoMat} con ${datos}. Error a evitar: ${explicacion.errorFrecuente}`,
     `Ejemplo guiado: ${explicacion.ejemplo} Ahora haz lo mismo con «${ejercicio.enunciado}»; ${formatoEsperado(ejercicio)}. Comprobación: ${explicacion.comprobacion}`,
   ];
+}
+
+/** 1-2 frases al revelar la solución (PDF equipo, ítem 9), NO_VALIDADO. */
+export function explicacionBreveSolucion(ejercicio: Ejercicio): string {
+  const e = explicacionDeTema(ejercicio.codigoMat);
+  return `Por qué: ${e.idea} Comprobación: ${e.comprobacion}`;
 }
 
 export interface ResultadoSesion {
