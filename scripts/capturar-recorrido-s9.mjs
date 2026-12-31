@@ -10,7 +10,7 @@ const pagina = await navegador.newPage({ viewport: { width: 1280, height: 820 } 
 const capturas = [];
 async function captura(titulo, descripcion) {
   await pagina.waitForTimeout(350);
-  const buffer = await pagina.screenshot({ type: 'jpeg', quality: 10, fullPage: true });
+  const buffer = await pagina.screenshot({ type: 'jpeg', quality: 7, fullPage: true });
   capturas.push({ titulo, descripcion, src: `data:image/jpeg;base64,${buffer.toString('base64')}` });
 }
 try {
