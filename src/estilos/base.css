@@ -285,3 +285,20 @@ body.contraste-alto .aviso-publicacion{background:#fff;border-color:#000}
 img { max-width:100%; }
 h2, h3, .pregunta h3, .saldo { overflow-wrap:break-word; }
 button { max-width:100%; overflow-wrap:break-word; }
+
+/* P1: modo simple y apoyos de pregunta */
+body.modo-simple .reto-vista, body.modo-simple .repaso-vista, body.modo-simple .villanos-vista,
+body.modo-simple .omega-vista, body.modo-simple .progreso-vista, body.modo-simple .mapa-vista,
+body.modo-simple .equipo-vista { background-image: none !important; }
+body.modo-simple .nav [data-nav="panel"], body.modo-simple .nav [data-nav="ruta"] { display: none; }
+.formato-respuesta { background: #eef6ff; border-left: 4px solid #2563eb; padding: .5rem .75rem; border-radius: .5rem; }
+.apoyo-visual { margin: .75rem 0; }
+.barra-fraccion { display: flex; gap: 2px; max-width: 420px; }
+.barra-fraccion span { flex: 1; height: 28px; border: 2px solid #334155; background: #fff; }
+.barra-fraccion span.marcada { background: #38bdf8; }
+.recta-numerica { display: flex; justify-content: space-between; max-width: 420px; border-top: 3px solid #334155; padding-top: .25rem; font-weight: 700; }
+.eje-esquema, .cuadricula-apoyo { font-size: 2rem; display: flex; gap: .75rem; align-items: center; }
+.eje-esquema small, .cuadricula-apoyo small { font-size: .9rem; }
+.tabla-apoyo { border-collapse: collapse; }
+.tabla-apoyo th, .tabla-apoyo td { border: 1px solid #94a3b8; padding: .35rem .6rem; }
+.bloc textarea { width: 100%; }

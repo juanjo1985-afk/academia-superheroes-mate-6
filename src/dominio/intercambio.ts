@@ -93,11 +93,9 @@ function listaTextos(v: unknown, maxItems: number, maxTexto: number): v is strin
 /** Validación runtime estricta del perfil ya migrado a la versión actual. */
 export function validarPerfilEstricto(valor: unknown): Resultado<PerfilAlumno> {
   if (!esObjeto(valor) || contieneSecreto(valor)) return error('El perfil contiene campos no permitidos.');
-  if (!clavesExactas(valor, [
-    'id', 'alias', 'avatar', 'creadoEn', 'actualizadoEn', 'versionEsquema', 'preferencias',
-    'corazones', 'progresoTemas', 'zonasAbiertas', 'economia', 'heroes', 'heroeActivo',
-    'villanos', 'omega', 'marcasDiarias', 'erroresPendientes', 'historial',
-  ])) return error('El perfil tiene campos ausentes o desconocidos.');
+  const clavesPerfil = Object.keys(valor);
+  const obligatorias = ['id','alias','avatar','creadoEn','actualizadoEn','versionEsquema','preferencias','corazones','progresoTemas','zonasAbiertas','economia','heroes','heroeActivo','villanos','omega','marcasDiarias','erroresPendientes','historial'];
+  if (!obligatorias.every((c) => clavesPerfil.includes(c)) || !clavesPerfil.every((c) => [...obligatorias, 'repasosProgramados'].includes(c))) return error('El perfil tiene campos ausentes o desconocidos.');
   if (!texto(valor.id, 100) || valor.versionEsquema !== VERSION_ESQUEMA) return error('Identificador o versión de perfil no válidos.');
   const alias = typeof valor.alias === 'string' ? validarAlias(valor.alias, []) : null;
   if (!alias?.ok || alias.valor !== valor.alias) return error('El alias del perfil no es válido.');
@@ -110,9 +108,10 @@ export function validarPerfilEstricto(valor: unknown): Resultado<PerfilAlumno> {
     || !validarAvatar(valor.avatar as unknown as PerfilAlumno['avatar'])) return error('El avatar del perfil no es válido.');
 
   const p = valor.preferencias;
-  if (!esObjeto(p) || !clavesExactas(p, ['idioma', 'movimientoReducido', 'contrasteAlto', 'textoGrande', 'sonido'])
+  if (!esObjeto(p) || !Object.keys(p).every((c) => ['idioma','movimientoReducido','contrasteAlto','textoGrande','sonido','lecturaVoz','modoSimple'].includes(c))
     || (p.idioma !== 'es' && p.idioma !== 'ca')
-    || [p.movimientoReducido, p.contrasteAlto, p.textoGrande, p.sonido].some((x) => typeof x !== 'boolean')) {
+    || [p.movimientoReducido, p.contrasteAlto, p.textoGrande, p.sonido].some((x) => typeof x !== 'boolean')
+    || [p.lecturaVoz, p.modoSimple].some((x) => x !== undefined && typeof x !== 'boolean')) {
     return error('Las preferencias del perfil no son válidas.');
   }
 
@@ -129,7 +128,11 @@ export function validarPerfilEstricto(valor: unknown): Resultado<PerfilAlumno> {
   }
   for (const [codigo, progreso] of Object.entries(valor.progresoTemas)) {
     if (!CODIGOS_MAT.has(codigo) || !esObjeto(progreso)
-      || !clavesExactas(progreso, ['codigoMat', 'estado', 'intentos', 'aciertos', 'estrellaGanada', 'actualizadoEn'])
+      || !Object.keys(progreso).every((c) => ['codigoMat','estado','intentos','aciertos','estrellaGanada','actualizadoEn','aciertosPrimerIntento','preguntasPrimerIntento','dominado','dominadoEn'].includes(c))
+      || (progreso.aciertosPrimerIntento !== undefined && !entero(progreso.aciertosPrimerIntento, 0, 100000))
+      || (progreso.preguntasPrimerIntento !== undefined && !entero(progreso.preguntasPrimerIntento, 0, 100000))
+      || (progreso.dominado !== undefined && typeof progreso.dominado !== 'boolean')
+      || (progreso.dominadoEn !== undefined && !fechaONula(progreso.dominadoEn))
       || progreso.codigoMat !== codigo
       || !['sin-empezar', 'en-curso', 'completado'].includes(progreso.estado as string)
       || !entero(progreso.intentos, 0, 100000) || !entero(progreso.aciertos, 0, 100000)
@@ -195,6 +198,12 @@ export function validarPerfilEstricto(valor: unknown): Resultado<PerfilAlumno> {
     return error('Las marcas diarias no son válidas.');
   }
 
+  if (valor.repasosProgramados !== undefined && (!Array.isArray(valor.repasosProgramados) || valor.repasosProgramados.length > 1000
+    || !valor.repasosProgramados.every((x) => esObjeto(x) && clavesExactas(x, ['id','fecha','etapa'])
+      && typeof x.id === 'string' && /^EJ-MAT\d{2}-[A-Z]\d{2}$/.test(x.id)
+      && texto(x.fecha, 10) && /^\d{4}-\d{2}-\d{2}$/.test(x.fecha as string) && entero(x.etapa, 0, 2)))) {
+    return error('Los repasos programados no son válidos.');
+  }
   if (!listaTextos(valor.erroresPendientes, 1000, 80)
     || !(valor.erroresPendientes as string[]).every((id) => /^EJ-MAT\d{2}-[A-Z]\d{2}$/.test(id))) {
     return error('Los errores pendientes no son válidos.');
@@ -217,7 +226,7 @@ function perfilLimpio(perfil: PerfilAlumno): PerfilAlumno {
     progresoTemas: perfil.progresoTemas, zonasAbiertas: perfil.zonasAbiertas,
     economia: perfil.economia, heroes: perfil.heroes, heroeActivo: perfil.heroeActivo,
     villanos: perfil.villanos, omega: perfil.omega, marcasDiarias: perfil.marcasDiarias,
-    erroresPendientes: perfil.erroresPendientes, historial: perfil.historial,
+    erroresPendientes: perfil.erroresPendientes, repasosProgramados: perfil.repasosProgramados ?? [], historial: perfil.historial,
   });
 }
 

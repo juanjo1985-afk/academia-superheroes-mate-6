@@ -13,7 +13,7 @@ export const OMEGA = {
   nombre: 'Omega Prime',
   icono: 'Ω',
   descripcion:
-    'El desafío final de la Academia: reúne todo lo aprendido en las 6 zonas. Solo se gana con 30 de 30.',
+    'El desafío final de la Academia: reúne todo lo aprendido en las 6 zonas. Hay niveles Bronce, Plata, Oro y Casi perfecto con créditos; la victoria e insignia son con 30 de 30.',
 } as const;
 
 export type EstadoOmega = 'bloqueado' | 'disponible' | 'ganado';
@@ -73,9 +73,20 @@ export function seleccionarOmega(perfil: PerfilAlumno): Ejercicio[] {
   return seleccion;
 }
 
+export const NIVELES_OMEGA = [
+  { aciertos: 15, nombre: 'Bronce', creditos: 25 },
+  { aciertos: 20, nombre: 'Plata', creditos: 25 },
+  { aciertos: 25, nombre: 'Oro', creditos: 50 },
+  { aciertos: 29, nombre: 'Casi perfecto', creditos: 25 },
+] as const;
+export function nivelOmega(aciertos: number): string {
+  if (aciertos >= 30) return 'Perfecto';
+  return [...NIVELES_OMEGA].reverse().find((n) => aciertos >= n.aciertos)?.nombre ?? 'En camino';
+}
 export interface ResultadoOmega {
   total: number;
   aciertos: number;
+  nivel: string;
   ganado: boolean;
   insigniaNueva: boolean;
   creditosGanados: number;
@@ -98,7 +109,7 @@ export function cerrarOmega(
 ): { perfil: PerfilAlumno; resultado: ResultadoOmega } {
   const yaGanadoAntes = perfil.omega.victoria;
   const vacio: ResultadoOmega = {
-    total, aciertos, ganado: false, insigniaNueva: false, creditosGanados: 0, yaGanadoAntes,
+    total, aciertos, nivel: nivelOmega(aciertos), ganado: false, insigniaNueva: false, creditosGanados: 0, yaGanadoAntes,
   };
   if (estadoOmega(perfil) === 'bloqueado' || total !== PREGUNTAS_OMEGA) {
     return { perfil, resultado: vacio };
@@ -126,6 +137,18 @@ export function cerrarOmega(
     }
   } else if (ganado && yaGanadoAntes) {
     creditosGanados = CREDITOS_REPETICION_OMEGA;
+  } else if (!yaGanadoAntes) {
+    // P1 PP-07: niveles con créditos al cruzarlos por primera vez;
+    // la victoria e insignia siguen siendo solo 30/30 (decisión de Juanjo).
+    for (const nivel of NIVELES_OMEGA) {
+      const op = `omega-nivel-${nivel.aciertos}`;
+      if (aciertos >= nivel.aciertos && !copia.economia.operacionesAplicadas.includes(op)) {
+        copia.economia.operacionesAplicadas.push(op);
+        creditosGanados += nivel.creditos;
+      }
+    }
+    // Si luego llega el 30/30, el total de niveles+victoria no supera el premio pleno acumulado de forma abusiva:
+    // se mantiene como reconocimiento del camino (máx. 125 por niveles + 150 de victoria, una sola vez).
   }
   copia.economia.creditosEnergia += creditosGanados;
   copia.historial.push({
@@ -136,11 +159,11 @@ export function cerrarOmega(
       ? yaGanadoAntes
         ? `Omega Prime derrotado otra vez: ${aciertos} de ${total}, +${creditosGanados} créditos en ${intentos} intentos`
         : `Omega Prime derrotado: ${aciertos} de ${total}, insignia Omega y +${creditosGanados} créditos en ${intentos} intentos`
-      : `Combate contra Omega Prime sin ganar: ${aciertos} de ${total} (solo se gana con 30 de 30) en ${intentos} intentos`,
+      : `Combate contra Omega Prime nivel ${nivelOmega(aciertos)}: ${aciertos} de ${total}, +${creditosGanados} créditos (la victoria e insignia son con 30 de 30) en ${intentos} intentos`,
   });
   copia.actualizadoEn = ahora.toISOString();
   return {
     perfil: copia,
-    resultado: { total, aciertos, ganado, insigniaNueva, creditosGanados, yaGanadoAntes },
+    resultado: { total, aciertos, nivel: nivelOmega(aciertos), ganado, insigniaNueva, creditosGanados, yaGanadoAntes },
   };
 }

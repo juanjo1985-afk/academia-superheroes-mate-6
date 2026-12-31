@@ -17,6 +17,8 @@ export interface Preferencias {
   contrasteAlto: boolean;
   textoGrande: boolean;
   sonido: boolean;
+  lecturaVoz?: boolean;
+  modoSimple?: boolean;
 }
 
 export interface Corazones {
@@ -33,6 +35,11 @@ export interface ProgresoTema {
   aciertos: number;
   estrellaGanada: boolean;
   actualizadoEn: string;
+  /** P1: dominio separado de completado (primer intento). */
+  aciertosPrimerIntento?: number;
+  preguntasPrimerIntento?: number;
+  dominado?: boolean;
+  dominadoEn?: string | null;
 }
 
 export interface Economia {
@@ -115,6 +122,10 @@ export interface PerfilAlumno {
   marcasDiarias: MarcasDiarias;
   /** Ids de ejercicios fallados pendientes de repaso (S5). */
   erroresPendientes: string[];
+  /** P1: reaparición espaciada 1-3-7 días de errores ya resueltos. */
+  repasosProgramados?: Array<{ id: string; fecha: string; etapa: number }>;
+  /** P1: PIN opcional del alumno (verificador, nunca se exporta). */
+  pinAlumno?: { algoritmo: 'PBKDF2-SHA256'; iteraciones: number; sal: string; hash: string } | null;
   historial: EntradaHistorial[];
 }
 

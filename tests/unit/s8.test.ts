@@ -75,10 +75,10 @@ describe('S8 Omega Prime', () => {
     expect(new Set(repetida.map((e) => e.id)).size).toBe(30);
   });
 
-  it('solo se gana con 30 de 30; 29 no da créditos ni insignia', () => {
+  it('solo se gana con 30 de 30; 29 da nivel Casi perfecto y créditos, sin insignia', () => {
     const perfil = completarTodo(crearPerfilSintetico());
     const casi = cerrarOmega(perfil, 30, 29, 35);
-    expect(casi.resultado).toMatchObject({ ganado: false, insigniaNueva: false, creditosGanados: 0 });
+    expect(casi.resultado).toMatchObject({ ganado: false, insigniaNueva: false, nivel: 'Casi perfecto', creditosGanados: 125 });
     expect(casi.perfil.omega).toMatchObject({ victoria: false, insigniaOmega: false, combates: 1, mejorAciertos: 29 });
     expect(estadoOmega(casi.perfil)).toBe('disponible');
   });

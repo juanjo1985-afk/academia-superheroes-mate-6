@@ -2,7 +2,8 @@ import type { PerfilAlumno } from './modelo';
 import { ZONAS, progresoZona } from './zonas';
 
 export const CREDITOS_POR_ACIERTO = 10;
-export const CREDITOS_POR_ACIERTO_REPETIDO = 2;
+export const CREDITOS_POR_ACIERTO_REPETIDO = 10; // P1: repetir no se devalúa
+export const COSTE_AYUDA_CREDITOS = 20;
 
 export interface ResumenProgreso {
   temasCompletados: number;
@@ -14,6 +15,7 @@ export interface ResumenProgreso {
   estrellasHistoricas: number;
   creditosEnergia: number;
   villanosGanados: number;
+  temasDominados: number;
 }
 
 export function resumenProgreso(perfil: PerfilAlumno): ResumenProgreso {
@@ -32,5 +34,18 @@ export function resumenProgreso(perfil: PerfilAlumno): ResumenProgreso {
     estrellasHistoricas: perfil.economia.estrellasHistoricas,
     creditosEnergia: perfil.economia.creditosEnergia,
     villanosGanados: Object.values(perfil.villanos).filter((v) => v.derrotado).length,
+    temasDominados: Object.values(perfil.progresoTemas).filter((t) => t.dominado).length,
   };
+}
+
+/** P1: los créditos tienen uso de aprendizaje (ayuda extra), no solo se acumulan. */
+export function gastarCreditosAyuda(perfil: PerfilAlumno, ahora = new Date()): { perfil: PerfilAlumno; ok: boolean; mensaje: string } {
+  if (perfil.economia.creditosEnergia < COSTE_AYUDA_CREDITOS) {
+    return { perfil, ok: false, mensaje: `Necesitas ${COSTE_AYUDA_CREDITOS} créditos para la ayuda extra y tienes ${perfil.economia.creditosEnergia}.` };
+  }
+  const copia = structuredClone(perfil);
+  copia.economia.creditosEnergia -= COSTE_AYUDA_CREDITOS;
+  copia.historial.push({ id: crypto.randomUUID(), tipo: 'creditos-ayuda', fecha: ahora.toISOString(), detalle: `-${COSTE_AYUDA_CREDITOS} créditos por ayuda extra de aprendizaje` });
+  copia.actualizadoEn = ahora.toISOString();
+  return { perfil: copia, ok: true, mensaje: 'Ayuda extra desbloqueada con créditos.' };
 }

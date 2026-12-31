@@ -547,3 +547,29 @@ test('P0 ajustes sin PIN, TTS, explicación real y economía solvente', async ({
   await page.getByRole('button', { name: 'Comprobar respuesta' }).click();
   await expect(page.getByText(/Orientación \(MAT-01\)/)).toBeVisible();
 });
+
+test('P1 modo simple, apoyo, salir y reanudar, PIN de perfil', async ({ page }) => {
+  await crearPrimerPerfil(page);
+  await page.getByRole('button', { name: 'Ajustes' }).first().click();
+  await page.getByLabel(/Modo simple/).check();
+  await expect(page.locator('body.modo-simple')).toBeVisible();
+  await page.getByLabel('PIN nuevo de 4 dígitos').fill('1357');
+  await page.getByRole('button', { name: 'Poner mi PIN' }).click();
+  await expect(page.getByText(/PIN de perfil guardado/)).toBeVisible();
+  await page.getByRole('button', { name: 'Mapa' }).click();
+  await page.getByRole('button', { name: 'Entrar en Centro de Poder Numérico' }).click();
+  await page.getByRole('button', { name: 'Empezar MAT-01' }).click();
+  await expect(page.getByText(/Dominado.*80 % a primer intento/)).toBeVisible();
+  await page.getByRole('button', { name: 'Empezar el reto' }).click();
+  await expect(page.locator('.formato-respuesta')).toBeVisible();
+  await expect(page.getByText('Bloc de notas (no se corrige)')).toBeVisible();
+  await expect(page.getByRole('button', { name: /Ayuda extra con 20 créditos/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Salir del reto' }).click();
+  await expect(page.getByRole('dialog')).toContainText('reanudar donde lo dejaste');
+  await page.getByRole('button', { name: 'Salir y reanudar luego' }).click();
+  await page.getByRole('button', { name: 'Empezar MAT-01' }).click();
+  await page.getByRole('button', { name: /Continuar el reto/ }).click();
+  await expect(page.getByText(/Pregunta 1 de/)).toBeVisible();
+  const axe = await new AxeBuilder({ page }).include('#contenido').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+  expect(axe.violations).toEqual([]);
+});

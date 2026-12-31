@@ -96,12 +96,23 @@ export function perderCorazon(perfil: PerfilAlumno, ejercicioId: string, ahora =
   return perderCorazonConResultado(perfil, ejercicioId, ahora).perfil;
 }
 
-export function resolverError(perfil: PerfilAlumno, ejercicioId: string): PerfilAlumno {
+export const DIAS_REPASO_ESPACIADO = [1, 3, 7] as const;
+function fechaMasDias(ahora: Date, dias: number): string {
+  const f = new Date(ahora); f.setDate(f.getDate() + dias); return fechaLocal(f);
+}
+/** P1 PP-09: al resolver, el error reaparece espaciado 1-3-7 días. */
+export function resolverError(perfil: PerfilAlumno, ejercicioId: string, ahora = new Date()): PerfilAlumno {
   if (!perfil.erroresPendientes.includes(ejercicioId)) return perfil;
   const copia = structuredClone(perfil);
   copia.erroresPendientes = copia.erroresPendientes.filter((id) => id !== ejercicioId);
-  copia.actualizadoEn = new Date().toISOString();
+  copia.repasosProgramados = [...(copia.repasosProgramados ?? []).filter((x) => x.id !== ejercicioId),
+    { id: ejercicioId, fecha: fechaMasDias(ahora, DIAS_REPASO_ESPACIADO[0]), etapa: 0 }];
+  copia.actualizadoEn = ahora.toISOString();
   return copia;
+}
+export function repasosVencidos(perfil: PerfilAlumno, ahora = new Date()): string[] {
+  const hoy = fechaLocal(ahora);
+  return (perfil.repasosProgramados ?? []).filter((x) => x.fecha <= hoy).map((x) => x.id);
 }
 
 /**
@@ -118,6 +129,7 @@ export function seleccionarRepaso(perfil: PerfilAlumno, cantidad = PREGUNTAS_REP
     }
   };
   for (const id of perfil.erroresPendientes) anadir(ejercicioPorId(id));
+  for (const id of repasosVencidos(perfil)) anadir(ejercicioPorId(id));
   const temasConActividad = new Set<string>([
     ...Object.keys(perfil.progresoTemas),
     ...perfil.erroresPendientes.map((id) => ejercicioPorId(id)?.codigoMat ?? ''),
@@ -164,6 +176,18 @@ export function cerrarRepaso(
     };
   }
   copia.erroresPendientes = copia.erroresPendientes.filter((id) => !resueltos.includes(id));
+  // Avanza la etapa espaciada de los resueltos que venían programados.
+  copia.repasosProgramados = (copia.repasosProgramados ?? []).flatMap((x) => {
+    if (!resueltos.includes(x.id)) return [x];
+    const siguiente = x.etapa + 1;
+    return siguiente >= DIAS_REPASO_ESPACIADO.length ? [] :
+      [{ ...x, etapa: siguiente, fecha: fechaMasDias(ahora, DIAS_REPASO_ESPACIADO[siguiente]!) }];
+  });
+  for (const id of resueltos) {
+    if (!(copia.repasosProgramados ?? []).some((x) => x.id === id) && perfil.erroresPendientes.includes(id)) {
+      copia.repasosProgramados = [...(copia.repasosProgramados ?? []), { id, fecha: fechaMasDias(ahora, 1), etapa: 0 }];
+    }
+  }
   const completado = total > 0 && aciertos >= mayoria(total);
   const operacion = `repaso-${hoy}`;
   const yaDada =

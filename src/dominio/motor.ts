@@ -182,7 +182,10 @@ export function explicacionBreveSolucion(ejercicio: Ejercicio): string {
 export interface ResultadoSesion {
   total: number;
   aciertos: number;
+  aciertosPrimerIntento: number;
   completado: boolean;
+  dominado: boolean;
+  dominadoNuevo: boolean;
   estrellaNueva: boolean;
   creditosGanados: number;
   bonusQuantor: boolean;
@@ -200,8 +203,11 @@ export function cerrarSesion(
   aciertos: number,
   intentos: number,
   ahora = new Date(),
+  aciertosPrimerIntento = aciertos,
 ): { perfil: PerfilAlumno; resultado: ResultadoSesion } {
   const completado = aciertos >= mayoria(total);
+  // P1: completado != dominado. Dominio = completar con >=80 % a primer intento.
+  const dominadoAhora = completado && total > 0 && aciertosPrimerIntento >= Math.ceil(total * 0.8);
   const copia = structuredClone(perfil);
   const anterior = copia.progresoTemas[codigoMat];
   const yaCompletado = anterior?.estado === 'completado';
@@ -213,6 +219,10 @@ export function cerrarSesion(
     aciertos: (anterior?.aciertos ?? 0) + aciertos,
     estrellaGanada: Boolean(anterior?.estrellaGanada || estrellaNueva),
     actualizadoEn: ahora.toISOString(),
+    aciertosPrimerIntento: Math.max(anterior?.aciertosPrimerIntento ?? 0, aciertosPrimerIntento),
+    preguntasPrimerIntento: Math.max(anterior?.preguntasPrimerIntento ?? 0, total),
+    dominado: Boolean(anterior?.dominado || dominadoAhora),
+    dominadoEn: anterior?.dominadoEn ?? (dominadoAhora ? ahora.toISOString() : null),
   };
   if (estrellaNueva) {
     copia.economia.estrellasSaldo += 1;
@@ -237,5 +247,38 @@ export function cerrarSesion(
     });
   }
   copia.actualizadoEn = ahora.toISOString();
-  return { perfil: copia, resultado: { total, aciertos, completado, estrellaNueva, creditosGanados, bonusQuantor } };
+  return { perfil: copia, resultado: { total, aciertos, aciertosPrimerIntento, completado, dominado: Boolean(copia.progresoTemas[codigoMat]?.dominado), dominadoNuevo: dominadoAhora && !anterior?.dominado, estrellaNueva, creditosGanados, bonusQuantor } };
+}
+
+/** P1 PP-13: mezcla determinista de opciones para que la correcta no viva en B/C. */
+export function opcionesPresentadas(ejercicio: Ejercicio, semilla = ''): string[] {
+  const opciones = [...(ejercicio.opciones ?? [])];
+  let h = 2166136261;
+  for (const c of `${ejercicio.id}|${semilla}`) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
+  for (let i = opciones.length - 1; i > 0; i -= 1) {
+    h = Math.imul(h ^ (h >>> 15), 2246822519);
+    const j = Math.abs(h) % (i + 1);
+    [opciones[i], opciones[j]] = [opciones[j]!, opciones[i]!];
+  }
+  return opciones;
+}
+/** P1 PP-14: formato esperado en lenguaje infantil, sin revelar la respuesta. */
+export function formatoRespuesta(ejercicio: Ejercicio): string {
+  if (ejercicio.opciones) return 'Elige una opción. Puedes descartar primero las que no cumplen la condición.';
+  const partes = ejercicio.respuesta.split(';').filter((x) => x.trim()).length;
+  if (partes > 1) return `Responde las ${partes} partes pedidas, separadas por punto y coma. Un equivalente también vale.`;
+  if (/%/.test(ejercicio.respuesta)) return 'Responde con un porcentaje, un decimal o una fracción equivalente.';
+  if (/\//.test(ejercicio.respuesta)) return 'Responde con una fracción equivalente o con su decimal.';
+  if (valoresNumericos(ejercicio.respuesta).length > 0) return 'Escribe el valor; añade la unidad si el enunciado la pide. Un equivalente también vale.';
+  return 'Responde con la idea clave y una razón breve. No hace falta copiar una frase exacta.';
+}
+/** P1 PP-15: tipo de apoyo visual esquemático según el enunciado (no sustituye datos). */
+export function tipoApoyoVisual(ejercicio: Ejercicio): 'fraccion' | 'recta' | 'grafico' | 'geometria' | 'tabla' | null {
+  const t = normalizarRespuesta(ejercicio.enunciado);
+  if (/fraccion|barra|colorea|parte de|\d+\s*\/\s*\d+/.test(t)) return 'fraccion';
+  if (/grafico|diagrama|histograma|eje|puntos/.test(t)) return 'grafico';
+  if (/tabla|frecuencia|media|mediana|moda|probabilidad|dado|moneda|urna/.test(t)) return 'tabla';
+  if (/angulo|triangulo|cuadrado|rectangulo|circulo|perimetro|area|volumen|poligono|diagonal|mediatriz|bisectriz|plano|coordenada|escala|desarrollo|cubo|prisma/.test(t)) return 'geometria';
+  if (/ordena|recta|entero|temperatura|deuda|nivel|posicion/.test(t)) return 'recta';
+  return null;
 }

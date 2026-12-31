@@ -83,12 +83,12 @@ describe('S7 villanos', () => {
     expect(victoria.perfil.historial.at(-1)?.detalle).toContain('Caos Numérico derrotado');
   });
 
-  it('repetir da créditos reducidos sin estrella nueva, idempotente', () => {
+  it('repetir da los mismos créditos (P1) sin estrella nueva, idempotente', () => {
     const perfil = completarZona(crearPerfilSintetico(), 'zona-1');
     const victoria = cerrarCombate(perfil, 'caos-numerico', 10, 10, 10);
     expect(victoria.resultado.creditosGanados).toBe(100);
     const repeticion = cerrarCombate(victoria.perfil, 'caos-numerico', 10, 10, 10);
-    expect(repeticion.resultado).toMatchObject({ ganado: true, estrellaNueva: false, creditosGanados: 20, yaGanadoAntes: true });
+    expect(repeticion.resultado).toMatchObject({ ganado: true, estrellaNueva: false, creditosGanados: 100, yaGanadoAntes: true });
     expect(repeticion.perfil.economia.estrellasSaldo).toBe(1);
     expect(repeticion.perfil.villanos['caos-numerico'].combates).toBe(2);
     expect(repeticion.perfil.economia.operacionesAplicadas.filter((o) => o === 'villano-caos-numerico')).toHaveLength(1);

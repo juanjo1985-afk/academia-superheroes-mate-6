@@ -77,7 +77,7 @@ describe('S6 héroes y habilidades', () => {
     const cierre = cerrarSesion(perfil, 'MAT-01', 10, 10, 10);
     expect(cierre.resultado).toMatchObject({ creditosGanados: 150, bonusQuantor: true });
     const repetido = cerrarSesion(cierre.perfil, 'MAT-01', 10, 10, 10);
-    expect(repetido.resultado.creditosGanados).toBe(30);
+    expect(repetido.resultado.creditosGanados).toBe(150);
   });
 
   it('Metrón recupera cada 20 minutos', () => {

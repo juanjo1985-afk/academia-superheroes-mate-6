@@ -55,3 +55,13 @@ En desarrollo y pruebas solo se usan datos sintéticos. La app guarda alias y av
 ## Sprint P0 psicopedagógico
 
 Corazones 1 cada 30 min y repaso que siempre desbloquea a 0; corrección tolerante a equivalentes; 54 explicaciones escritas por Muse pendientes de validación docente con nota visible; 440 ayudas específicas; ajustes sin PIN con lectura en voz alta; economía solvente inversa (zonas 0/2/3/4/5/6, héroes 1 estrella) sin farmear. Detalle en `docs/cierre-p0-psicopedagogico.md`. Contenido NO_VALIDADO.
+
+## Sprint P1 psicopedagógico
+
+Omega por niveles con créditos (victoria e insignia solo 30/30); dominio
+separado de completado (80 % a primer intento); repaso espaciado 1-3-7
+días; créditos con uso de aprendizaje y repetición no devaluada; salir de
+sesión con confirmación y reanudar; modo simple; opciones mezcladas;
+formato guiado, bloc de notas y apoyo visual esquemático; PIN opcional del
+alumno, ajustes por perfil, «Qué ve el adulto» y clave copiable/descargable.
+Detalle en `docs/cierre-p1-psicopedagogico.md`. Contenido NO_VALIDADO.

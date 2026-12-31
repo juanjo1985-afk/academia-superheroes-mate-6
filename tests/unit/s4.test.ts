@@ -11,12 +11,12 @@ describe('S4 progreso y economía', () => {
     expect(cierre.perfil.economia.creditosEnergia).toBe(100);
   });
 
-  it('repetir da créditos reducidos y no duplica estrella', () => {
+  it('repetir da los mismos créditos (P1) y no duplica estrella', () => {
     const primera = cerrarSesion(crearPerfilSintetico(), 'MAT-01', 10, 10, 10);
     const segunda = cerrarSesion(primera.perfil, 'MAT-01', 10, 10, 10);
-    expect(segunda.resultado.creditosGanados).toBe(20);
+    expect(segunda.resultado.creditosGanados).toBe(100);
     expect(segunda.resultado.estrellaNueva).toBe(false);
-    expect(segunda.perfil.economia.creditosEnergia).toBe(120);
+    expect(segunda.perfil.economia.creditosEnergia).toBe(200);
     expect(segunda.perfil.economia.estrellasSaldo).toBe(1);
   });
 

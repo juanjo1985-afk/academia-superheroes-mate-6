@@ -219,10 +219,10 @@ describe('aplicación DOM: primer uso y reto', () => {
     expect(texto()).toContain('1 de 54 temas');
     clic('[data-nav="mapa"]');
     clic('[data-zona="zona-1"]');
-    expect(texto()).toContain('✓ Completado');
+    expect(texto()).toContain('★ Dominado');
     // Repetir tema completado: sin estrella duplicada al cerrar.
     clic('[data-tema="MAT-01"]');
-    expect(texto()).toContain('✓ Completado');
+    expect(texto()).toContain('★ Dominado');
     clic('[data-nav="mapa"]');
     expect(texto()).toContain('Hola, Nova');
   });
