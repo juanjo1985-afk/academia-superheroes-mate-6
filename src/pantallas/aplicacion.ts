@@ -706,8 +706,8 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
           <button class="accion" type="button" data-villano="${villano.id}">Ver a ${esc(villano.nombre)}</button>
         </div></article>`;
     }).join('');
-    const fondo = FONDO_VILLANOS_ESCRITORIO.src && FONDO_VILLANOS_MOVIL.src
-      ? ` style="--fondo-villanos:url(${FONDO_VILLANOS_ESCRITORIO.src});--fondo-villanos-movil:url(${FONDO_VILLANOS_MOVIL.src})"` : '';
+    const fondo = FONDO_VILLANOS_ESCRITORIO.src
+      ? ` style="--fondo-villanos:url(${FONDO_VILLANOS_ESCRITORIO.src});--fondo-villanos-movil:url(${FONDO_VILLANOS_MOVIL.src ?? FONDO_VILLANOS_ESCRITORIO.src})"` : '';
     return `<section class="villanos-vista" aria-labelledby="titulo-vista"${fondo}>
       <p class="eyebrow">${esc(p.alias)} · Villanos</p>
       <h2 id="titulo-vista" tabindex="-1">Villanos de zona</h2>${avisos()}
@@ -727,8 +727,8 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
     const ev = estadoVillano(p, villano.id);
     const zona = zonaPorId(villano.zona);
     const progreso = progresoZona(p, zona);
-    const fondo = FONDO_VILLANOS_ESCRITORIO.src && FONDO_VILLANOS_MOVIL.src
-      ? ` style="--fondo-villanos:url(${FONDO_VILLANOS_ESCRITORIO.src});--fondo-villanos-movil:url(${FONDO_VILLANOS_MOVIL.src})"` : '';
+    const fondo = FONDO_VILLANOS_ESCRITORIO.src
+      ? ` style="--fondo-villanos:url(${FONDO_VILLANOS_ESCRITORIO.src});--fondo-villanos-movil:url(${FONDO_VILLANOS_MOVIL.src ?? FONDO_VILLANOS_ESCRITORIO.src})"` : '';
     return `<section class="villanos-vista" aria-labelledby="titulo-vista"${fondo}>
       <p class="eyebrow">${esc(villano.zonaNombre)} · Villano</p>
       <h2 id="titulo-vista" tabindex="-1">${villano.icono} ${esc(villano.nombre)}</h2>${avisos()}
@@ -761,8 +761,8 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
     const opciones = ejercicio.opciones
       ? `<fieldset class="opciones"><legend>Elige una respuesta</legend><div class="chips-columna">${ejercicio.opciones.map((opcion) => `<label><input type="radio" name="respuesta" value="${esc(opcion)}" ${resuelta ? 'disabled' : ''} /> <span>${esc(opcion)}</span></label>`).join('')}</div></fieldset>`
       : `<label class="campo">Tu respuesta<input name="respuesta" autocomplete="off" ${resuelta ? 'disabled' : ''} /></label>`;
-    const fondo = FONDO_VILLANOS_ESCRITORIO.src && FONDO_VILLANOS_MOVIL.src
-      ? ` style="--fondo-villanos:url(${FONDO_VILLANOS_ESCRITORIO.src});--fondo-villanos-movil:url(${FONDO_VILLANOS_MOVIL.src})"` : '';
+    const fondo = FONDO_VILLANOS_ESCRITORIO.src
+      ? ` style="--fondo-villanos:url(${FONDO_VILLANOS_ESCRITORIO.src});--fondo-villanos-movil:url(${FONDO_VILLANOS_MOVIL.src ?? FONDO_VILLANOS_ESCRITORIO.src})"` : '';
     return `<section class="villanos-vista" aria-labelledby="titulo-vista"${fondo}>
       <p class="eyebrow">Combate · ${ejercicio.codigoMat} · Pregunta ${estado.combate.indice + 1} de ${estado.combate.ejercicios.length}</p>
       <h2 id="titulo-vista" tabindex="-1">Contra ${esc(villano.nombre)}</h2>
@@ -959,7 +959,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
         <article class="tarjeta"><p class="estado">NO_VALIDADO</p><h3>Banco sin validar</h3><p>Ejercicios y explicaciones sin validación docente. Práctica supervisada, no material oficial cerrado.</p></article>
         <article class="tarjeta"><p class="estado">Privacidad local</p><h3>Sin cuentas</h3><p>Perfiles, PIN y progreso solo en este dispositivo. Alias inventado, sin datos personales.</p></article>
         <article class="tarjeta"><p class="estado">Idioma</p><h3>Castellano activo</h3><p>Catalán desactivado hasta revisión humana; no se ofrece selector catalán en esta publicación.</p></article>
-        <article class="tarjeta"><p class="estado">Imágenes</p><h3>8 pendientes</h3><p>S7-S8 con fallback por código hasta que lleguen las imágenes finales.</p></article>
+        <article class="tarjeta"><p class="estado">Imágenes</p><h3>4 pendientes</h3><p>S8 con fallback por código hasta que lleguen las imágenes finales.</p></article>
         <article class="tarjeta"><p class="estado">Responsable</p><h3>Juanjo</h3><p>Publicación firmada por Juanjo como responsable, sin revisión externa.</p></article>
         <article class="tarjeta"><p class="estado">Licencia</p><h3>MIT solo código</h3><p>Contenido, textos e imágenes no están bajo MIT hasta cerrar derechos.</p></article>
       </div>

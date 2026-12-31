@@ -17,7 +17,7 @@ try {
   await pagina.goto('http://127.0.0.1:4174/');
   await captura('1. Selector sin perfiles', 'Estado inicial con aviso permanente NO_VALIDADO, máximo 5 y alias inventado.');
   await pagina.getByRole('button', { name: 'Publicación' }).click();
-  await captura('1b. Publicación S10', 'GitHub Pages preparado, NO_VALIDADO, privacidad local, castellano con catalán desactivado, 8 imágenes con fallback, responsable y MIT solo código.');
+  await captura('1b. Publicación S10', 'GitHub Pages preparado, NO_VALIDADO, privacidad local, castellano con catalán desactivado, 4 imágenes con fallback, responsable y MIT solo código.');
   await pagina.getByRole('button', { name: 'Perfiles' }).first().click();
   await pagina.getByRole('button', { name: 'Crear perfil' }).click();
   await pagina.getByLabel('Alias inventado').fill('Nova');
@@ -241,7 +241,7 @@ const secciones = capturas
 const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Recorrido Sprint 10 — Academia de Superhéroes Mate 6.º</title>
 <style>body{font-family:system-ui,sans-serif;margin:0;background:#eef6ff;color:#10233f}main{width:min(1100px,calc(100% - 2rem));margin:auto;padding:2rem 0}section{background:#fff;border:2px solid #b9d4ef;border-radius:1.2rem;padding:1.2rem;margin:1.2rem 0}img{width:100%;height:auto;border:1px solid #b9d4ef;border-radius:.8rem}h1{font-size:clamp(2rem,6vw,4rem)}</style></head>
-<body><main><h1>Recorrido del Sprint 10</h1><p>Capturas reales de la aplicación en Chromium con datos sintéticos. Pasa por todas las pantallas y estados hasta S10 y el glosario post-S10: publicación NO_VALIDADO, glosario de 108 términos, Omega, villanos, equipo, corazones y repaso, exportación/importación JSON con PIN y ajustes de accesibilidad. Imágenes S1-S5 completas e integradas; las 8 restantes de S7-S8 se muestran con fallback por código. Accesorios en standby.</p>${secciones}</main></body></html>`;
+<body><main><h1>Recorrido del Sprint 10</h1><p>Capturas reales de la aplicación en Chromium con datos sintéticos. Pasa por todas las pantallas y estados hasta S10 y el glosario post-S10: publicación NO_VALIDADO, glosario de 108 términos, Omega, villanos, equipo, corazones y repaso, exportación/importación JSON con PIN y ajustes de accesibilidad. Imágenes S1-S5 completas e integradas; las 4 restantes de S8 se muestran con fallback por código. Accesorios en standby.</p>${secciones}</main></body></html>`;
 writeFileSync(new URL('../docs/recorrido-s10.html', import.meta.url), html);
 mkdirSync('/home/hatch/workspace/your_files/academia-superheroes-mate-6-s10', { recursive: true });
 writeFileSync('/home/hatch/workspace/your_files/academia-superheroes-mate-6-s10/recorrido-s10.html', html);

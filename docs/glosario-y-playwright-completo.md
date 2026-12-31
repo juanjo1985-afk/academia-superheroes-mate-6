@@ -68,7 +68,7 @@ label-content-name-mismatch).
 
 Imágenes integradas en el mismo lote: Quantor, Metrón, Geometrix, Nébula,
 fondo-equipo-movil (S6 completo), Fraccionador, Doctor Descuento y
-Distorsión. Pendientes: 8 (S7: 3 villanos + 2 fondos; S8: 4).
+Distorsión, Polígono X y Señor Entropía. Pendientes: 4 (S8). S7 completo. Villanos completos.
 
 ## Pendiente conocido
 
@@ -77,4 +77,4 @@ Distorsión. Pendientes: 8 (S7: 3 villanos + 2 fondos; S8: 4).
   `.github/workflows/ci.yml` local ya lo incluye, pero la app de GitHub no
   tiene permiso de workflows y hay que subirlo a mano o por navegador.
 - Validación docente del glosario, banco y explicaciones; catalán humano;
-  lector de pantalla y dispositivos físicos; 8 imágenes S7-S8 con fallback (S6 completo: 6 héroes y fondos de equipo).
+  lector de pantalla y dispositivos físicos; 4 imágenes S8 con fallback (S6 completo: 6 héroes y fondos de equipo).

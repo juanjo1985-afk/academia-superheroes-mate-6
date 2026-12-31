@@ -32,8 +32,12 @@ describe('S7 villanos', () => {
     expect(IMAGENES_VILLANO.fraccionador.src).toMatch(/^data:image\/webp;base64,/);
     expect(IMAGENES_VILLANO['doctor-descuento'].src).toMatch(/^data:image\/webp;base64,/);
     expect(IMAGENES_VILLANO.distorsion.src).toMatch(/^data:image\/webp;base64,/);
-    expect(FONDO_VILLANOS_ESCRITORIO).toMatchObject({ ancho: 1920, alto: 1080, src: null });
-    expect(FONDO_VILLANOS_MOVIL).toMatchObject({ ancho: 1080, alto: 1920, src: null });
+    expect(IMAGENES_VILLANO['poligono-x'].src).toMatch(/^data:image\/webp;base64,/);
+    expect(IMAGENES_VILLANO['senor-entropia'].src).toMatch(/^data:image\/webp;base64,/);
+    expect(FONDO_VILLANOS_ESCRITORIO).toMatchObject({ ancho: 960, alto: 540 });
+    expect(FONDO_VILLANOS_ESCRITORIO.src).toMatch(/^data:image\/webp;base64,/);
+    expect(FONDO_VILLANOS_MOVIL).toMatchObject({ ancho: 756, alto: 1344 });
+    expect(FONDO_VILLANOS_MOVIL.src).toMatch(/^data:image\/webp;base64,/);
   });
 
   it('bloqueado hasta completar todos los temas de la zona', () => {
