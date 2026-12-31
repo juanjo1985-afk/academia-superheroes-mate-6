@@ -28,6 +28,7 @@ import {
 } from '../datos/indexeddb';
 import type { AvatarPerfil, BaseAvatar, IdHeroe, IdVillano, IdZona, PerfilAlumno, TonoPiel } from '../dominio/modelo';
 import { ZONAS, abrirZona, estadoTema, progresoZona, siguienteTema, zonaAbierta, zonaPorId } from '../dominio/zonas';
+import { GLOSARIO, buscarGlosario } from '../dominio/glosario';
 import { MAX_PERFILES, PEINADOS, TRAJES, crearPerfil, normalizarAlias, reiniciarProgreso, validarAlias, validarAvatar } from '../dominio/perfiles';
 import { LIMITE_IMPORTACION_BYTES, aliasSugerido, analizarImportacion, crearExportacionPerfil, nombreArchivoExportacion, prepararImportacion, type ModoImportacion, type VistaPreviaImportacion } from '../dominio/intercambio';
 import {
@@ -43,7 +44,7 @@ import {
   type ConfigAdulto,
 } from '../dominio/seguridad';
 
-type Vista = 'selector' | 'editor' | 'pin-inicial' | 'clave' | 'pin' | 'recuperar' | 'pin-nuevo' | 'panel' | 'mapa' | 'zona' | 'tema' | 'reto' | 'resultado' | 'progreso' | 'equipo' | 'repaso' | 'repaso-reto' | 'repaso-resultado' | 'villanos' | 'villano' | 'combate' | 'combate-resultado' | 'omega' | 'omega-combate' | 'omega-resultado' | 'ruta';
+type Vista = 'selector' | 'editor' | 'pin-inicial' | 'clave' | 'pin' | 'recuperar' | 'pin-nuevo' | 'panel' | 'mapa' | 'zona' | 'tema' | 'reto' | 'resultado' | 'progreso' | 'equipo' | 'repaso' | 'repaso-reto' | 'repaso-resultado' | 'villanos' | 'villano' | 'combate' | 'combate-resultado' | 'omega' | 'omega-combate' | 'omega-resultado' | 'glosario' | 'ruta';
 type AccionSensible = { tipo: 'borrar' | 'reiniciar'; perfil: PerfilAlumno; paso: 1 | 2 };
 
 interface Estado {
@@ -77,6 +78,9 @@ interface Estado {
   resultadoOmega: ResultadoOmega | null;
   exportarPerfilId: string | null;
   importacionPrevia: VistaPreviaImportacion | null;
+  glosarioConsulta: string;
+  glosarioZona: IdZona | 'todas';
+  glosarioTema: string | 'todos';
 }
 
 const avatarDefecto: AvatarPerfil = { base: 'heroe', peinado: 'corto', tonoPiel: 2, traje: 'azul' };
@@ -118,6 +122,9 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
     resultadoOmega: null,
     exportarPerfilId: null,
     importacionPrevia: null,
+    glosarioConsulta: '',
+    glosarioZona: 'todas',
+    glosarioTema: 'todos',
   };
   // S5: recuperación offline de corazones al abrir la web.
   for (const perfil of estado.perfiles) {
@@ -147,6 +154,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
     <nav class="nav" aria-label="Navegación principal">
       <button type="button" data-nav="selector" ${estado.vista === 'selector' ? 'aria-current="page"' : ''}>Perfiles</button>
       ${estado.activoId ? `<button type="button" data-nav="progreso" ${estado.vista === 'progreso' ? 'aria-current="page"' : ''}>Mi progreso</button><button type="button" data-nav="mapa" ${['mapa','zona','tema','reto','resultado'].includes(estado.vista) ? 'aria-current="page"' : ''}>Mapa</button><button type="button" data-nav="equipo" ${estado.vista === 'equipo' ? 'aria-current="page"' : ''}>Equipo</button><button type="button" data-nav="repaso" ${['repaso','repaso-reto','repaso-resultado'].includes(estado.vista) ? 'aria-current="page"' : ''}>Repaso</button><button type="button" data-nav="villanos" ${['villanos','villano','combate','combate-resultado'].includes(estado.vista) ? 'aria-current="page"' : ''}>Villanos</button><button type="button" data-nav="omega" ${['omega','omega-combate','omega-resultado'].includes(estado.vista) ? 'aria-current="page"' : ''}>Omega</button>` : ''}
+      <button type="button" data-nav="glosario" ${estado.vista === 'glosario' ? 'aria-current="page"' : ''}>Glosario</button>
       <button type="button" data-nav="panel">Panel de adulto</button>
       <button type="button" data-nav="ruta" ${estado.vista === 'ruta' ? 'aria-current="page"' : ''}>Publicación</button>
     </nav>`;
@@ -466,6 +474,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       ${p.corazones.actuales === 0 ? '<p class="error" role="alert">Sin corazones no puedes empezar retos nuevos. Puedes leer la teoría y hacer el repaso para recuperar 1 corazón.</p>' : ''}
       <div class="acciones"><button class="accion" type="button" data-empezar-reto ${p.corazones.actuales === 0 ? 'disabled' : ''}>Empezar el reto</button>
       ${p.corazones.actuales === 0 ? '<button class="accion" type="button" data-nav="repaso">Ir al repaso</button>' : ''}
+      <button type="button" data-glosario-tema="${tema.codigo}">Glosario de ${tema.codigo}</button>
       <button type="button" data-zona="${zona.id}">Volver a la zona</button>
       <button type="button" data-nav="mapa">Volver al mapa</button></div>
     </section>`;
@@ -646,7 +655,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
           <p>${esc(heroe.zonaNombre)}</p>
           <p>${esc(heroe.habilidad)}</p>
           ${esActivo
-            ? '<button type="button" disabled aria-label="Héroe activo">Activo ahora</button>'
+            ? '<button type="button" disabled aria-label="Activo ahora, héroe activo">Activo ahora</button>'
             : reclutado
               ? `<button class="accion" type="button" data-activar-heroe="${heroe.id}">Activar a ${esc(heroe.nombre)}</button>`
               : `<p>Cuesta <strong>${COSTE_HEROE_ESTRELLAS} estrellas</strong>.${faltan > 0 ? ` Te faltan ${faltan}.` : ''}</p>
@@ -886,6 +895,49 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
     </section>`;
   }
 
+
+  function vistaGlosario(): string {
+    const resultados = buscarGlosario({ consulta: estado.glosarioConsulta, zonaId: estado.glosarioZona, codigoMat: estado.glosarioTema });
+    const temasFiltro = estado.glosarioZona === 'todas' ? ZONAS.flatMap((z) => z.temas) : zonaPorId(estado.glosarioZona).temas;
+    const grupos = ZONAS.map((zona) => {
+      const deZona = resultados.filter((t) => t.zonaId === zona.id);
+      if (deZona.length === 0) return '';
+      const temas = zona.temas.map((tema) => {
+        const deTema = deZona.filter((t) => t.codigoMat === tema.codigo);
+        if (deTema.length === 0) return '';
+        return `<article class="glosario-tema"><h4>${tema.codigo} · ${esc(tema.titulo)}</h4>
+          <dl>${deTema.map((t) => `<div class="glosario-termino"><dt>${esc(t.termino)}</dt><dd>${esc(t.definicion)}</dd></div>`).join('')}</dl></article>`;
+      }).join('');
+      return `<section class="glosario-zona" aria-labelledby="glosario-${zona.id}"><h3 id="glosario-${zona.id}">${zona.icono} ${esc(zona.nombre)}</h3>${temas}</section>`;
+    }).join('');
+    return `<section aria-labelledby="titulo-vista"><p class="eyebrow">Palabras clave de Mate 6.º</p>
+      <h2 id="titulo-vista" tabindex="-1">Glosario</h2>${avisos()}
+      <p class="intro"><strong>NO_VALIDADO:</strong> ${GLOSARIO.length} términos derivados de los 54 temas, pendientes de revisión docente. Busca por palabra o filtra por zona y tema.</p>
+      <form id="form-glosario" class="glosario-controles" role="search">
+        <label class="campo">Buscar en el glosario
+          <input name="consulta" type="search" aria-label="Buscar en el glosario" value="${esc(estado.glosarioConsulta)}" autocomplete="off" placeholder="Ej.: fracción, perímetro, MAT-29" aria-describedby="glosario-resultados" />
+        </label>
+        <label class="campo">Zona
+          <select name="zona" aria-label="Zona">
+            <option value="todas" ${estado.glosarioZona === 'todas' ? 'selected' : ''}>Todas las zonas</option>
+            ${ZONAS.map((z) => `<option value="${z.id}" ${estado.glosarioZona === z.id ? 'selected' : ''}>${esc(z.nombre)}</option>`).join('')}
+          </select>
+        </label>
+        <label class="campo">Tema
+          <select name="tema" aria-label="Tema">
+            <option value="todos" ${estado.glosarioTema === 'todos' ? 'selected' : ''}>Todos los temas</option>
+            ${temasFiltro.map((t) => `<option value="${t.codigo}" ${estado.glosarioTema === t.codigo ? 'selected' : ''}>${t.codigo} · ${esc(t.titulo)}</option>`).join('')}
+          </select>
+        </label>
+        <div class="acciones"><button type="button" data-glosario-limpiar>Limpiar filtros</button></div>
+      </form>
+      <p id="glosario-resultados" role="status">${resultados.length} de ${GLOSARIO.length} términos</p>
+      ${resultados.length === 0 ? '<p class="error" role="alert">Sin resultados para esa búsqueda. Prueba con otra palabra o limpia los filtros.</p>' : grupos}
+      <div class="acciones"><button type="button" data-nav="mapa">Volver al mapa</button>
+      <button type="button" data-nav="selector">Perfiles</button></div>
+    </section>`;
+  }
+
   function vistaRuta(): string {
     const filas: Array<[string, string, string]> = [
       ['S0', 'Gobierno y base técnica', 'Hecho'],
@@ -907,7 +959,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
         <article class="tarjeta"><p class="estado">NO_VALIDADO</p><h3>Banco sin validar</h3><p>Ejercicios y explicaciones sin validación docente. Práctica supervisada, no material oficial cerrado.</p></article>
         <article class="tarjeta"><p class="estado">Privacidad local</p><h3>Sin cuentas</h3><p>Perfiles, PIN y progreso solo en este dispositivo. Alias inventado, sin datos personales.</p></article>
         <article class="tarjeta"><p class="estado">Idioma</p><h3>Castellano activo</h3><p>Catalán desactivado hasta revisión humana; no se ofrece selector catalán en esta publicación.</p></article>
-        <article class="tarjeta"><p class="estado">Imágenes</p><h3>16 pendientes</h3><p>S6-S8 con fallback por código hasta que lleguen las imágenes finales.</p></article>
+        <article class="tarjeta"><p class="estado">Imágenes</p><h3>8 pendientes</h3><p>S7-S8 con fallback por código hasta que lleguen las imágenes finales.</p></article>
         <article class="tarjeta"><p class="estado">Responsable</p><h3>Juanjo</h3><p>Publicación firmada por Juanjo como responsable, sin revisión externa.</p></article>
         <article class="tarjeta"><p class="estado">Licencia</p><h3>MIT solo código</h3><p>Contenido, textos e imágenes no están bajo MIT hasta cerrar derechos.</p></article>
       </div>
@@ -1004,6 +1056,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       : estado.vista === 'omega' ? vistaOmega()
       : estado.vista === 'omega-combate' ? vistaOmegaCombate()
       : estado.vista === 'omega-resultado' ? vistaOmegaResultado()
+      : estado.vista === 'glosario' ? vistaGlosario()
       : vistaRuta();
     raiz.innerHTML = `${cabecera()}<p class="aviso-publicacion" role="note"><strong>NO_VALIDADO.</strong> Banco y explicaciones sin validación docente; práctica supervisada. Castellano activo; catalán desactivado hasta revisión humana.</p><main id="contenido" class="contenido" tabindex="-1">${contenido}</main>
       <footer class="pie">Sprint 10 · Contenido NO_VALIDADO · Datos solo en este dispositivo · Código MIT · Imágenes y contenido no licenciados</footer>${dialogoSensible()}${dialogoAbrirZona()}${dialogoReclutarHeroe()}${dialogoExportar()}`;
@@ -1111,6 +1164,50 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
         ir('tema');
       }),
     );
+
+    raiz.querySelectorAll<HTMLButtonElement>('[data-glosario-tema]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const codigo = b.dataset.glosarioTema ?? 'todos';
+        const zona = ZONAS.find((z) => z.temas.some((t) => t.codigo === codigo));
+        estado.glosarioConsulta = '';
+        estado.glosarioZona = zona?.id ?? 'todas';
+        estado.glosarioTema = codigo;
+        ir('glosario');
+      }),
+    );
+    const formGlosario = raiz.querySelector<HTMLFormElement>('#form-glosario');
+    if (formGlosario) {
+      formGlosario.addEventListener('submit', (e) => e.preventDefault());
+      const entrada = formGlosario.querySelector<HTMLInputElement>('input[name="consulta"]')!;
+      entrada.addEventListener('input', () => {
+        estado.glosarioConsulta = entrada.value;
+        const cursor = entrada.selectionStart;
+        pintar(false);
+        const nueva = raiz.querySelector<HTMLInputElement>('#form-glosario input[name="consulta"]');
+        nueva?.focus();
+        if (nueva && cursor !== null) nueva.setSelectionRange(cursor, cursor);
+      });
+      const selZona = formGlosario.querySelector<HTMLSelectElement>('select[name="zona"]')!;
+      selZona.addEventListener('change', () => {
+        estado.glosarioZona = selZona.value as IdZona | 'todas';
+        estado.glosarioTema = 'todos';
+        pintar(false);
+        raiz.querySelector<HTMLSelectElement>('#form-glosario select[name="zona"]')?.focus();
+      });
+      const selTema = formGlosario.querySelector<HTMLSelectElement>('select[name="tema"]')!;
+      selTema.addEventListener('change', () => {
+        estado.glosarioTema = selTema.value;
+        pintar(false);
+        raiz.querySelector<HTMLSelectElement>('#form-glosario select[name="tema"]')?.focus();
+      });
+      formGlosario.querySelector<HTMLButtonElement>('[data-glosario-limpiar]')?.addEventListener('click', () => {
+        estado.glosarioConsulta = '';
+        estado.glosarioZona = 'todas';
+        estado.glosarioTema = 'todos';
+        pintar(false);
+        raiz.querySelector<HTMLInputElement>('#form-glosario input[name="consulta"]')?.focus();
+      });
+    }
     raiz.querySelector<HTMLButtonElement>('[data-empezar-reto]')?.addEventListener('click', async () => {
       if (!estado.temaCodigo) return;
       const perfil = activo();

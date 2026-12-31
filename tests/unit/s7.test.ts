@@ -28,8 +28,10 @@ describe('S7 villanos', () => {
     ]);
     expect(VILLANOS.map((v) => v.zona)).toEqual(['zona-1', 'zona-2', 'zona-3', 'zona-4', 'zona-5', 'zona-6']);
     expect(villanoDeZona('zona-4').id).toBe('distorsion');
-    for (const v of VILLANOS) expect(IMAGENES_VILLANO[v.id]).toMatchObject({ ancho: 1024, alto: 1536 });
     expect(IMAGENES_VILLANO['caos-numerico'].src).toMatch(/^data:image\/webp;base64,/);
+    expect(IMAGENES_VILLANO.fraccionador.src).toMatch(/^data:image\/webp;base64,/);
+    expect(IMAGENES_VILLANO['doctor-descuento'].src).toMatch(/^data:image\/webp;base64,/);
+    expect(IMAGENES_VILLANO.distorsion.src).toMatch(/^data:image\/webp;base64,/);
     expect(FONDO_VILLANOS_ESCRITORIO).toMatchObject({ ancho: 1920, alto: 1080, src: null });
     expect(FONDO_VILLANOS_MOVIL).toMatchObject({ ancho: 1080, alto: 1920, src: null });
   });

@@ -1,6 +1,6 @@
 # Imágenes S6 — héroes y equipo
 
-Pendientes de Juanjo: 5. Total pendiente S6+S7: 12 (S6: 5, S7: 7). S1-S5 completos; Voltix, Fractia y fondo equipo escritorio integrados el 31-12-2026.
+Pendientes de Juanjo: 0 en S6. Total pendiente S7+S8: 11 (S7: 7, S8: 4). Fondo equipo móvil integrado el 31-12-2026 (JPG 756×1344 convertido a WebP). S1-S5 completos; los 6 héroes y fondo equipo escritorio integrados el 31-12-2026. Quantor, Metrón, Geometrix y Nébula llegaron como JPG 832×1248 sobre blanco y se recortaron a WebP transparente.
 
 | Archivo | Tamaño | Qué es |
 |---|---:|---|
