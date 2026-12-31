@@ -20,6 +20,7 @@ import {
   guardarConfigAdulto,
   guardarPerfil,
   guardarPrimerPerfilYConfig,
+  importarPerfilTransaccional,
   leerAjustes,
   leerConfigAdulto,
   listarPerfiles,
@@ -27,7 +28,8 @@ import {
 } from '../datos/indexeddb';
 import type { AvatarPerfil, BaseAvatar, IdHeroe, IdVillano, IdZona, PerfilAlumno, TonoPiel } from '../dominio/modelo';
 import { ZONAS, abrirZona, estadoTema, progresoZona, siguienteTema, zonaAbierta, zonaPorId } from '../dominio/zonas';
-import { MAX_PERFILES, PEINADOS, TRAJES, crearPerfil, reiniciarProgreso, validarAlias, validarAvatar } from '../dominio/perfiles';
+import { MAX_PERFILES, PEINADOS, TRAJES, crearPerfil, normalizarAlias, reiniciarProgreso, validarAlias, validarAvatar } from '../dominio/perfiles';
+import { LIMITE_IMPORTACION_BYTES, aliasSugerido, analizarImportacion, crearExportacionPerfil, nombreArchivoExportacion, prepararImportacion, type ModoImportacion, type VistaPreviaImportacion } from '../dominio/intercambio';
 import {
   SESION_ADULTO_MS,
   comprobarVerificador,
@@ -73,6 +75,8 @@ interface Estado {
   resultadoCombate: ResultadoCombate | null;
   omegaCombate: { ejercicios: Ejercicio[]; indice: number; intentosPregunta: number; intentosTotal: number; aciertos: number; feedback: string; feedbackOk: boolean | null; mostrarSolucion: boolean } | null;
   resultadoOmega: ResultadoOmega | null;
+  exportarPerfilId: string | null;
+  importacionPrevia: VistaPreviaImportacion | null;
 }
 
 const avatarDefecto: AvatarPerfil = { base: 'heroe', peinado: 'corto', tonoPiel: 2, traje: 'azul' };
@@ -112,6 +116,8 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
     resultadoCombate: null,
     omegaCombate: null,
     resultadoOmega: null,
+    exportarPerfilId: null,
+    importacionPrevia: null,
   };
   // S5: recuperación offline de corazones al abrir la web.
   for (const perfil of estado.perfiles) {
@@ -136,13 +142,13 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
     return `<header class="cabecera">
       <img class="escudo" src="${IMAGENES.escudo}" alt="Escudo hexagonal de la Academia con una A dorada" />
       <div><p class="marca">Academia de Superhéroes</p><h1>Mate 6.º</h1>
-      <p>Sprint 8 · Omega Prime. Sin cuentas: todo queda en este dispositivo.</p></div>
+      <p>Sprint 9 · JSON, seguridad y accesibilidad. Sin cuentas: todo queda en este dispositivo.</p></div>
     </header>
     <nav class="nav" aria-label="Navegación principal">
       <button type="button" data-nav="selector" ${estado.vista === 'selector' ? 'aria-current="page"' : ''}>Perfiles</button>
       ${estado.activoId ? `<button type="button" data-nav="progreso" ${estado.vista === 'progreso' ? 'aria-current="page"' : ''}>Mi progreso</button><button type="button" data-nav="mapa" ${['mapa','zona','tema','reto','resultado'].includes(estado.vista) ? 'aria-current="page"' : ''}>Mapa</button><button type="button" data-nav="equipo" ${estado.vista === 'equipo' ? 'aria-current="page"' : ''}>Equipo</button><button type="button" data-nav="repaso" ${['repaso','repaso-reto','repaso-resultado'].includes(estado.vista) ? 'aria-current="page"' : ''}>Repaso</button><button type="button" data-nav="villanos" ${['villanos','villano','combate','combate-resultado'].includes(estado.vista) ? 'aria-current="page"' : ''}>Villanos</button><button type="button" data-nav="omega" ${['omega','omega-combate','omega-resultado'].includes(estado.vista) ? 'aria-current="page"' : ''}>Omega</button>` : ''}
       <button type="button" data-nav="panel">Panel de adulto</button>
-      <button type="button" data-nav="ruta" ${estado.vista === 'ruta' ? 'aria-current="page"' : ''}>Ruta S9-S10</button>
+      <button type="button" data-nav="ruta" ${estado.vista === 'ruta' ? 'aria-current="page"' : ''}>Ruta S10</button>
     </nav>`;
   }
 
@@ -238,9 +244,10 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       .map(
         (p) => `<article class="fila-perfil">${avatarHtml(p.avatar, p.alias, 'mini')}
           <div><h3>${esc(p.alias)}</h3><p>${esc(descripcionAvatar(p.avatar))}</p></div>
-          <div class="acciones"><button type="button" data-editar="${p.id}">Editar</button>
-          <button type="button" data-reiniciar="${p.id}">Reiniciar progreso</button>
-          <button class="peligro" type="button" data-borrar="${p.id}">Borrar perfil</button></div></article>`,
+          <div class="acciones"><button type="button" data-editar="${p.id}" aria-label="Editar perfil de ${esc(p.alias)}">Editar</button>
+          <button type="button" data-exportar="${p.id}" aria-label="Exportar JSON de ${esc(p.alias)}">Exportar JSON</button>
+          <button type="button" data-reiniciar="${p.id}" aria-label="Reiniciar progreso de ${esc(p.alias)}">Reiniciar progreso</button>
+          <button class="peligro" type="button" data-borrar="${p.id}" aria-label="Borrar perfil de ${esc(p.alias)}">Borrar perfil</button></div></article>`,
       )
       .join('');
     const ajuste = (clave: keyof AjustesGlobales, etiqueta: string) =>
@@ -249,6 +256,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       <h2 id="titulo-vista" tabindex="-1">Panel de adulto</h2>${avisos()}
       <h3>Perfiles (${estado.perfiles.length}/${MAX_PERFILES})</h3><div class="filas">${filas || '<p>No hay perfiles.</p>'}</div>
       ${estado.perfiles.length < MAX_PERFILES ? '<p><button class="accion" type="button" data-crear>Crear otro perfil</button></p>' : ''}
+      ${vistaPreviaImportacion()}
       ${estado.perfiles.map((p) => { const r = resumenProgreso(p); return `<article class="tarjeta"><h3>Progreso de ${esc(p.alias)}</h3>
         <p>${r.porcentaje} % · ${r.temasCompletados} de ${r.temasTotal} temas · ⭐ ${r.estrellasSaldo} en saldo (${r.estrellasHistoricas} ganadas) · ⚡ ${r.creditosEnergia} créditos · ❤️ ${p.corazones.actuales}/${maxCorazones(p)} corazones · Héroe activo: ${heroeActivo(p) ? esc(heroeActivo(p)!.nombre) : 'ninguno'} (${HEROES.filter((h) => p.heroes[h.id].reclutado).length}/6 reclutados) · Villanos ganados: ${villanosGanados(p)}/6 · Omega Prime: ${estadoOmega(p) === 'ganado' ? 'ganado, insignia conseguida' : estadoOmega(p) === 'disponible' ? 'disponible' : 'bloqueado'} (${p.omega.combates} combates, mejor ${p.omega.mejorAciertos} de ${PREGUNTAS_OMEGA}) · ${p.erroresPendientes.length} errores pendientes de repaso</p>
         ${barraProgreso(r.porcentaje, `Progreso total de ${p.alias}: ${r.porcentaje} por ciento`)}
@@ -265,11 +273,59 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
           <label class="campo">PIN nuevo<input name="nuevo" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required /></label>
           <label class="campo">Repite el PIN nuevo<input name="nuevo2" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required /></label>
           <button class="accion" type="submit">Cambiar PIN</button></form></article>
-        <article class="tarjeta"><h3>Datos en este dispositivo</h3>
+        <article class="tarjeta"><h3>Importar un perfil JSON</h3>
           <p>${estado.perfiles.length} perfil(es) guardados en IndexedDB. Sin cuentas ni envío a servidor.</p>
-          <p><strong>Exportar/importar JSON:</strong> llega en S9. Aquí no se finge.</p></article>
+          <p>Exporta <strong>un perfil</strong> desde su fila. El JSON no contiene PIN, hash ni clave de recuperación. Importar exige PIN, valida el archivo completo, máximo 5 MB, y no guarda nada si falla.</p>
+          <form id="form-importar">
+            <label class="campo">Archivo JSON del perfil
+              <input name="archivo" type="file" accept=".json,application/json" required aria-describedby="ayuda-importar" />
+            </label>
+            <p id="ayuda-importar" class="nota">Un solo perfil, máximo 5 MB. Primero verás una vista previa; todavía no se guardará nada.</p>
+            <label class="campo">PIN de adulto para revisar la importación
+              <input name="pin" type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]{4}" maxlength="4" required />
+            </label>
+            <button class="accion" type="submit">Revisar archivo</button>
+          </form></article>
       </div>
       <p><button type="button" data-cerrar-sesion>Cerrar sesión de adulto</button></p></section>`;
+  }
+
+
+  function vistaPreviaImportacion(): string {
+    const previa = estado.importacionPrevia;
+    if (!previa) return '';
+    const conflicto = estado.perfiles.find((p) => normalizarAlias(p.alias) === normalizarAlias(previa.perfil.alias));
+    const sinHueco = !conflicto && estado.perfiles.length >= MAX_PERFILES;
+    const aliasInicial = conflicto ? aliasSugerido(previa.perfil.alias, estado.perfiles) : previa.perfil.alias;
+    return `<article class="tarjeta importacion-previa" aria-labelledby="titulo-importacion">
+      <h3 id="titulo-importacion" tabindex="-1">Vista previa de importación</h3>
+      <p><strong>${esc(previa.perfil.alias)}</strong> · ${esc(descripcionAvatar(previa.perfil.avatar))}</p>
+      <ul>
+        <li>Temas completados: ${previa.temasCompletados} de ${previa.temasTotal}</li>
+        <li>Estrellas en saldo: ${previa.estrellasSaldo} · Créditos de Energía: ${previa.creditosEnergia}</li>
+        <li>Héroes reclutados: ${previa.heroesReclutados} de 6 · Villanos ganados: ${previa.villanosGanados} de 6</li>
+        <li>Omega Prime: ${previa.omegaGanado ? 'ganado, con insignia' : 'sin ganar'}</li>
+        <li>Versión del archivo: ${previa.versionOrigen} · Exportado: ${esc(previa.exportadoEn.slice(0, 10))}</li>
+      </ul>
+      ${conflicto ? `<p class="error" role="alert">Ya existe un perfil con el alias ${esc(conflicto.alias)}. Elige si añades el importado con otro alias o sustituyes el existente. Sustituir borra el progreso actual de ${esc(conflicto.alias)} y no se puede deshacer.</p>` : '<p>El alias no existe en este dispositivo.</p>'}
+      ${sinHueco ? `<p class="error" role="alert">Ya hay ${MAX_PERFILES} perfiles, el máximo. Borra uno antes de importar este alias nuevo.</p>` : ''}
+      <form id="form-confirmar-importacion">
+        ${conflicto ? `<fieldset class="opciones"><legend>¿Qué quieres hacer?</legend><div class="chips-columna">
+          <label><input type="radio" name="modo" value="anadir" ${estado.perfiles.length >= MAX_PERFILES ? 'disabled' : 'checked'} /> <span>Añadir como perfil nuevo${estado.perfiles.length >= MAX_PERFILES ? ' (sin hueco: ya hay 5)' : ''}</span></label>
+          <label><input type="radio" name="modo" value="sustituir" ${estado.perfiles.length >= MAX_PERFILES ? 'checked' : ''} /> <span>Sustituir el perfil existente ${esc(conflicto.alias)}</span></label>
+        </div></fieldset>` : '<input type="hidden" name="modo" value="anadir" />'}
+        <label class="campo">Alias final en este dispositivo
+          <input name="alias" value="${esc(aliasInicial)}" minlength="2" maxlength="16" autocomplete="off" required aria-describedby="ayuda-alias-importar" />
+        </label>
+        <p id="ayuda-alias-importar" class="nota">Si añades y el alias ya existe, usa uno distinto. Si sustituyes, puedes conservar el mismo alias.</p>
+        <label class="campo">PIN de adulto para confirmar la importación
+          <input name="pin" type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]{4}" maxlength="4" required />
+        </label>
+        <div class="acciones">
+          <button class="accion" type="submit" ${sinHueco ? 'disabled' : ''}>Importar perfil</button>
+          <button type="button" data-importar-cancelar>Cancelar importación</button>
+        </div>
+      </form></article>`;
   }
 
   function barraProgreso(porcentaje: number, etiqueta: string): string {
@@ -840,8 +896,8 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       ['S5', 'Corazones y repaso', 'Aceptado'],
       ['S6', 'Héroes y habilidades', 'Aceptado'],
       ['S7', 'Villanos', 'Aceptado'],
-      ['S8', 'Omega Prime', 'Esta entrega'],
-      ['S9', 'JSON, seguridad y accesibilidad', 'Futuro'],
+      ['S8', 'Omega Prime', 'Aceptado'],
+      ['S9', 'JSON, seguridad y accesibilidad', 'Esta entrega'],
       ['S10', 'Contenido y publicación', 'Futuro'],
     ];
     return `<section aria-labelledby="titulo-vista"><p class="eyebrow">Ruta incremental</p>
@@ -894,6 +950,22 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
     </div></div>`;
   }
 
+
+  function dialogoExportar(): string {
+    const perfil = estado.perfiles.find((p) => p.id === estado.exportarPerfilId);
+    if (!perfil) return '';
+    return `<div class="fondo-dialogo"><div class="dialogo" role="dialog" aria-modal="true" aria-labelledby="dialogo-titulo" aria-describedby="dialogo-descripcion">
+      <h2 id="dialogo-titulo">Exportar a ${esc(perfil.alias)}</h2>
+      <p id="dialogo-descripcion">Se descargará un JSON con un solo perfil y su progreso. No contiene PIN, hash ni clave de recuperación. Guárdalo como un dato personal.</p>${avisos()}
+      <form id="form-exportar">
+        <label class="campo">PIN de adulto para exportar
+          <input name="pin" type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]{4}" maxlength="4" required />
+        </label>
+        <div class="acciones"><button type="button" data-exportar-cancelar>Cancelar</button>
+        <button class="accion" type="submit">Descargar JSON</button></div>
+      </form></div></div>`;
+  }
+
   function pintar(moverFoco = true): void {
     aplicarAjustes();
     const contenido =
@@ -923,11 +995,13 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       : estado.vista === 'omega-combate' ? vistaOmegaCombate()
       : estado.vista === 'omega-resultado' ? vistaOmegaResultado()
       : vistaRuta();
-    raiz.innerHTML = `${cabecera()}<main id="contenido" class="contenido">${contenido}</main>
-      <footer class="pie">Sprint 8 · Datos solo en este dispositivo · Código MIT · Imágenes y contenido no licenciados</footer>${dialogoSensible()}${dialogoAbrirZona()}${dialogoReclutarHeroe()}`;
+    raiz.innerHTML = `${cabecera()}<main id="contenido" class="contenido" tabindex="-1">${contenido}</main>
+      <footer class="pie">Sprint 9 · Datos solo en este dispositivo · Código MIT · Imágenes y contenido no licenciados</footer>${dialogoSensible()}${dialogoAbrirZona()}${dialogoReclutarHeroe()}${dialogoExportar()}`;
     enlazar();
-    if (estado.sensible || estado.abrirZonaId || estado.reclutarHeroeId) {
+    if (estado.sensible || estado.abrirZonaId || estado.reclutarHeroeId || estado.exportarPerfilId) {
       raiz.querySelector<HTMLElement>('.dialogo button, .dialogo input')?.focus();
+    } else if (estado.importacionPrevia && moverFoco) {
+      raiz.querySelector<HTMLElement>('#titulo-importacion')?.focus();
     } else if (moverFoco) {
       raiz.querySelector<HTMLElement>('#titulo-vista')?.focus();
     }
@@ -978,6 +1052,25 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
   }
 
   function enlazar(): void {
+    raiz.onkeydown = (e) => {
+      const dialogo = raiz.querySelector<HTMLElement>('.dialogo');
+      if (!dialogo) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        estado.sensible = null; estado.abrirZonaId = null; estado.reclutarHeroeId = null; estado.exportarPerfilId = null;
+        pintar(false);
+        raiz.querySelector<HTMLElement>('#titulo-vista')?.focus();
+        return;
+      }
+      if (e.key !== 'Tab') return;
+      const enfocables = [...dialogo.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])')]
+        .filter((el) => !el.hasAttribute('hidden'));
+      if (enfocables.length === 0) return;
+      const primero = enfocables[0]!;
+      const ultimo = enfocables[enfocables.length - 1]!;
+      if (e.shiftKey && document.activeElement === primero) { e.preventDefault(); ultimo.focus(); }
+      else if (!e.shiftKey && document.activeElement === ultimo) { e.preventDefault(); primero.focus(); }
+    };
     raiz.querySelectorAll<HTMLButtonElement>('[data-nav]').forEach((b) =>
       b.addEventListener('click', () => {
         const destino = b.dataset.nav as Vista;
@@ -1448,6 +1541,8 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
     raiz.querySelector<HTMLButtonElement>('[data-recuperar]')?.addEventListener('click', () => ir('recuperar'));
     raiz.querySelector<HTMLButtonElement>('[data-cerrar-sesion]')?.addEventListener('click', () => {
       estado.sesionHasta = 0;
+      estado.importacionPrevia = null;
+      estado.exportarPerfilId = null;
       ir('selector', 'Sesión de adulto cerrada.');
     });
     raiz.querySelector<HTMLInputElement>('#clave-guardada')?.addEventListener('change', (e) => {
@@ -1620,6 +1715,93 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       estado.config = { ...estado.config, pin: await crearVerificador(nuevo), actualizadoEn: new Date().toISOString() };
       await guardarConfigAdulto(estado.config);
       ir('panel', 'PIN cambiado. La clave de recuperación sigue siendo la misma.');
+    });
+
+
+    raiz.querySelectorAll<HTMLButtonElement>('[data-exportar]').forEach((b) =>
+      b.addEventListener('click', () => {
+        estado.exportarPerfilId = b.dataset.exportar ?? null;
+        estado.error = '';
+        pintar();
+      }),
+    );
+    raiz.querySelector<HTMLButtonElement>('[data-exportar-cancelar]')?.addEventListener('click', () => {
+      const id = estado.exportarPerfilId;
+      estado.exportarPerfilId = null;
+      pintar(false);
+      raiz.querySelector<HTMLButtonElement>(`[data-exportar="${id}"]`)?.focus();
+    });
+    const formExportar = raiz.querySelector<HTMLFormElement>('#form-exportar');
+    formExportar?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const perfil = estado.perfiles.find((x) => x.id === estado.exportarPerfilId);
+      if (!perfil) return;
+      if (!sesionValida()) { estado.exportarPerfilId = null; return pedirPin('panel'); }
+      const pin = String(new FormData(formExportar).get('pin') ?? '');
+      if (!(await comprobarPin(pin))) return pintar();
+      const exportacion = crearExportacionPerfil(perfil);
+      if (!exportacion.ok) { estado.exportarPerfilId = null; return ir('panel', '', exportacion.mensaje); }
+      const blob = new Blob([`${JSON.stringify(exportacion.valor, null, 2)}\n`], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const enlace = document.createElement('a');
+      enlace.href = url;
+      enlace.download = nombreArchivoExportacion(perfil);
+      document.body.append(enlace);
+      enlace.click();
+      enlace.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      estado.exportarPerfilId = null;
+      ir('panel', `JSON de ${perfil.alias} descargado. No contiene PIN, hash ni clave de recuperación.`);
+    });
+
+    const formImportar = raiz.querySelector<HTMLFormElement>('#form-importar');
+    formImportar?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!sesionValida()) return pedirPin('panel');
+      const datos = new FormData(formImportar);
+      const pin = String(datos.get('pin') ?? '');
+      if (!(await comprobarPin(pin))) return pintar();
+      const archivo = datos.get('archivo');
+      if (!(archivo instanceof File) || archivo.size === 0) return ir('panel', '', 'Elige un archivo JSON del perfil.');
+      if (archivo.size > LIMITE_IMPORTACION_BYTES) return ir('panel', '', 'El archivo supera el límite de 5 MB. No se ha importado nada.');
+      let textoArchivo = '';
+      try { textoArchivo = await archivo.text(); } catch { return ir('panel', '', 'No se pudo leer el archivo. No se ha importado nada.'); }
+      const analizado = analizarImportacion(textoArchivo);
+      if (!analizado.ok) {
+        estado.importacionPrevia = null;
+        return ir('panel', '', `${analizado.mensaje} No se ha importado nada.`);
+      }
+      estado.importacionPrevia = analizado.valor;
+      ir('panel', 'Archivo válido. Revisa la vista previa antes de importar; todavía no se ha guardado nada.');
+    });
+    raiz.querySelector<HTMLButtonElement>('[data-importar-cancelar]')?.addEventListener('click', () => {
+      estado.importacionPrevia = null;
+      ir('panel', 'Importación cancelada. No se ha guardado nada.');
+    });
+    const formConfirmarImportacion = raiz.querySelector<HTMLFormElement>('#form-confirmar-importacion');
+    formConfirmarImportacion?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const previa = estado.importacionPrevia;
+      if (!previa) return;
+      if (!sesionValida()) return pedirPin('panel');
+      const datos = new FormData(formConfirmarImportacion);
+      const pin = String(datos.get('pin') ?? '');
+      if (!(await comprobarPin(pin))) return pintar();
+      const modo = String(datos.get('modo') ?? 'anadir') as ModoImportacion;
+      const aliasFinal = String(datos.get('alias') ?? '');
+      const plan = prepararImportacion(previa, estado.perfiles, modo, aliasFinal);
+      if (!plan.ok) return ir('panel', '', `${plan.mensaje} No se ha importado nada.`);
+      const guardado = await importarPerfilTransaccional(
+        plan.valor.perfilFinal, plan.valor.sustituirId, MAX_PERFILES, normalizarAlias,
+      );
+      if (!guardado.ok) return ir('panel', '', guardado.mensaje);
+      const perfiles = await listarPerfiles();
+      if (perfiles.ok) estado.perfiles = perfiles.valor;
+      if (plan.valor.sustituirId && estado.activoId === plan.valor.sustituirId) estado.activoId = guardado.valor.id;
+      estado.importacionPrevia = null;
+      ir('panel', modo === 'sustituir'
+        ? `Perfil ${guardado.valor.alias} importado sustituyendo el existente.`
+        : `Perfil ${guardado.valor.alias} importado como perfil nuevo.`);
     });
 
     const abrirSensible = (tipo: 'borrar' | 'reiniciar', id: string | undefined) => {

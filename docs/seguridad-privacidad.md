@@ -17,7 +17,7 @@
 
 ## JSON
 
-Amenazas: archivo malformado, campos extra, valores fuera de rango, duplicados, tamaño excesivo, sobrescritura y recompensas duplicadas. Mitigaciones: esquema estricto, validación completa, vista previa, rechazo de duplicados, transacción, reversión e idempotencia.
+Implementado en S9: exportación de un perfil (formato v8) desde el panel con reautenticación PIN, reconstruida campo a campo sin PIN, hash, verificador ni clave. Importación con PIN antes de la vista previa y antes de confirmar; límite 5 MiB por tamaño de archivo y por bytes del texto; JSON parseado sin `eval`; rechazo recursivo de claves secretas y de prototipo; campos exactos sin desconocidos; tipos, rangos, fechas, alias/avatar, temas MAT-01..54, zonas, héroes, villanos, Omega, economía, errores e historial validados en runtime. Sobres heredados v1-v7 solo con un perfil y perfil v1-v7 migrado antes de la validación estricta; versiones futuras rechazadas. Si el alias existe se pregunta añadir con alias distinto o sustituir; máximo 5 perfiles. La escritura comprueba conflicto/máximo y escribe en una única transacción IndexedDB: si falla o hay conflicto, aborta sin escritura parcial (rollback). El archivo exportado sigue siendo un dato personal y debe guardarse con cuidado; no va cifrado.
 
 ## QA
 

@@ -124,3 +124,14 @@ Todas las decisiones siguientes fueron tomadas por Juanjo el **30 de diciembre d
 | D-S8-05 | 150 créditos e insignia, sin mascota | «150 créditos e insignia, sin mascota» | Implementada, única idempotente |
 | D-S8-06 | Repetir: 50 créditos si 30/30 | «Repetir: 50 créditos si 30/30» | Implementada; sustituye «No repetir tras ganar» |
 | D-S8-07 | Empezar S8 | «Autorizo S8» | Autorizada |
+
+## Decisiones S9, 31 de diciembre de 2026
+
+| ID | Decisión | Texto | Estado |
+|---|---|---|---|
+| D-S9-01 | Exportar un perfil | «Exportar un perfil» | Implementada, JSON v8 |
+| D-S9-02 | Importar preguntando añadir o sustituir | «Preguntar: añadir o sustituir» | Implementada con vista previa |
+| D-S9-03 | Exportar e importar con PIN adulto | «Exportar e importar con PIN adulto» | Implementada, reautenticación |
+| D-S9-04 | WCAG 2.2 AA automatizado + teclado | «WCAG 2.2 AA automatizado + teclado» | Implementada con axe; sin lector manual |
+| D-S9-05 | Validación estricta + 5 MB + rollback | «Validación estricta + límite 5 MB + rollback» | Implementada |
+| D-S9-06 | Empezar S9 | «Autorizo S9» | Autorizada |

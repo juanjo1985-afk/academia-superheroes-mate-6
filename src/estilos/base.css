@@ -252,3 +252,15 @@ body.movimiento-reducido *, body.movimiento-reducido *::before, body.movimiento-
 .omega-pendiente small { font-weight:900; letter-spacing:.06em; text-transform:uppercase; }
 .omega-tarjeta.ganado { border-color:#d99a00; box-shadow:0 0 0 3px rgb(255 200 40 / .35); }
 .omega-tarjeta.bloqueado { opacity:.85; }
+
+/* S9 JSON, seguridad y accesibilidad */
+.importacion-previa { margin:1.25rem 0; border-color:#d99a00; background:#fffdf4; }
+.importacion-previa h3:focus { outline:4px solid var(--foco); outline-offset:3px; }
+input[type="file"] { width:100%; }
+.campo input[type="file"] { padding:.8rem; background:#f8fcff; }
+.dialogo { max-height:calc(100vh - 2rem); overflow:auto; }
+main:focus { outline:none; }
+@media (max-width:640px) {
+  .fila-perfil .acciones button { flex:1 1 100%; }
+  .dialogo .acciones button { flex:1 1 100%; }
+}

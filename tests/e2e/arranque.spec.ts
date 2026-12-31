@@ -1,4 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import { readFile } from 'node:fs/promises';
 
 async function crearPrimerPerfil(page: Page): Promise<string> {
   await page.goto('/');
@@ -47,16 +49,16 @@ test('S1 panel adulto, editar, reiniciar y borrar con doble confirmación', asyn
   await page.getByRole('button', { name: 'Reiniciar progreso' }).click();
   await expect(page.getByRole('dialog')).toContainText('No se puede deshacer');
   await page.getByRole('button', { name: 'Entiendo, continuar' }).click();
-  await page.getByLabel('PIN de adulto').fill('2468');
+  await page.getByLabel('PIN de adulto', { exact: true }).fill('2468');
   await page.getByRole('button', { name: 'Reiniciar definitivamente' }).click();
   await expect(page.getByText(/Progreso de Nova Prime reiniciado/)).toBeVisible();
 
   await page.getByRole('button', { name: 'Borrar perfil' }).click();
   await page.getByRole('button', { name: 'Entiendo, continuar' }).click();
-  await page.getByLabel('PIN de adulto').fill('0000');
+  await page.getByLabel('PIN de adulto', { exact: true }).fill('0000');
   await page.getByRole('button', { name: 'Borrar definitivamente' }).click();
   await expect(page.getByRole('dialog').getByRole('alert')).toContainText('PIN incorrecto');
-  await page.getByLabel('PIN de adulto').fill('2468');
+  await page.getByLabel('PIN de adulto', { exact: true }).fill('2468');
   await page.getByRole('button', { name: 'Borrar definitivamente' }).click();
   await expect(page.getByText('Perfil Nova Prime borrado.')).toBeVisible();
 });
@@ -82,7 +84,7 @@ test('S1 teclado y movimiento reducido', async ({ page }) => {
   await page.goto('/');
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'Saltar al contenido' })).toBeFocused();
-  await page.getByRole('button', { name: 'Ruta S9-S10' }).click();
+  await page.getByRole('button', { name: 'Ruta S10' }).click();
   await expect(page.getByRole('heading', { name: 'Qué viene después' })).toBeVisible();
   await expect(page.getByText('Accesorios y personalizaciones siguen en standby.')).toBeVisible();
 });
@@ -401,4 +403,124 @@ test('S8 Omega bloqueado, combate final 30 de 30 con insignia y persiste', async
   await expect(page.getByText(/Ganado, insignia Omega conseguida/)).toBeVisible();
   await page.getByRole('button', { name: 'Mi progreso' }).click();
   await expect(page.getByText(/Insignia Omega conseguida/)).toBeVisible();
+});
+
+
+async function sinViolacionesAxe(page: Page, pantalla: string): Promise<void> {
+  const resultados = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(resultados.violations, `${pantalla}: ${JSON.stringify(resultados.violations.map((v) => ({ id: v.id, nodos: v.nodes.map((n) => n.target) })), null, 2)}`).toEqual([]);
+}
+
+test('S9 exporta un perfil con PIN e importa añadiendo o sustituyendo', async ({ page }) => {
+  await crearPrimerPerfil(page);
+  await page.getByRole('button', { name: 'Panel de adulto' }).first().click();
+  await expect(page.getByRole('heading', { name: 'Panel de adulto' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Exportar JSON de Nova' }).click();
+  await expect(page.getByRole('dialog')).toContainText('No contiene PIN, hash ni clave');
+  await page.getByLabel('PIN de adulto para exportar').fill('0000');
+  await page.getByRole('button', { name: 'Descargar JSON' }).click();
+  await expect(page.getByRole('dialog').getByRole('alert')).toContainText('PIN incorrecto');
+  await page.getByLabel('PIN de adulto para exportar').fill('2468');
+  const descargaPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Descargar JSON' }).click();
+  const descarga = await descargaPromise;
+  expect(descarga.suggestedFilename()).toMatch(/^academia-perfil-nova-\d{4}-\d{2}-\d{2}\.json$/);
+  const rutaDescarga = await descarga.path();
+  if (!rutaDescarga) throw new Error('Sin ruta de descarga');
+  const exportado = JSON.parse(await readFile(rutaDescarga, 'utf8')) as Record<string, unknown>;
+  expect(exportado.versionExportacion).toBe(8);
+  expect((exportado.perfil as Record<string, unknown>).alias).toBe('Nova');
+  expect(JSON.stringify(exportado).toLowerCase()).not.toContain('"pin"');
+  await expect(page.getByText(/JSON de Nova descargado/)).toBeVisible();
+
+  // Importar el mismo archivo: vista previa y conflicto de alias.
+  await page.getByLabel('Archivo JSON del perfil').setInputFiles(rutaDescarga);
+  await page.getByLabel('PIN de adulto para revisar la importación').fill('2468');
+  await page.getByRole('button', { name: 'Revisar archivo' }).click();
+  await expect(page.getByRole('heading', { name: 'Vista previa de importación' })).toBeVisible();
+  await expect(page.getByText(/Ya existe un perfil con el alias Nova/)).toBeVisible();
+  await expect(page.getByLabel('Alias final en este dispositivo')).toHaveValue('Nova 2');
+  await page.getByLabel(/Añadir como perfil nuevo/).check();
+  await page.getByLabel('PIN de adulto para confirmar la importación').fill('2468');
+  await page.getByRole('button', { name: 'Importar perfil' }).click();
+  await expect(page.getByText('Perfil Nova 2 importado como perfil nuevo.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Perfiles (2/5)' })).toBeVisible();
+
+  // Otra vez el mismo archivo, ahora sustituyendo Nova.
+  await page.getByLabel('Archivo JSON del perfil').setInputFiles(rutaDescarga);
+  await page.getByLabel('PIN de adulto para revisar la importación').fill('2468');
+  await page.getByRole('button', { name: 'Revisar archivo' }).click();
+  await page.getByLabel(/Sustituir el perfil existente Nova/).check();
+  await page.getByLabel('Alias final en este dispositivo').fill('Nova');
+  await page.getByLabel('PIN de adulto para confirmar la importación').fill('2468');
+  await page.getByRole('button', { name: 'Importar perfil' }).click();
+  await expect(page.getByText('Perfil Nova importado sustituyendo el existente.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Perfiles (2/5)' })).toBeVisible();
+
+  // Archivo inválido: error claro y sin cambios.
+  await page.getByLabel('Archivo JSON del perfil').setInputFiles({
+    name: 'malo.json', mimeType: 'application/json', buffer: Buffer.from('{"pin":"2468"}'),
+  });
+  await page.getByLabel('PIN de adulto para revisar la importación').fill('2468');
+  await page.getByRole('button', { name: 'Revisar archivo' }).click();
+  await expect(page.getByRole('alert').filter({ hasText: 'No se ha importado nada' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Perfiles (2/5)' })).toBeVisible();
+});
+
+test('S9 accesibilidad axe WCAG 2.2 AA y teclado en diálogo', async ({ page }) => {
+  await page.goto('/');
+  await sinViolacionesAxe(page, 'selector');
+  await page.getByRole('button', { name: 'Crear perfil' }).click();
+  await sinViolacionesAxe(page, 'editor');
+  await page.getByLabel('Alias inventado').fill('Nova');
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await sinViolacionesAxe(page, 'crear PIN');
+  await page.getByLabel('PIN de 4 dígitos', { exact: true }).fill('2468');
+  await page.getByLabel('Repite el PIN').fill('2468');
+  await page.getByRole('button', { name: 'Crear PIN' }).click();
+  await sinViolacionesAxe(page, 'clave');
+  await page.getByLabel('La he guardado en un lugar seguro').check();
+  await page.getByRole('button', { name: 'Terminar' }).click();
+  await sinViolacionesAxe(page, 'mapa');
+  await page.getByRole('button', { name: 'Entrar en Centro de Poder Numérico' }).click();
+  await sinViolacionesAxe(page, 'zona');
+  await page.getByRole('button', { name: 'Empezar MAT-01' }).click();
+  await sinViolacionesAxe(page, 'tema');
+  await page.getByRole('button', { name: 'Empezar el reto' }).click();
+  await sinViolacionesAxe(page, 'reto');
+  await page.getByRole('button', { name: 'Mi progreso' }).click();
+  await sinViolacionesAxe(page, 'progreso');
+  await page.getByRole('button', { name: 'Equipo', exact: true }).click();
+  await sinViolacionesAxe(page, 'equipo');
+  await page.getByRole('button', { name: 'Repaso', exact: true }).click();
+  await sinViolacionesAxe(page, 'repaso');
+  await page.getByRole('button', { name: 'Villanos', exact: true }).click();
+  await sinViolacionesAxe(page, 'villanos');
+  await page.getByRole('button', { name: 'Omega', exact: true }).click();
+  await sinViolacionesAxe(page, 'omega');
+  await page.getByRole('button', { name: 'Panel de adulto' }).first().click();
+  await sinViolacionesAxe(page, 'panel adulto');
+  await page.getByLabel('Contraste alto').check();
+  await page.getByLabel('Texto grande').check();
+  await page.getByLabel('Movimiento reducido').check();
+  await sinViolacionesAxe(page, 'panel con ajustes de accesibilidad');
+
+  // Diálogo exportar: foco dentro, Tab atrapado y Escape cierra.
+  await page.getByRole('button', { name: 'Exportar JSON de Nova' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await sinViolacionesAxe(page, 'diálogo exportar');
+  await expect(page.getByLabel('PIN de adulto para exportar')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Cancelar' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Descargar JSON' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByLabel('PIN de adulto para exportar')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Ruta S10' }).click();
+  await sinViolacionesAxe(page, 'ruta');
 });

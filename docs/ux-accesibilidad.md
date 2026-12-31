@@ -16,3 +16,17 @@ No se afirma conformidad WCAG: falta prueba con lector de pantalla, dispositivos
 - Oleada F, S10: pulido, animaciones aprobadas y publicación.
 
 Accesorios y personalizaciones quedan fuera de las oleadas mientras dure el standby.
+
+## S9: comprobación automatizada
+
+E2E con `@axe-core/playwright` y etiquetas WCAG 2.0/2.1/2.2 A y AA en
+selector, editor, PIN, clave, mapa, zona, tema, reto, progreso, equipo,
+repaso, villanos, Omega, panel adulto, panel con contraste alto/texto
+grande/movimiento reducido, diálogo de exportación y ruta. Diálogos con
+foco inicial, trampa de Tab y Escape; vista previa de importación enfocada;
+etiquetas y descripciones en archivo, PIN, alias y modo de importación;
+errores con `role="alert"` y confirmaciones con `role="status"`.
+
+Esto es evidencia automatizada en Chromium, **no** conformidad WCAG
+completa: siguen pendientes lector de pantalla manual, zoom sostenido,
+dispositivos reales y alumnado.
