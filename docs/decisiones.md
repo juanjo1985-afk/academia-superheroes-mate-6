@@ -135,3 +135,15 @@ Todas las decisiones siguientes fueron tomadas por Juanjo el **30 de diciembre d
 | D-S9-04 | WCAG 2.2 AA automatizado + teclado | «WCAG 2.2 AA automatizado + teclado» | Implementada con axe; sin lector manual |
 | D-S9-05 | Validación estricta + 5 MB + rollback | «Validación estricta + límite 5 MB + rollback» | Implementada |
 | D-S9-06 | Empezar S9 | «Autorizo S9» | Autorizada |
+
+## Decisiones S10, 31 de diciembre de 2026
+
+| ID | Decisión | Texto | Estado |
+|---|---|---|---|
+| D-S10-01 | GitHub Pages público | «GitHub Pages público» | Preparado; activación manual |
+| D-S10-02 | Publicar como NO_VALIDADO visible | «Publicar como NO_VALIDADO visible» | Implementada en web |
+| D-S10-03 | Castellano + catalán desactivado | «Castellano + catalán desactivado» | Implementada; revisión humana pendiente |
+| D-S10-04 | Publicar con fallback, 16 pendientes | «Publicar con fallback, 16 pendientes» | Implementada |
+| D-S10-05 | Juanjo firma como responsable | «Firmo yo como responsable» | Acta preparada, sin revisión externa |
+| D-S10-06 | Repo público también | «Repo público también» | Cambio manual de Juanjo |
+| D-S10-07 | Empezar S10 y publicar | «Autorizo S10 y publicar» | Autorizada |

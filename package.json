@@ -1,9 +1,9 @@
 {
   "name": "academia-superheroes-mate-6",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Academia de Superhéroes Mate 6.º — Sprint 9: JSON, seguridad y accesibilidad",
+  "description": "Academia de Superhéroes Mate 6.º — Sprint 10: contenido y publicación",
   "license": "MIT",
   "engines": {
     "node": ">=22"
@@ -11,6 +11,7 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build && node scripts/verificar-produccion.mjs",
+    "build:pages": "VITE_PAGES=1 npm run build",
     "preview": "vite preview --host 127.0.0.1",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

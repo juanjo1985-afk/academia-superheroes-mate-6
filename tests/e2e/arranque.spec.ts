@@ -84,8 +84,8 @@ test('S1 teclado y movimiento reducido', async ({ page }) => {
   await page.goto('/');
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'Saltar al contenido' })).toBeFocused();
-  await page.getByRole('button', { name: 'Ruta S10' }).click();
-  await expect(page.getByRole('heading', { name: 'Qué viene después' })).toBeVisible();
+  await page.getByRole('button', { name: 'Publicación' }).click();
+  await expect(page.getByRole('heading', { name: 'Publicación y estado del contenido' })).toBeVisible();
   await expect(page.getByText('Accesorios y personalizaciones siguen en standby.')).toBeVisible();
 });
 
@@ -521,6 +521,6 @@ test('S9 accesibilidad axe WCAG 2.2 AA y teclado en diálogo', async ({ page }) 
   await expect(page.getByLabel('PIN de adulto para exportar')).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Ruta S10' }).click();
+  await page.getByRole('button', { name: 'Publicación' }).click();
   await sinViolacionesAxe(page, 'ruta');
 });

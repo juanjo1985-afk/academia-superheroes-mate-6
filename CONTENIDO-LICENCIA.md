@@ -9,4 +9,4 @@ No cubre automáticamente:
 - imágenes, personajes y recursos visuales;
 - documentos maestros o materiales de terceros.
 
-El banco de `contenido/banco-bruto.json` está marcado como `NO_VALIDADO`. Antes de publicar o licenciar contenido hay que cerrar procedencia, derechos, revisión docente, currículo, catalán y accesibilidad.
+El banco de `contenido/banco-bruto.json` está marcado como `NO_VALIDADO`. En S10 Juanjo autorizó publicar visiblemente como NO_VALIDADO y firma como responsable sin revisión externa; eso no licencia el contenido ni cierra procedencia, derechos, revisión docente, currículo, catalán o accesibilidad.

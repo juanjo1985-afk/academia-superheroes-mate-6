@@ -142,13 +142,13 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
     return `<header class="cabecera">
       <img class="escudo" src="${IMAGENES.escudo}" alt="Escudo hexagonal de la Academia con una A dorada" />
       <div><p class="marca">Academia de Superhéroes</p><h1>Mate 6.º</h1>
-      <p>Sprint 9 · JSON, seguridad y accesibilidad. Sin cuentas: todo queda en este dispositivo.</p></div>
+      <p>Sprint 10 · Contenido y publicación. Sin cuentas: todo queda en este dispositivo.</p></div>
     </header>
     <nav class="nav" aria-label="Navegación principal">
       <button type="button" data-nav="selector" ${estado.vista === 'selector' ? 'aria-current="page"' : ''}>Perfiles</button>
       ${estado.activoId ? `<button type="button" data-nav="progreso" ${estado.vista === 'progreso' ? 'aria-current="page"' : ''}>Mi progreso</button><button type="button" data-nav="mapa" ${['mapa','zona','tema','reto','resultado'].includes(estado.vista) ? 'aria-current="page"' : ''}>Mapa</button><button type="button" data-nav="equipo" ${estado.vista === 'equipo' ? 'aria-current="page"' : ''}>Equipo</button><button type="button" data-nav="repaso" ${['repaso','repaso-reto','repaso-resultado'].includes(estado.vista) ? 'aria-current="page"' : ''}>Repaso</button><button type="button" data-nav="villanos" ${['villanos','villano','combate','combate-resultado'].includes(estado.vista) ? 'aria-current="page"' : ''}>Villanos</button><button type="button" data-nav="omega" ${['omega','omega-combate','omega-resultado'].includes(estado.vista) ? 'aria-current="page"' : ''}>Omega</button>` : ''}
       <button type="button" data-nav="panel">Panel de adulto</button>
-      <button type="button" data-nav="ruta" ${estado.vista === 'ruta' ? 'aria-current="page"' : ''}>Ruta S10</button>
+      <button type="button" data-nav="ruta" ${estado.vista === 'ruta' ? 'aria-current="page"' : ''}>Publicación</button>
     </nav>`;
   }
 
@@ -888,20 +888,30 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
 
   function vistaRuta(): string {
     const filas: Array<[string, string, string]> = [
-      ['S0', 'Gobierno y base técnica', 'Aceptado'],
-      ['S1', 'Perfiles y PIN', 'Aceptado'],
-      ['S2', 'Mapa y zonas', 'Entregado'],
-      ['S3', 'Motor matemático', 'Aceptado'],
-      ['S4', 'Progreso y economía', 'Aceptado'],
-      ['S5', 'Corazones y repaso', 'Aceptado'],
-      ['S6', 'Héroes y habilidades', 'Aceptado'],
-      ['S7', 'Villanos', 'Aceptado'],
-      ['S8', 'Omega Prime', 'Aceptado'],
-      ['S9', 'JSON, seguridad y accesibilidad', 'Esta entrega'],
-      ['S10', 'Contenido y publicación', 'Futuro'],
+      ['S0', 'Gobierno y base técnica', 'Hecho'],
+      ['S1', 'Perfiles, avatar y PIN', 'Hecho'],
+      ['S2', 'Mapa y zonas', 'Hecho'],
+      ['S3', 'Motor matemático', 'Hecho'],
+      ['S4', 'Progreso y economía', 'Hecho'],
+      ['S5', 'Corazones y repaso', 'Hecho'],
+      ['S6', 'Héroes', 'Hecho'],
+      ['S7', 'Villanos', 'Hecho'],
+      ['S8', 'Omega Prime', 'Hecho'],
+      ['S9', 'JSON, seguridad y accesibilidad', 'Hecho'],
+      ['S10', 'Contenido y publicación', 'Esta entrega'],
     ];
-    return `<section aria-labelledby="titulo-vista"><p class="eyebrow">Ruta incremental</p>
-      <h2 id="titulo-vista" tabindex="-1">Qué viene después</h2>
+    return `<section aria-labelledby="titulo-vista"><p class="eyebrow">Sprint 10 · Publicación</p>
+      <h2 id="titulo-vista" tabindex="-1">Publicación y estado del contenido</h2>
+      <p class="intro">Preparada para GitHub Pages público bajo <strong>/academia-superheroes-mate-6/</strong>. La visibilidad del repositorio y la activación de Pages las hace Juanjo en GitHub; esta pantalla no afirma que ya esté publicada.</p>
+      <div class="rejilla">
+        <article class="tarjeta"><p class="estado">NO_VALIDADO</p><h3>Banco sin validar</h3><p>Ejercicios y explicaciones sin validación docente. Práctica supervisada, no material oficial cerrado.</p></article>
+        <article class="tarjeta"><p class="estado">Privacidad local</p><h3>Sin cuentas</h3><p>Perfiles, PIN y progreso solo en este dispositivo. Alias inventado, sin datos personales.</p></article>
+        <article class="tarjeta"><p class="estado">Idioma</p><h3>Castellano activo</h3><p>Catalán desactivado hasta revisión humana; no se ofrece selector catalán en esta publicación.</p></article>
+        <article class="tarjeta"><p class="estado">Imágenes</p><h3>16 pendientes</h3><p>S6-S8 con fallback por código hasta que lleguen las imágenes finales.</p></article>
+        <article class="tarjeta"><p class="estado">Responsable</p><h3>Juanjo</h3><p>Publicación firmada por Juanjo como responsable, sin revisión externa.</p></article>
+        <article class="tarjeta"><p class="estado">Licencia</p><h3>MIT solo código</h3><p>Contenido, textos e imágenes no están bajo MIT hasta cerrar derechos.</p></article>
+      </div>
+      <h3>Ruta S0-S10</h3>
       <ol class="ruta">${filas.map(([c, n, e]) => `<li><strong>${c}</strong><span>${n}</span><em>${e}</em></li>`).join('')}</ol>
       <p>Accesorios y personalizaciones siguen en standby.</p></section>`;
   }
@@ -995,8 +1005,8 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       : estado.vista === 'omega-combate' ? vistaOmegaCombate()
       : estado.vista === 'omega-resultado' ? vistaOmegaResultado()
       : vistaRuta();
-    raiz.innerHTML = `${cabecera()}<main id="contenido" class="contenido" tabindex="-1">${contenido}</main>
-      <footer class="pie">Sprint 9 · Datos solo en este dispositivo · Código MIT · Imágenes y contenido no licenciados</footer>${dialogoSensible()}${dialogoAbrirZona()}${dialogoReclutarHeroe()}${dialogoExportar()}`;
+    raiz.innerHTML = `${cabecera()}<p class="aviso-publicacion" role="note"><strong>NO_VALIDADO.</strong> Banco y explicaciones sin validación docente; práctica supervisada. Castellano activo; catalán desactivado hasta revisión humana.</p><main id="contenido" class="contenido" tabindex="-1">${contenido}</main>
+      <footer class="pie">Sprint 10 · Contenido NO_VALIDADO · Datos solo en este dispositivo · Código MIT · Imágenes y contenido no licenciados</footer>${dialogoSensible()}${dialogoAbrirZona()}${dialogoReclutarHeroe()}${dialogoExportar()}`;
     enlazar();
     if (estado.sensible || estado.abrirZonaId || estado.reclutarHeroeId || estado.exportarPerfilId) {
       raiz.querySelector<HTMLElement>('.dialogo button, .dialogo input')?.focus();

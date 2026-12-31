@@ -2,9 +2,9 @@
 
 Aplicación web educativa de Matemáticas de 6.º en desarrollo incremental S0-S10.
 
-## Estado actual: Sprint 9
+## Estado actual: Sprint 10
 
-Este repositorio contiene perfiles y PIN de adulto de S1, mapa y zonas S2, motor matemático S3, progreso y economía S4 y corazones y repaso S5, héroes S6, villanos S7 Omega Prime S8 y JSON/seguridad/accesibilidad S9: 6 héroes por 2 estrellas con 1 activo y habilidades, 6 villanos desbloqueados al completar cada zona con combate de 10 preguntas, y desafío final Omega desbloqueado al completar los 54 temas y ganar los 6 villanos, 30 preguntas (5 por zona) con victoria solo 30 de 30, 150 créditos e insignia única sin mascota y repetición con 50 créditos si 30 de 30; exportación de un perfil JSON con PIN e importación con PIN, vista previa, añadir o sustituir si el alias existe, validación estricta, límite 5 MB, migración y rollback transaccional; auditoría axe WCAG 2.2 AA y teclado en E2E. Imágenes S1-S5 completas e integradas; Voltix, Fractia, fondo equipo escritorio y Caos Numérico integrados; huecos para las 16 imágenes pendientes de S6-S8. Publicación y contenido validado quedan para S10.
+Este repositorio contiene perfiles y PIN de adulto de S1, mapa y zonas S2, motor matemático S3, progreso y economía S4 y corazones y repaso S5, héroes S6, villanos S7 Omega Prime S8 y JSON/seguridad/accesibilidad S9 y contenido/publicación S10: 6 héroes por 2 estrellas con 1 activo y habilidades, 6 villanos desbloqueados al completar cada zona con combate de 10 preguntas, y desafío final Omega desbloqueado al completar los 54 temas y ganar los 6 villanos, 30 preguntas (5 por zona) con victoria solo 30 de 30, 150 créditos e insignia única sin mascota y repetición con 50 créditos si 30 de 30; exportación de un perfil JSON con PIN e importación con PIN, vista previa, añadir o sustituir si el alias existe, validación estricta, límite 5 MB, migración y rollback transaccional; auditoría axe WCAG 2.2 AA y teclado en E2E. Imágenes S1-S5 completas e integradas; Voltix, Fractia, fondo equipo escritorio y Caos Numérico integrados; huecos para las 16 imágenes pendientes de S6-S8. S10 prepara GitHub Pages público con base `/academia-superheroes-mate-6/`, aviso visible **NO_VALIDADO**, castellano activo y catalán desactivado hasta revisión humana, fallback para las 16 imágenes pendientes y acta firmada por Juanjo como responsable sin revisión externa. Activar Pages y hacer público el repo son pasos manuales de Juanjo; el contenido sigue sin validar y sin licenciar.
 
 El motor de accesorios y personalizaciones está **en standby** por decisión de Juanjo.
 
@@ -23,7 +23,7 @@ Comprobación completa local:
 npm run check
 ```
 
-Eso ejecuta tipos, pruebas unitarias, build de producción y E2E de perfiles, PIN, recuperación, panel, mapa, zonas, gasto de estrellas, corazones, repaso, héroes, villanos, Omega Prime, exportación/importación JSON y axe WCAG 2.2 AA. No sustituye prueba con lector de pantalla, dispositivos reales, alumnado ni validación docente.
+Eso ejecuta tipos, pruebas unitarias, build de producción y E2E de perfiles, PIN, recuperación, panel, mapa, zonas, gasto de estrellas, corazones, repaso, héroes, villanos, Omega Prime, exportación/importación JSON, axe WCAG 2.2 AA y vista de publicación S10. No sustituye prueba con lector de pantalla, dispositivos reales, alumnado ni validación docente.
 
 ## Estructura
 

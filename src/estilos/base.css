@@ -264,3 +264,6 @@ main:focus { outline:none; }
   .fila-perfil .acciones button { flex:1 1 100%; }
   .dialogo .acciones button { flex:1 1 100%; }
 }
+
+.aviso-publicacion{border:3px solid var(--dorado);background:#fff7db;color:var(--texto);border-radius:1rem;padding:.9rem 1rem;font-weight:700;margin:0 0 1rem}
+body.contraste-alto .aviso-publicacion{background:#fff;border-color:#000}
