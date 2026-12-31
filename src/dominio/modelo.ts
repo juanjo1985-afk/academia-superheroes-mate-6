@@ -1,5 +1,5 @@
-export const VERSION_ESQUEMA = 6 as const;
-export const VERSION_EXPORTACION = 6 as const;
+export const VERSION_ESQUEMA = 7 as const;
+export const VERSION_EXPORTACION = 7 as const;
 
 export type IdZona = 'zona-1' | 'zona-2' | 'zona-3' | 'zona-4' | 'zona-5' | 'zona-6';
 export type IdHeroe = 'voltix' | 'fractia' | 'quantor' | 'metron' | 'geometrix' | 'nebula';
@@ -60,13 +60,15 @@ export interface VillanoEstado {
 
 export interface OmegaEstado {
   desbloqueado: boolean;
-  misionActual: number;
-  respuestasPorMision: number[][];
   completado: boolean;
   victoria: boolean;
   recompensaAplicada: boolean;
   insigniaOmega: boolean;
-  mascotaHolografica: boolean;
+  /** S8: combates jugados contra Omega Prime. */
+  combates: number;
+  /** S8: mejor resultado en aciertos de 30. */
+  mejorAciertos: number;
+  derrotadoEn: string | null;
 }
 
 export interface MarcasDiarias {
@@ -186,13 +188,13 @@ export function crearPerfilSintetico(ahora = new Date()): PerfilAlumno {
     ) as Record<IdVillano, VillanoEstado>,
     omega: {
       desbloqueado: false,
-      misionActual: 0,
-      respuestasPorMision: [[], [], [], [], [], []],
       completado: false,
       victoria: false,
       recompensaAplicada: false,
       insigniaOmega: false,
-      mascotaHolografica: false,
+      combates: 0,
+      mejorAciertos: 0,
+      derrotadoEn: null,
     },
     marcasDiarias: {
       fechaLocal: fecha.slice(0, 10),
@@ -231,6 +233,10 @@ function esPerfil(valor: unknown): valor is PerfilAlumno {
     (valor.heroeActivo === null || heroes.includes(valor.heroeActivo as IdHeroe)) &&
     esObjeto(valor.villanos) &&
     esObjeto(valor.omega) &&
+    typeof valor.omega.victoria === 'boolean' &&
+    typeof valor.omega.insigniaOmega === 'boolean' &&
+    typeof valor.omega.combates === 'number' &&
+    typeof valor.omega.mejorAciertos === 'number' &&
     esObjeto(valor.marcasDiarias) &&
     Array.isArray(valor.erroresPendientes) &&
     valor.erroresPendientes.every((x) => typeof x === 'string') &&
@@ -245,7 +251,7 @@ export function migrarPerfil(valor: unknown): PerfilAlumno | null {
     copia.avatar = { base: 'heroe', peinado: 'corto', tonoPiel: 2, traje: 'azul' };
   }
   const versionOriginal = copia.versionEsquema as number;
-  if ([1, 2, 3, 4, 5].includes(versionOriginal)) {
+  if ([1, 2, 3, 4, 5, 6].includes(versionOriginal)) {
     copia.versionEsquema = VERSION_ESQUEMA;
     if (!Array.isArray(copia.zonasAbiertas)) copia.zonasAbiertas = ['zona-1'];
     if (!Array.isArray(copia.erroresPendientes)) copia.erroresPendientes = [];
@@ -275,6 +281,19 @@ export function migrarPerfil(valor: unknown): PerfilAlumno | null {
       }
     }
     copia.villanos = villanosObj;
+    // S8: Omega sin mascota; se conserva victoria/insignia/recompensa previas.
+    const omega = esObjeto(copia.omega) ? copia.omega : {};
+    const victoria = omega.victoria === true;
+    copia.omega = {
+      desbloqueado: omega.desbloqueado === true || victoria,
+      completado: omega.completado === true || victoria,
+      victoria,
+      recompensaAplicada: omega.recompensaAplicada === true,
+      insigniaOmega: omega.insigniaOmega === true,
+      combates: typeof omega.combates === 'number' ? omega.combates : victoria ? 1 : 0,
+      mejorAciertos: typeof omega.mejorAciertos === 'number' ? omega.mejorAciertos : victoria ? 30 : 0,
+      derrotadoEn: typeof omega.derrotadoEn === 'string' ? omega.derrotadoEn : null,
+    };
   }
   return esPerfil(copia) ? (copia as unknown as PerfilAlumno) : null;
 }

@@ -112,3 +112,15 @@ Todas las decisiones siguientes fueron tomadas por Juanjo el **30 de diciembre d
 | D-S7-05 | Repetir: créditos reducidos | «Repetir: créditos reducidos» | Implementada, sin estrella nueva |
 | D-S7-06 | Imágenes agrupadas con prompt | «Agrupa imágenes con prompt» | 26 pendientes S3-S7 |
 | D-S7-07 | Empezar S7 | «Autorizo s7» | Autorizada |
+
+## Decisiones S8, 31 de diciembre de 2026
+
+| ID | Decisión | Texto | Estado |
+|---|---|---|---|
+| D-S8-01 | Desbloqueo al completar 54 temas y 6 villanos | «Al completar 54 temas y 6 villanos» | Implementada |
+| D-S8-02 | 30 preguntas, 5 por zona | «30 preguntas, 5 por zona» | Implementada, banco NO_VALIDADO |
+| D-S8-03 | Victoria solo con 30 de 30 | «30 de 30» | Implementada, sin mayoría |
+| D-S8-04 | Igual que villanos: 3 intentos y corazones | «Igual que villanos: 3 intentos y corazones» | Implementada con habilidades |
+| D-S8-05 | 150 créditos e insignia, sin mascota | «150 créditos e insignia, sin mascota» | Implementada, única idempotente |
+| D-S8-06 | Repetir: 50 créditos si 30/30 | «Repetir: 50 créditos si 30/30» | Implementada; sustituye «No repetir tras ganar» |
+| D-S8-07 | Empezar S8 | «Autorizo S8» | Autorizada |

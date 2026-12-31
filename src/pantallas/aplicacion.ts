@@ -10,6 +10,8 @@ import { FONDO_PROGRESO_ESCRITORIO, FONDO_PROGRESO_MOVIL, IMAGEN_CREDITOS, IMAGE
 import { PREGUNTAS_COMBATE, VILLANOS, cerrarCombate, estadoVillano, seleccionarCombate, villanoDeZona, villanoPorId, villanosGanados, type ResultadoCombate } from '../dominio/villanos';
 import { FONDO_VILLANOS_ESCRITORIO, FONDO_VILLANOS_MOVIL, IMAGENES_VILLANO } from '../activos/imagenes-s7';
 import { resumenProgreso } from '../dominio/progreso';
+import { CREDITOS_PRIMERA_VICTORIA_OMEGA, CREDITOS_REPETICION_OMEGA, OMEGA, PREGUNTAS_OMEGA, cerrarOmega, estadoOmega, progresoOmega, seleccionarOmega, type ResultadoOmega } from '../dominio/omega';
+import { FONDO_OMEGA_ESCRITORIO, FONDO_OMEGA_MOVIL, IMAGEN_INSIGNIA_OMEGA, IMAGEN_OMEGA } from '../activos/imagenes-s8';
 import { MAX_INTENTOS, ayudasConHeroe, cerrarSesion, esCorrecta, mayoria, type ResultadoSesion } from '../dominio/motor';
 import { avatarHtml, descripcionAvatar } from '../componentes/avatar';
 import {
@@ -39,7 +41,7 @@ import {
   type ConfigAdulto,
 } from '../dominio/seguridad';
 
-type Vista = 'selector' | 'editor' | 'pin-inicial' | 'clave' | 'pin' | 'recuperar' | 'pin-nuevo' | 'panel' | 'mapa' | 'zona' | 'tema' | 'reto' | 'resultado' | 'progreso' | 'equipo' | 'repaso' | 'repaso-reto' | 'repaso-resultado' | 'villanos' | 'villano' | 'combate' | 'combate-resultado' | 'ruta';
+type Vista = 'selector' | 'editor' | 'pin-inicial' | 'clave' | 'pin' | 'recuperar' | 'pin-nuevo' | 'panel' | 'mapa' | 'zona' | 'tema' | 'reto' | 'resultado' | 'progreso' | 'equipo' | 'repaso' | 'repaso-reto' | 'repaso-resultado' | 'villanos' | 'villano' | 'combate' | 'combate-resultado' | 'omega' | 'omega-combate' | 'omega-resultado' | 'ruta';
 type AccionSensible = { tipo: 'borrar' | 'reiniciar'; perfil: PerfilAlumno; paso: 1 | 2 };
 
 interface Estado {
@@ -69,6 +71,8 @@ interface Estado {
   villanoId: IdVillano;
   combate: { villanoId: IdVillano; ejercicios: Ejercicio[]; indice: number; intentosPregunta: number; intentosTotal: number; aciertos: number; feedback: string; feedbackOk: boolean | null; mostrarSolucion: boolean } | null;
   resultadoCombate: ResultadoCombate | null;
+  omegaCombate: { ejercicios: Ejercicio[]; indice: number; intentosPregunta: number; intentosTotal: number; aciertos: number; feedback: string; feedbackOk: boolean | null; mostrarSolucion: boolean } | null;
+  resultadoOmega: ResultadoOmega | null;
 }
 
 const avatarDefecto: AvatarPerfil = { base: 'heroe', peinado: 'corto', tonoPiel: 2, traje: 'azul' };
@@ -106,6 +110,8 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
     villanoId: 'caos-numerico',
     combate: null,
     resultadoCombate: null,
+    omegaCombate: null,
+    resultadoOmega: null,
   };
   // S5: recuperación offline de corazones al abrir la web.
   for (const perfil of estado.perfiles) {
@@ -130,13 +136,13 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
     return `<header class="cabecera">
       <img class="escudo" src="${IMAGENES.escudo}" alt="Escudo hexagonal de la Academia con una A dorada" />
       <div><p class="marca">Academia de Superhéroes</p><h1>Mate 6.º</h1>
-      <p>Sprint 7 · Villanos de zona. Sin cuentas: todo queda en este dispositivo.</p></div>
+      <p>Sprint 8 · Omega Prime. Sin cuentas: todo queda en este dispositivo.</p></div>
     </header>
     <nav class="nav" aria-label="Navegación principal">
       <button type="button" data-nav="selector" ${estado.vista === 'selector' ? 'aria-current="page"' : ''}>Perfiles</button>
-      ${estado.activoId ? `<button type="button" data-nav="progreso" ${estado.vista === 'progreso' ? 'aria-current="page"' : ''}>Mi progreso</button><button type="button" data-nav="mapa" ${['mapa','zona','tema','reto','resultado'].includes(estado.vista) ? 'aria-current="page"' : ''}>Mapa</button><button type="button" data-nav="equipo" ${estado.vista === 'equipo' ? 'aria-current="page"' : ''}>Equipo</button><button type="button" data-nav="repaso" ${['repaso','repaso-reto','repaso-resultado'].includes(estado.vista) ? 'aria-current="page"' : ''}>Repaso</button><button type="button" data-nav="villanos" ${['villanos','villano','combate','combate-resultado'].includes(estado.vista) ? 'aria-current="page"' : ''}>Villanos</button>` : ''}
+      ${estado.activoId ? `<button type="button" data-nav="progreso" ${estado.vista === 'progreso' ? 'aria-current="page"' : ''}>Mi progreso</button><button type="button" data-nav="mapa" ${['mapa','zona','tema','reto','resultado'].includes(estado.vista) ? 'aria-current="page"' : ''}>Mapa</button><button type="button" data-nav="equipo" ${estado.vista === 'equipo' ? 'aria-current="page"' : ''}>Equipo</button><button type="button" data-nav="repaso" ${['repaso','repaso-reto','repaso-resultado'].includes(estado.vista) ? 'aria-current="page"' : ''}>Repaso</button><button type="button" data-nav="villanos" ${['villanos','villano','combate','combate-resultado'].includes(estado.vista) ? 'aria-current="page"' : ''}>Villanos</button><button type="button" data-nav="omega" ${['omega','omega-combate','omega-resultado'].includes(estado.vista) ? 'aria-current="page"' : ''}>Omega</button>` : ''}
       <button type="button" data-nav="panel">Panel de adulto</button>
-      <button type="button" data-nav="ruta" ${estado.vista === 'ruta' ? 'aria-current="page"' : ''}>Ruta S8-S10</button>
+      <button type="button" data-nav="ruta" ${estado.vista === 'ruta' ? 'aria-current="page"' : ''}>Ruta S9-S10</button>
     </nav>`;
   }
 
@@ -244,7 +250,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       <h3>Perfiles (${estado.perfiles.length}/${MAX_PERFILES})</h3><div class="filas">${filas || '<p>No hay perfiles.</p>'}</div>
       ${estado.perfiles.length < MAX_PERFILES ? '<p><button class="accion" type="button" data-crear>Crear otro perfil</button></p>' : ''}
       ${estado.perfiles.map((p) => { const r = resumenProgreso(p); return `<article class="tarjeta"><h3>Progreso de ${esc(p.alias)}</h3>
-        <p>${r.porcentaje} % · ${r.temasCompletados} de ${r.temasTotal} temas · ⭐ ${r.estrellasSaldo} en saldo (${r.estrellasHistoricas} ganadas) · ⚡ ${r.creditosEnergia} créditos · ❤️ ${p.corazones.actuales}/${maxCorazones(p)} corazones · Héroe activo: ${heroeActivo(p) ? esc(heroeActivo(p)!.nombre) : 'ninguno'} (${HEROES.filter((h) => p.heroes[h.id].reclutado).length}/6 reclutados) · Villanos ganados: ${villanosGanados(p)}/6 · ${p.erroresPendientes.length} errores pendientes de repaso</p>
+        <p>${r.porcentaje} % · ${r.temasCompletados} de ${r.temasTotal} temas · ⭐ ${r.estrellasSaldo} en saldo (${r.estrellasHistoricas} ganadas) · ⚡ ${r.creditosEnergia} créditos · ❤️ ${p.corazones.actuales}/${maxCorazones(p)} corazones · Héroe activo: ${heroeActivo(p) ? esc(heroeActivo(p)!.nombre) : 'ninguno'} (${HEROES.filter((h) => p.heroes[h.id].reclutado).length}/6 reclutados) · Villanos ganados: ${villanosGanados(p)}/6 · Omega Prime: ${estadoOmega(p) === 'ganado' ? 'ganado, insignia conseguida' : estadoOmega(p) === 'disponible' ? 'disponible' : 'bloqueado'} (${p.omega.combates} combates, mejor ${p.omega.mejorAciertos} de ${PREGUNTAS_OMEGA}) · ${p.erroresPendientes.length} errores pendientes de repaso</p>
         ${barraProgreso(r.porcentaje, `Progreso total de ${p.alias}: ${r.porcentaje} por ciento`)}
         <ul>${ZONAS.map((z) => { const pz = progresoZona(p, z); const v = villanoDeZona(z.id); const ev = estadoVillano(p, v.id); return `<li>${esc(z.nombre)}: ${pz.porcentaje} % (${pz.completados}/${pz.total}) · Villano ${esc(v.nombre)}: ${ev === 'ganado' ? 'ganado' : ev === 'disponible' ? 'disponible' : 'bloqueado'} (${p.villanos[v.id].combates} combates)</li>`; }).join('')}</ul>
         <details><summary>Detalle por temas</summary><ul>${ZONAS.flatMap((z) => z.temas.map((t) => { const pt = p.progresoTemas[t.codigo]; return `<li>${t.codigo} ${esc(t.titulo)}: ${pt ? `${pt.estado}, ${pt.aciertos} aciertos, ${pt.intentos} intentos` : 'sin empezar'}</li>`; })).join('')}</ul></details>
@@ -339,6 +345,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       </div>${avisos()}
       <p class="intro">La primera zona está abierta. Las demás se abren gastando estrellas; ganas estrellas completando temas, el repaso diario y derrotando al villano de cada zona completada. Cada fallo cuesta 1 corazón. En Equipo reclutas héroes por 2 estrellas.</p>
       <div class="zonas">${tarjetas}</div>
+      ${(() => { const eo = estadoOmega(p); const po = progresoOmega(p); return `<article class="tarjeta omega-tarjeta ${eo}"><h3>${OMEGA.icono} Omega Prime, desafío final</h3><p>Estado: <strong>${eo === 'ganado' ? '✓ Ganado, insignia Omega conseguida' : eo === 'disponible' ? '⚔️ Disponible: 30 preguntas, solo se gana con 30 de 30' : `🔒 Bloqueado: completa los 54 temas (${po.temasCompletados}/${po.temasTotal}) y gana los 6 villanos (${po.villanosGanados}/${po.villanosTotal})`}</strong></p><button class="accion" type="button" data-nav="omega">Ver a Omega Prime</button></article>`; })()}
       <div class="acciones"><button type="button" data-editar="${p.id}">Editar avatar</button>
       <button type="button" data-nav="selector">Cambiar de perfil</button>
       <button type="button" data-nav="panel">Panel de adulto</button></div>
@@ -486,6 +493,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
         <article class="tarjeta"><h3>Villanos</h3><p class="saldo">⚔️ ${r.villanosGanados} de 6 ganados</p>
         <ul>${VILLANOS.map((v) => { const ev = estadoVillano(p, v.id); return `<li>${v.icono} ${esc(v.nombre)}: ${ev === 'ganado' ? '✓ ganado' : ev === 'disponible' ? '⚔️ disponible' : '🔒 bloqueado'}</li>`; }).join('')}</ul>
         <button class="accion" type="button" data-nav="villanos">Ir a villanos</button></article>
+        ${(() => { const eo = estadoOmega(p); const po = progresoOmega(p); return `<article class="tarjeta omega-tarjeta ${eo}"><h3>${OMEGA.icono} Omega Prime</h3>${imagenInsigniaOmega(p)}<p class="saldo">${eo === 'ganado' ? '✓ Ganado' : eo === 'disponible' ? '⚔️ Disponible' : '🔒 Bloqueado'}</p><p>${po.temasCompletados}/${po.temasTotal} temas · ${po.villanosGanados}/${po.villanosTotal} villanos · ${p.omega.combates} combates · mejor ${p.omega.mejorAciertos} de ${PREGUNTAS_OMEGA}${p.omega.insigniaOmega ? ' · Insignia Omega conseguida' : ''}</p><button class="accion" type="button" data-nav="omega">Ir a Omega Prime</button></article>`; })()}
       </div>
       <article class="tarjeta"><h3>Movimientos recientes</h3>
       <ul>${[...p.historial].slice(-8).reverse().map((h) => `<li>${esc(h.detalle)}</li>`).join('') || '<li>Completa tu primer tema para ganar estrella y créditos.</li>'}</ul></article>
@@ -727,6 +735,101 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
     </section>`;
   }
 
+
+  function fondoOmega(): string {
+    return FONDO_OMEGA_ESCRITORIO.src && FONDO_OMEGA_MOVIL.src
+      ? ` style="--fondo-omega:url(${FONDO_OMEGA_ESCRITORIO.src});--fondo-omega-movil:url(${FONDO_OMEGA_MOVIL.src})"` : '';
+  }
+
+  function imagenOmega(): string {
+    if (IMAGEN_OMEGA.src) return `<img class="omega-imagen" src="${IMAGEN_OMEGA.src}" alt="Ilustración de Omega Prime" />`;
+    return `<div class="omega-imagen omega-pendiente" role="img" aria-label="Imagen de Omega Prime pendiente de entregar"><span aria-hidden="true">${OMEGA.icono}</span><small>Imagen pendiente</small></div>`;
+  }
+
+  function imagenInsigniaOmega(p: PerfilAlumno): string {
+    if (IMAGEN_INSIGNIA_OMEGA.src) return `<img class="resultado-imagen" src="${IMAGEN_INSIGNIA_OMEGA.src}" alt="Insignia Omega${p.omega.insigniaOmega ? ' conseguida' : ''}" />`;
+    return `<div class="resultado-imagen resultado-pendiente" role="img" aria-label="Insignia Omega${p.omega.insigniaOmega ? ' conseguida' : ' aún no conseguida'}. Imagen pendiente de entregar"><span aria-hidden="true">🏅</span><small>Imagen pendiente</small></div>`;
+  }
+
+  function etiquetaOmega(p: PerfilAlumno): string {
+    const eo = estadoOmega(p);
+    return eo === 'ganado' ? '✓ Ganado' : eo === 'disponible' ? '⚔️ Disponible' : '🔒 Bloqueado';
+  }
+
+  function vistaOmega(): string {
+    const p = activo();
+    if (!p) return vistaSelector();
+    const eo = estadoOmega(p);
+    const po = progresoOmega(p);
+    return `<section class="omega-vista" aria-labelledby="titulo-vista"${fondoOmega()}>
+      <p class="eyebrow">Desafío final de la Academia</p>
+      <h2 id="titulo-vista" tabindex="-1">${OMEGA.icono} Omega Prime</h2>${avisos()}
+      ${imagenOmega()}
+      <p class="intro">${esc(OMEGA.descripcion)}</p>
+      <p>Estado: <strong>${etiquetaOmega(p)}</strong> · Temas: ${po.temasCompletados}/${po.temasTotal} · Villanos ganados: ${po.villanosGanados}/${po.villanosTotal} · Combates jugados: ${p.omega.combates} · Mejor resultado: ${p.omega.mejorAciertos} de ${PREGUNTAS_OMEGA}</p>
+      ${p.omega.insigniaOmega ? `<p class="saldo">🏅 Insignia Omega conseguida</p>${imagenInsigniaOmega(p)}` : ''}
+      <article class="tarjeta"><h3>El combate final</h3>
+      <p>${PREGUNTAS_OMEGA} preguntas, 5 de cada zona, del banco bruto no validado · ${MAX_INTENTOS} intentos por pregunta · ayuda progresiva · cada fallo cuesta 1 corazón, igual que con los villanos. Actúa la habilidad de tu héroe activo.</p>
+      <p>Solo se gana con <strong>30 de 30</strong>. ${eo === 'ganado' ? `Ya lo ganaste: repetir y volver a hacer 30 de 30 da <strong>${CREDITOS_REPETICION_OMEGA} créditos</strong>.` : `Al ganar por primera vez consigues <strong>${CREDITOS_PRIMERA_VICTORIA_OMEGA} créditos y la insignia Omega</strong>, una sola vez y sin mascota.`}</p></article>
+      ${corazonesHtml(p)}${heroeActivoHtml(p)}
+      ${eo === 'bloqueado' ? `<p class="error" role="alert">Bloqueado: completa los 54 temas (${po.temasCompletados}/${po.temasTotal}) y gana los 6 villanos (${po.villanosGanados}/${po.villanosTotal}) para desbloquear a Omega Prime.</p>` : ''}
+      ${eo !== 'bloqueado' && p.corazones.actuales === 0 ? '<p class="error" role="alert">Sin corazones no puedes combatir. Haz el repaso para recuperar 1 corazón.</p>' : ''}
+      <div class="acciones">
+      ${eo === 'bloqueado'
+        ? '<button class="accion" type="button" data-nav="mapa">Ir al mapa</button><button type="button" data-nav="villanos">Ir a villanos</button>'
+        : `<button class="accion" type="button" data-empezar-omega ${p.corazones.actuales === 0 ? 'disabled' : ''}>${eo === 'ganado' ? 'Repetir el combate final' : 'Empezar el combate final'}</button>`}
+      ${eo !== 'bloqueado' && p.corazones.actuales === 0 ? '<button class="accion" type="button" data-nav="repaso">Ir al repaso</button>' : ''}
+      <button type="button" data-nav="mapa">Volver al mapa</button>
+      <button type="button" data-nav="progreso">Mi progreso</button></div>
+    </section>`;
+  }
+
+  function vistaOmegaCombate(): string {
+    const p = activo();
+    if (!p || !estado.omegaCombate) return vistaOmega();
+    const ejercicio = estado.omegaCombate.ejercicios[estado.omegaCombate.indice]!;
+    const zona = ZONAS.find((z) => z.temas.some((t) => t.codigo === ejercicio.codigoMat));
+    const ayudas = ayudasConHeroe(p, ejercicio).slice(0, estado.omegaCombate.intentosPregunta + (heroeActivo(p)?.id === 'nebula' ? 1 : 0));
+    const resuelta = estado.omegaCombate.feedbackOk === true || estado.omegaCombate.mostrarSolucion;
+    const opciones = ejercicio.opciones
+      ? `<fieldset class="opciones"><legend>Elige una respuesta</legend><div class="chips-columna">${ejercicio.opciones.map((opcion) => `<label><input type="radio" name="respuesta" value="${esc(opcion)}" ${resuelta ? 'disabled' : ''} /> <span>${esc(opcion)}</span></label>`).join('')}</div></fieldset>`
+      : `<label class="campo">Tu respuesta<input name="respuesta" autocomplete="off" ${resuelta ? 'disabled' : ''} /></label>`;
+    return `<section class="omega-vista" aria-labelledby="titulo-vista"${fondoOmega()}>
+      <p class="eyebrow">Combate final · ${zona ? esc(zona.nombre) : ''} · ${ejercicio.codigoMat} · Pregunta ${estado.omegaCombate.indice + 1} de ${estado.omegaCombate.ejercicios.length}</p>
+      <h2 id="titulo-vista" tabindex="-1">Contra Omega Prime</h2>
+      ${barraProgreso(Math.round((estado.omegaCombate.indice / estado.omegaCombate.ejercicios.length) * 100), `Progreso del combate final: pregunta ${estado.omegaCombate.indice + 1} de ${estado.omegaCombate.ejercicios.length}`)}
+      ${heroeActivoHtml(p)}<p>Aciertos: <strong>${estado.omegaCombate.aciertos}</strong> · Solo se gana con 30 de 30 · Intentos en esta pregunta: <strong>${estado.omegaCombate.intentosPregunta} de ${MAX_INTENTOS}</strong></p>${corazonesHtml(p)}
+      <article class="tarjeta pregunta"><h3>${esc(ejercicio.enunciado)}</h3>
+      <form id="form-omega">${opciones}
+      ${resuelta ? '' : '<button class="accion" type="submit">Comprobar respuesta</button>'}</form>
+      ${estado.omegaCombate.feedback ? `<div class="${estado.omegaCombate.feedbackOk ? 'resultado' : 'error'}" role="${estado.omegaCombate.feedbackOk ? 'status' : 'alert'}">${estado.omegaCombate.feedbackOk ? imagenResultado('acierto') : imagenResultado('fallo')}<p>${esc(estado.omegaCombate.feedback)}</p></div>` : ''}
+      ${ayudas.length && !resuelta ? `<div class="ayudas"><h4>Ayudas${heroeActivo(p)?.id === 'nebula' ? ' (con pista extra de Nébula)' : ''}</h4><ol>${ayudas.map((a) => `<li>${esc(a)}</li>`).join('')}</ol></div>` : ''}
+      ${estado.omegaCombate.mostrarSolucion ? `<p class="resultado">Respuesta correcta: <strong>${esc(ejercicio.respuesta)}</strong></p>` : ''}
+      ${resuelta ? `<p><button class="accion" type="button" data-siguiente-omega>${p.corazones.actuales === 0 ? 'Ir al repaso' : estado.omegaCombate.indice + 1 >= estado.omegaCombate.ejercicios.length ? 'Ver resultado del combate final' : 'Siguiente pregunta'}</button></p>` : ''}
+      </article>
+      <p><button type="button" data-nav="omega">Salir del combate final</button></p>
+    </section>`;
+  }
+
+  function vistaOmegaResultado(): string {
+    const p = activo();
+    if (!p || !estado.resultadoOmega || !estado.omegaCombate) return vistaOmega();
+    const r = estado.resultadoOmega;
+    return `<section class="omega-vista" aria-labelledby="titulo-vista"${fondoOmega()}>
+      <p class="eyebrow">Combate final · Resultado</p>
+      <h2 id="titulo-vista" tabindex="-1">${r.ganado ? '¡Omega Prime derrotado!' : 'Omega Prime sigue en pie'}</h2>${avisos()}
+      ${r.ganado ? imagenInsigniaOmega(p) : imagenResultado('fallo')}
+      <p class="intro">Has acertado <strong>${r.aciertos} de ${r.total}</strong>. ${r.ganado ? '30 de 30: desafío final superado.' : 'Solo se gana con 30 de 30; refuerza tus errores en el repaso y vuelve a intentarlo.'}</p>
+      ${r.insigniaNueva ? '<p class="saldo">🏅 Insignia Omega conseguida</p>' : r.ganado ? '<p>La insignia Omega ya la tenías; no se duplica.</p>' : ''}
+      <p>⚡ +${r.creditosGanados} Créditos de Energía${r.yaGanadoAntes && r.ganado ? ' (repetición 30 de 30)' : ''}</p>
+      <p>Mejor resultado: <strong>${p.omega.mejorAciertos} de ${PREGUNTAS_OMEGA}</strong> · Combates: ${p.omega.combates} · Saldos: <strong>⭐ ${p.economia.estrellasSaldo} estrellas · ⚡ ${p.economia.creditosEnergia} créditos</strong></p>
+      ${corazonesHtml(p)}
+      <div class="acciones"><button class="accion" type="button" data-nav="omega">Volver a Omega Prime</button>
+      <button type="button" data-nav="progreso">Mi progreso</button>
+      <button type="button" data-nav="mapa">Volver al mapa</button></div>
+    </section>`;
+  }
+
   function vistaRuta(): string {
     const filas: Array<[string, string, string]> = [
       ['S0', 'Gobierno y base técnica', 'Aceptado'],
@@ -736,8 +839,8 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       ['S4', 'Progreso y economía', 'Aceptado'],
       ['S5', 'Corazones y repaso', 'Aceptado'],
       ['S6', 'Héroes y habilidades', 'Aceptado'],
-      ['S7', 'Villanos', 'Esta entrega'],
-      ['S8', 'Omega Prime', 'Futuro'],
+      ['S7', 'Villanos', 'Aceptado'],
+      ['S8', 'Omega Prime', 'Esta entrega'],
       ['S9', 'JSON, seguridad y accesibilidad', 'Futuro'],
       ['S10', 'Contenido y publicación', 'Futuro'],
     ];
@@ -816,9 +919,12 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       : estado.vista === 'villano' ? vistaVillano()
       : estado.vista === 'combate' ? vistaCombate()
       : estado.vista === 'combate-resultado' ? vistaCombateResultado()
+      : estado.vista === 'omega' ? vistaOmega()
+      : estado.vista === 'omega-combate' ? vistaOmegaCombate()
+      : estado.vista === 'omega-resultado' ? vistaOmegaResultado()
       : vistaRuta();
     raiz.innerHTML = `${cabecera()}<main id="contenido" class="contenido">${contenido}</main>
-      <footer class="pie">Sprint 7 · Datos solo en este dispositivo · Código MIT · Imágenes y contenido no licenciados</footer>${dialogoSensible()}${dialogoAbrirZona()}${dialogoReclutarHeroe()}`;
+      <footer class="pie">Sprint 8 · Datos solo en este dispositivo · Código MIT · Imágenes y contenido no licenciados</footer>${dialogoSensible()}${dialogoAbrirZona()}${dialogoReclutarHeroe()}`;
     enlazar();
     if (estado.sensible || estado.abrirZonaId || estado.reclutarHeroeId) {
       raiz.querySelector<HTMLElement>('.dialogo button, .dialogo input')?.focus();
@@ -875,7 +981,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
     raiz.querySelectorAll<HTMLButtonElement>('[data-nav]').forEach((b) =>
       b.addEventListener('click', () => {
         const destino = b.dataset.nav as Vista;
-        if (destino === 'equipo' && (estado.vista === 'reto' || estado.vista === 'repaso-reto' || estado.vista === 'combate')) {
+        if (destino === 'equipo' && (estado.vista === 'reto' || estado.vista === 'repaso-reto' || estado.vista === 'combate' || estado.vista === 'omega-combate')) {
           estado.error = 'No puedes cambiar el héroe activo durante un reto en curso. Sal del reto primero.';
           pintar(false);
           return;
@@ -1161,6 +1267,104 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       estado.resultadoCombate = cierre.resultado;
       ir('combate-resultado');
     });
+
+    raiz.querySelector<HTMLButtonElement>('[data-empezar-omega]')?.addEventListener('click', async () => {
+      const perfil = activo();
+      if (!perfil) return;
+      const recuperacion = aplicarRecuperacion(perfil);
+      if (recuperacion.recuperados > 0) {
+        await guardarPerfil(recuperacion.perfil);
+        estado.perfiles = estado.perfiles.map((x) => (x.id === perfil.id ? recuperacion.perfil : x));
+      }
+      const actual = activo()!;
+      if (estadoOmega(actual) === 'bloqueado') {
+        return ir('omega', '', 'Omega Prime sigue bloqueado: completa los 54 temas y gana los 6 villanos.');
+      }
+      if (actual.corazones.actuales === 0) {
+        return ir('omega', '', 'Sin corazones no puedes combatir. Haz el repaso o espera a recuperar 1 corazón.');
+      }
+      estado.omegaCombate = {
+        ejercicios: seleccionarOmega(actual),
+        indice: 0, intentosPregunta: 0, intentosTotal: 0, aciertos: 0,
+        feedback: '', feedbackOk: null, mostrarSolucion: false,
+      };
+      estado.resultadoOmega = null;
+      ir('omega-combate');
+    });
+    const formOmega = raiz.querySelector<HTMLFormElement>('#form-omega');
+    formOmega?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!estado.omegaCombate) return;
+      const ejercicio = estado.omegaCombate.ejercicios[estado.omegaCombate.indice]!;
+      const respuesta = String(new FormData(formOmega).get('respuesta') ?? '');
+      if (!respuesta.trim()) {
+        estado.omegaCombate.feedback = 'Escribe o elige una respuesta antes de comprobar.';
+        estado.omegaCombate.feedbackOk = false;
+        pintar(false);
+        return;
+      }
+      estado.omegaCombate.intentosPregunta += 1;
+      estado.omegaCombate.intentosTotal += 1;
+      const perfil = activo();
+      if (esCorrecta(ejercicio, respuesta)) {
+        estado.omegaCombate.aciertos += 1;
+        estado.omegaCombate.feedbackOk = true;
+        estado.omegaCombate.feedback = '¡Correcto! Buen golpe a Omega Prime.';
+        if (perfil && perfil.erroresPendientes.includes(ejercicio.id)) {
+          const actualizado = resolverError(perfil, ejercicio.id);
+          await guardarPerfil(actualizado);
+          estado.perfiles = estado.perfiles.map((x) => (x.id === perfil.id ? actualizado : x));
+        }
+      } else {
+        let quedan = perfil?.corazones.actuales ?? 0;
+        let perdidaEvitada = false;
+        if (perfil) {
+          const resultadoPerdida = perderCorazonConResultado(perfil, ejercicio.id);
+          perdidaEvitada = resultadoPerdida.perdidaEvitada;
+          quedan = resultadoPerdida.perfil.corazones.actuales;
+          await guardarPerfil(resultadoPerdida.perfil);
+          estado.perfiles = estado.perfiles.map((x) => (x.id === perfil.id ? resultadoPerdida.perfil : x));
+        }
+        estado.omegaCombate.feedbackOk = false;
+        if (perdidaEvitada) {
+          if (estado.omegaCombate.intentosPregunta >= MAX_INTENTOS) estado.omegaCombate.mostrarSolucion = true;
+          estado.omegaCombate.feedback = `No es correcto, pero Geometrix evitó que perdieras un corazón hoy. Te quedan ${quedan} corazones y ${Math.max(0, MAX_INTENTOS - estado.omegaCombate.intentosPregunta)} intentos.`;
+        } else if (quedan === 0) {
+          estado.omegaCombate.mostrarSolucion = true;
+          estado.omegaCombate.feedback = 'No es correcto. Has perdido tu último corazón: el combate final se detiene. Haz el repaso para recuperar 1 corazón.';
+        } else if (estado.omegaCombate.intentosPregunta >= MAX_INTENTOS) {
+          estado.omegaCombate.mostrarSolucion = true;
+          estado.omegaCombate.feedback = `Se acabaron los intentos de esta pregunta. −1 corazón; te quedan ${quedan}. Mira la respuesta correcta y sigue.`;
+        } else {
+          estado.omegaCombate.feedback = `No es correcto. −1 corazón; te quedan ${quedan}. Te quedan ${MAX_INTENTOS - estado.omegaCombate.intentosPregunta} intentos; usa la ayuda.`;
+        }
+      }
+      pintar(false);
+      raiz.querySelector<HTMLElement>('[data-siguiente-omega], #form-omega button')?.focus();
+    });
+    raiz.querySelector<HTMLButtonElement>('[data-siguiente-omega]')?.addEventListener('click', async () => {
+      const perfil = activo();
+      if (!perfil || !estado.omegaCombate) return;
+      if (perfil.corazones.actuales === 0) {
+        estado.omegaCombate = null;
+        return ir('repaso', 'Combate final detenido sin corazones. Completa el repaso para recuperar 1 corazón.');
+      }
+      if (estado.omegaCombate.indice + 1 < estado.omegaCombate.ejercicios.length) {
+        estado.omegaCombate.indice += 1;
+        estado.omegaCombate.intentosPregunta = 0;
+        estado.omegaCombate.feedback = '';
+        estado.omegaCombate.feedbackOk = null;
+        estado.omegaCombate.mostrarSolucion = false;
+        ir('omega-combate');
+        return;
+      }
+      const cierre = cerrarOmega(perfil, estado.omegaCombate.ejercicios.length, estado.omegaCombate.aciertos, estado.omegaCombate.intentosTotal);
+      const guardado = await guardarPerfil(cierre.perfil);
+      if (!guardado.ok) return ir('omega-combate', '', guardado.mensaje);
+      estado.perfiles = estado.perfiles.map((x) => (x.id === perfil.id ? cierre.perfil : x));
+      estado.resultadoOmega = cierre.resultado;
+      ir('omega-resultado');
+    });
     raiz.querySelectorAll<HTMLButtonElement>('[data-abrir-zona]').forEach((b) =>
       b.addEventListener('click', () => {
         estado.abrirZonaId = (b.dataset.abrirZona as IdZona) ?? null;
@@ -1213,7 +1417,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
         const perfil = activo();
         const id = b.dataset.activarHeroe as IdHeroe | undefined;
         if (!perfil || !id) return;
-        if (estado.vista === 'reto' || estado.vista === 'repaso-reto' || estado.vista === 'combate') return ir('equipo', '', 'No puedes cambiar el héroe activo durante un reto en curso.');
+        if (estado.vista === 'reto' || estado.vista === 'repaso-reto' || estado.vista === 'combate' || estado.vista === 'omega-combate') return ir('equipo', '', 'No puedes cambiar el héroe activo durante un reto en curso.');
         const resultado = activarHeroe(perfil, id);
         if (!resultado.ok) return ir('equipo', '', resultado.mensaje);
         const guardado = await guardarPerfil(resultado.valor);

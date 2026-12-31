@@ -38,11 +38,11 @@ describe('S6 héroes y habilidades', () => {
     expect(r.ok && r.valor.historial.at(-1)?.detalle).toContain('reclutado por 2 estrellas');
   });
 
-  it('migra v4 a v6 sin héroe activo y conserva reclutado válido', () => {
+  it('migra v4 a v7 sin héroe activo y conserva reclutado válido', () => {
     const antiguo = crearPerfilSintetico() as unknown as Record<string, unknown>;
     antiguo.versionEsquema = 4;
     delete antiguo.heroeActivo;
-    expect(migrarPerfil(antiguo)).toMatchObject({ versionEsquema: 6, heroeActivo: null });
+    expect(migrarPerfil(antiguo)).toMatchObject({ versionEsquema: 7, heroeActivo: null });
     const conActivo = conHeroe('nebula') as unknown as Record<string, unknown>;
     conActivo.versionEsquema = 4;
     expect(migrarPerfil(conActivo)?.heroeActivo).toBe('nebula');

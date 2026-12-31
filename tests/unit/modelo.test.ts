@@ -6,7 +6,7 @@ describe('modelo de perfil S0', () => {
     expect(perfil.corazones).toMatchObject({ actuales: 5, maximos: 5 });
     expect(Object.keys(perfil.heroes)).toHaveLength(6);
     expect(Object.keys(perfil.villanos)).toHaveLength(6);
-    expect(perfil.omega.respuestasPorMision).toHaveLength(6);
+    expect(perfil.omega).toMatchObject({ victoria: false, insigniaOmega: false, combates: 0, mejorAciertos: 0 });
     expect(perfil.economia.creditosEnergia).toBe(0);
     expect(perfil.historial).toEqual([]);
   });
@@ -15,7 +15,7 @@ describe('modelo de perfil S0', () => {
     const perfil = crearPerfilSintetico();
     const valida = validarExportacion({
       formato: 'academia-superheroes-mate-6',
-      versionExportacion: 6,
+      versionExportacion: 7,
       exportadoEn: new Date().toISOString(),
       perfiles: [perfil],
     });
@@ -23,7 +23,7 @@ describe('modelo de perfil S0', () => {
 
     const duplicada = validarExportacion({
       formato: 'academia-superheroes-mate-6',
-      versionExportacion: 6,
+      versionExportacion: 7,
       exportadoEn: new Date().toISOString(),
       perfiles: [perfil, perfil],
     });

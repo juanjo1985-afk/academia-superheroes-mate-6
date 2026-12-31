@@ -98,14 +98,14 @@ describe('S7 villanos', () => {
     expect(cierre.resultado).toMatchObject({ ganado: true, creditosGanados: 150, bonusQuantor: true });
   });
 
-  it('migra v5 a v6 añadiendo combates y conserva derrotado', () => {
+  it('migra v5 a v7 añadiendo combates y conserva derrotado', () => {
     const antiguo = completarZona(crearPerfilSintetico(), 'zona-1') as unknown as Record<string, unknown>;
     antiguo.versionEsquema = 5;
     const villanos = antiguo.villanos as Record<string, Record<string, unknown>>;
     for (const estado of Object.values(villanos)) delete estado.combates;
     villanos['caos-numerico']!.derrotado = true;
     const migrado = migrarPerfil(antiguo);
-    expect(migrado?.versionEsquema).toBe(6);
+    expect(migrado?.versionEsquema).toBe(7);
     expect(migrado?.villanos['caos-numerico']).toMatchObject({ derrotado: true, combates: 1 });
     expect(migrado?.villanos.fraccionador.combates).toBe(0);
     expect(migrado && estadoVillano(migrado, 'caos-numerico')).toBe('ganado');

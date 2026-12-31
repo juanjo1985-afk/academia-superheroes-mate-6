@@ -82,7 +82,7 @@ test('S1 teclado y movimiento reducido', async ({ page }) => {
   await page.goto('/');
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'Saltar al contenido' })).toBeFocused();
-  await page.getByRole('button', { name: 'Ruta S8-S10' }).click();
+  await page.getByRole('button', { name: 'Ruta S9-S10' }).click();
   await expect(page.getByRole('heading', { name: 'Qué viene después' })).toBeVisible();
   await expect(page.getByText('Accesorios y personalizaciones siguen en standby.')).toBeVisible();
 });
@@ -328,4 +328,77 @@ test('S7 villano bloqueado, combate ganado con estrella y persiste', async ({ pa
   await expect(page.getByText(/Caos Numérico.*Ganado/)).toBeVisible();
   await page.getByRole('button', { name: 'Mi progreso' }).click();
   await expect(page.getByText('1 de 6 ganados')).toBeVisible();
+});
+
+test('S8 Omega bloqueado, combate final 30 de 30 con insignia y persiste', async ({ page }) => {
+  await crearPrimerPerfil(page);
+  await page.getByRole('button', { name: 'Omega', exact: true }).click();
+  await expect(page.getByRole('heading', { name: /Omega Prime/ })).toBeVisible();
+  await expect(page.getByText(/Bloqueado: completa los 54 temas \(0\/54\) y gana los 6 villanos \(0\/6\)/)).toBeVisible();
+
+  // Estado sintético: 54 temas completados y 6 villanos ganados.
+  await page.evaluate(async () => {
+    const bd = await new Promise<IDBDatabase>((resolve, reject) => {
+      const q = indexedDB.open('academia-superheroes-mate-6', 2);
+      q.onsuccess = () => resolve(q.result); q.onerror = () => reject(q.error);
+    });
+    const perfiles = await new Promise<any[]>((resolve, reject) => {
+      const q = bd.transaction('perfiles').objectStore('perfiles').getAll();
+      q.onsuccess = () => resolve(q.result); q.onerror = () => reject(q.error);
+    });
+    for (let i = 1; i <= 54; i += 1) {
+      const codigo = `MAT-${String(i).padStart(2, '0')}`;
+      perfiles[0].progresoTemas[codigo] = {
+        codigoMat: codigo, estado: 'completado', intentos: 10, aciertos: 10,
+        estrellaGanada: true, actualizadoEn: new Date().toISOString(),
+      };
+    }
+    perfiles[0].zonasAbiertas = ['zona-1', 'zona-2', 'zona-3', 'zona-4', 'zona-5', 'zona-6'];
+    for (const villano of Object.values<any>(perfiles[0].villanos)) {
+      villano.derrotado = true; villano.combates = 1;
+    }
+    await new Promise<void>((resolve, reject) => {
+      const tx = bd.transaction('perfiles', 'readwrite');
+      tx.objectStore('perfiles').put(perfiles[0]);
+      tx.oncomplete = () => resolve(); tx.onerror = () => reject(tx.error);
+    });
+    bd.close();
+  });
+  await page.reload();
+  await page.getByRole('button', { name: 'Entrar como Nova' }).click();
+  await expect(page.getByText(/Omega Prime, desafío final/)).toBeVisible();
+  await expect(page.getByText(/Disponible: 30 preguntas, solo se gana con 30 de 30/)).toBeVisible();
+  await page.getByRole('button', { name: 'Omega', exact: true }).click();
+  await expect(page.getByText(/Disponible/)).toBeVisible();
+  await page.getByRole('button', { name: 'Empezar el combate final' }).click();
+  await expect(page.getByRole('heading', { name: 'Contra Omega Prime' })).toBeVisible();
+  await expect(page.getByText('Pregunta 1 de 30')).toBeVisible();
+  await page.getByLabel('Tu respuesta').fill('999');
+  await page.getByRole('button', { name: 'Comprobar respuesta' }).click();
+  await expect(page.getByText(/−1 corazón; te quedan 4/)).toBeVisible();
+  const respuestas = [
+    '7.000', '8,38', '34', '−5 < −2 < 0 < +1', '31,55',
+    '5 partes coloreadas de 6', '12/20', '5/8', '5/7', '3/10',
+    '35 €; cada entrada cuesta 7 €.', '0,6 y 60 %.', '30 €; 40 × 0,75.', '30 m.',
+    '3 kg por 9,60 €: 3,20 €/kg frente a 3,50 €/kg.',
+    'Jarra graduada.', '4,6 m.', '15 cm.', '135 min.', 'Agudo, recto y obtuso.',
+    '6 lados.', '8 cm.', '6.', '90°.', 'I.',
+    'Solución razonada. 17 y 21', 'Solución razonada. 11', 'Solución razonada. x = 23',
+    'Solución razonada. 12 €', 'Solución razonada. Iniciar → sumar 3 a 4 → mostrar 7.',
+  ];
+  for (const [indice, respuesta] of respuestas.entries()) {
+    await page.getByLabel('Tu respuesta').fill(respuesta);
+    await page.getByLabel('Tu respuesta').press('Enter');
+    await expect(page.getByText('¡Correcto! Buen golpe a Omega Prime.')).toBeVisible();
+    await page.getByRole('button', { name: indice === respuestas.length - 1 ? 'Ver resultado del combate final' : 'Siguiente pregunta' }).click();
+  }
+  await expect(page.getByRole('heading', { name: /Omega Prime derrotado/ })).toBeVisible();
+  await expect(page.getByText('Has acertado 30 de 30.')).toBeVisible();
+  await expect(page.getByText('🏅 Insignia Omega conseguida')).toBeVisible();
+  await expect(page.getByText(/\+150 Créditos de Energía/)).toBeVisible();
+  await page.reload();
+  await page.getByRole('button', { name: 'Entrar como Nova' }).click();
+  await expect(page.getByText(/Ganado, insignia Omega conseguida/)).toBeVisible();
+  await page.getByRole('button', { name: 'Mi progreso' }).click();
+  await expect(page.getByText(/Insignia Omega conseguida/)).toBeVisible();
 });
