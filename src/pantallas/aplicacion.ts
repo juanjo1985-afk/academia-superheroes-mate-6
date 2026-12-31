@@ -2,11 +2,11 @@ import { IMAGENES } from '../activos/imagenes';
 import { FONDO_MAPA_ESCRITORIO, FONDO_MAPA_MOVIL, IMAGENES_ZONA } from '../activos/imagenes-s2';
 import { FONDO_RETO_ESCRITORIO, FONDO_RETO_MOVIL, IMAGEN_ACIERTO, IMAGEN_FALLO, IMAGEN_TEMA_COMPLETADO } from '../activos/imagenes-s3';
 import { ejerciciosDeTema, type Ejercicio } from '../dominio/ejercicios';
-import { IMAGEN_CORAZON_LLENO, IMAGEN_CORAZON_RECUPERADO, IMAGEN_CORAZON_VACIO } from '../activos/imagenes-s5';
+import { FONDO_REPASO_ESCRITORIO, FONDO_REPASO_MOVIL, IMAGEN_CORAZON_LLENO, IMAGEN_CORAZON_RECUPERADO, IMAGEN_CORAZON_VACIO } from '../activos/imagenes-s5';
 import { PREGUNTAS_REPASO, aplicarRecuperacion, cerrarRepaso, maxCorazones, minutosParaSiguienteCorazon, perderCorazonConResultado, resolverError, seleccionarRepaso, type ResultadoRepaso } from '../dominio/corazones';
 import { COSTE_HEROE_ESTRELLAS, HEROES, activarHeroe, heroeActivo, heroePorId, reclutarHeroe } from '../dominio/heroes';
 import { FONDO_EQUIPO_ESCRITORIO, FONDO_EQUIPO_MOVIL, IMAGENES_HEROE } from '../activos/imagenes-s6';
-import { IMAGEN_CREDITOS, IMAGEN_ZONA_COMPLETADA } from '../activos/imagenes-s4';
+import { FONDO_PROGRESO_ESCRITORIO, FONDO_PROGRESO_MOVIL, IMAGEN_CREDITOS, IMAGEN_ZONA_COMPLETADA } from '../activos/imagenes-s4';
 import { PREGUNTAS_COMBATE, VILLANOS, cerrarCombate, estadoVillano, seleccionarCombate, villanoDeZona, villanoPorId, villanosGanados, type ResultadoCombate } from '../dominio/villanos';
 import { FONDO_VILLANOS_ESCRITORIO, FONDO_VILLANOS_MOVIL, IMAGENES_VILLANO } from '../activos/imagenes-s7';
 import { resumenProgreso } from '../dominio/progreso';
@@ -282,11 +282,20 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
     const llenos = '❤️'.repeat(p.corazones.actuales);
     const vacios = '🤍'.repeat(Math.max(0, maximo - p.corazones.actuales));
     const minutos = minutosParaSiguienteCorazon(p);
-    const imagen = p.corazones.actuales > 0 ? IMAGEN_CORAZON_LLENO : IMAGEN_CORAZON_VACIO;
-    const visual = imagen.src
-      ? `<img class="corazon-imagen" src="${imagen.src}" alt="" />`
+    const visual = IMAGEN_CORAZON_LLENO.src && IMAGEN_CORAZON_VACIO.src
+      ? `<span class="corazones-imagenes" aria-hidden="true">${Array.from({ length: maximo }, (_, i) => `<img class="corazon-imagen" src="${i < p.corazones.actuales ? IMAGEN_CORAZON_LLENO.src : IMAGEN_CORAZON_VACIO.src}" alt="" />`).join('')}</span>`
       : `<span class="corazon-pendiente" role="img" aria-label="Imagen de corazón pendiente de entregar"><span aria-hidden="true">${llenos}${vacios}</span><small>Imagen pendiente</small></span>`;
     return `<p class="corazones">${visual} <strong>${p.corazones.actuales} de ${maximo} corazones</strong>${minutos ? ` · siguiente en ${minutos} min o completando el repaso` : ''}</p>`;
+  }
+
+  function fondoProgreso(): string {
+    return FONDO_PROGRESO_ESCRITORIO.src && FONDO_PROGRESO_MOVIL.src
+      ? ` style="--fondo-progreso:url(${FONDO_PROGRESO_ESCRITORIO.src});--fondo-progreso-movil:url(${FONDO_PROGRESO_MOVIL.src})"` : '';
+  }
+
+  function fondoRepaso(): string {
+    return FONDO_REPASO_ESCRITORIO.src && FONDO_REPASO_MOVIL.src
+      ? ` style="--fondo-repaso:url(${FONDO_REPASO_ESCRITORIO.src});--fondo-repaso-movil:url(${FONDO_REPASO_MOVIL.src})"` : '';
   }
 
   function imagenZona(zonaId: IdZona, nombre: string): string {
@@ -459,7 +468,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
     const zonaCompleta = IMAGEN_ZONA_COMPLETADA.src
       ? `<img class="resultado-imagen" src="${IMAGEN_ZONA_COMPLETADA.src}" alt="Zona completada" />`
       : `<div class="resultado-imagen resultado-pendiente" role="img" aria-label="Zona completada. Imagen pendiente de entregar"><span aria-hidden="true">🏆</span><small>Imagen pendiente</small></div>`;
-    return `<section aria-labelledby="titulo-vista"><p class="eyebrow">${esc(p.alias)} · Mi progreso</p>
+    return `<section class="progreso-vista" aria-labelledby="titulo-vista"${fondoProgreso()}><p class="eyebrow">${esc(p.alias)} · Mi progreso</p>
       <h2 id="titulo-vista" tabindex="-1">Mi progreso</h2>${avisos()}
       <div class="rejilla">
         <article class="tarjeta"><h3>Temas</h3><p class="saldo">${r.porcentaje} %</p>
@@ -489,14 +498,14 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
     if (!p) return vistaSelector();
     const sesion = seleccionarRepaso(p);
     const deErrores = sesion.filter((e) => p.erroresPendientes.includes(e.id)).length;
-    return `<section aria-labelledby="titulo-vista"><p class="eyebrow">${esc(p.alias)} · Repaso</p>
+    return `<section class="repaso-vista" aria-labelledby="titulo-vista"${fondoRepaso()}><p class="eyebrow">${esc(p.alias)} · Repaso</p>
       <h2 id="titulo-vista" tabindex="-1">Repaso de errores y refuerzo</h2>${avisos()}
       ${corazonesHtml(p)}
       <article class="tarjeta"><h3>Cómo funciona</h3>
       <p>Sesión de <strong>${PREGUNTAS_REPASO} preguntas</strong>: primero tus errores pendientes y después ejercicios de refuerzo. En el repaso <strong>no pierdes corazones</strong>.</p>
       <p>Errores pendientes: <strong>${p.erroresPendientes.length}</strong> · En esta sesión: ${deErrores} de tus errores y ${sesion.length - deErrores} de refuerzo.</p>
       <p>Completarlo acertando la mayoría da <strong>+1 corazón y 1 estrella una vez al día</strong>${heroeActivo(p)?.id === 'fractia' ? ' — con Fractia activa, <strong>+2 corazones</strong>' : ''}.</p>
-      <p class="nota">Ejercicios del banco bruto no validado. Fondo de repaso pendiente de entregar, con fallback por código.</p></article>
+      <p class="nota">Ejercicios del banco bruto no validado.</p></article>
       <div class="acciones"><button class="accion" type="button" data-empezar-repaso>Empezar el repaso</button>
       <button type="button" data-nav="mapa">Volver al mapa</button></div>
     </section>`;
@@ -511,7 +520,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
     const opciones = ejercicio.opciones
       ? `<fieldset class="opciones"><legend>Elige una respuesta</legend><div class="chips-columna">${ejercicio.opciones.map((opcion) => `<label><input type="radio" name="respuesta" value="${esc(opcion)}" ${resuelta ? 'disabled' : ''} /> <span>${esc(opcion)}</span></label>`).join('')}</div></fieldset>`
       : `<label class="campo">Tu respuesta<input name="respuesta" autocomplete="off" ${resuelta ? 'disabled' : ''} /></label>`;
-    return `<section aria-labelledby="titulo-vista">
+    return `<section class="repaso-vista" aria-labelledby="titulo-vista"${fondoRepaso()}>
       <p class="eyebrow">Repaso · ${ejercicio.codigoMat} · Pregunta ${estado.repaso.indice + 1} de ${estado.repaso.ejercicios.length}${p.erroresPendientes.includes(ejercicio.id) ? ' · error tuyo pendiente' : ' · refuerzo'}</p>
       <h2 id="titulo-vista" tabindex="-1">Repaso</h2>
       ${barraProgreso(Math.round((estado.repaso.indice / estado.repaso.ejercicios.length) * 100), `Progreso del repaso: pregunta ${estado.repaso.indice + 1} de ${estado.repaso.ejercicios.length}`)}
@@ -536,7 +545,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
     const recuperado = IMAGEN_CORAZON_RECUPERADO.src
       ? `<img class="resultado-imagen" src="${IMAGEN_CORAZON_RECUPERADO.src}" alt="Corazón recuperado" />`
       : `<div class="resultado-imagen resultado-pendiente" role="img" aria-label="Corazón recuperado. Imagen pendiente de entregar"><span aria-hidden="true">❤️</span><small>Imagen pendiente</small></div>`;
-    return `<section aria-labelledby="titulo-vista"><p class="eyebrow">Repaso · Resultado</p>
+    return `<section class="repaso-vista" aria-labelledby="titulo-vista"${fondoRepaso()}><p class="eyebrow">Repaso · Resultado</p>
       <h2 id="titulo-vista" tabindex="-1">${r.completado ? '¡Repaso completado!' : 'Repaso sin completar'}</h2>${avisos()}
       ${r.completado ? recuperado : imagenResultado('fallo')}
       <p class="intro">Has acertado <strong>${r.aciertos} de ${r.total}</strong>. ${r.completado ? 'Mayoría superada.' : `Necesitas ${mayoria(r.total)} para completarlo y ganar la recompensa diaria.`}</p>
@@ -580,14 +589,14 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
                  <button class="accion" type="button" data-reclutar-heroe="${heroe.id}" ${faltan > 0 ? 'disabled' : ''}>Reclutar por ${COSTE_HEROE_ESTRELLAS} estrellas</button>`}
         </div></article>`;
     }).join('');
-    const fondo = FONDO_EQUIPO_ESCRITORIO.src && FONDO_EQUIPO_MOVIL.src
-      ? ` style="--fondo-equipo:url(${FONDO_EQUIPO_ESCRITORIO.src});--fondo-equipo-movil:url(${FONDO_EQUIPO_MOVIL.src})"` : '';
+    const fondo = FONDO_EQUIPO_ESCRITORIO.src
+      ? ` style="--fondo-equipo:url(${FONDO_EQUIPO_ESCRITORIO.src});--fondo-equipo-movil:url(${FONDO_EQUIPO_MOVIL.src ?? FONDO_EQUIPO_ESCRITORIO.src})"` : '';
     return `<section class="equipo-vista" aria-labelledby="titulo-vista"${fondo}>
       <p class="eyebrow">${esc(p.alias)} · Equipo</p>
       <h2 id="titulo-vista" tabindex="-1">Tu equipo de héroes</h2>${avisos()}
       <p class="saldo">⭐ ${p.economia.estrellasSaldo} estrellas · ⚡ ${p.economia.creditosEnergia} créditos</p>
       ${corazonesHtml(p)}${heroeActivoHtml(p)}
-      <p class="intro">Cada héroe cuesta 2 estrellas. Solo actúa la habilidad del héroe activo; puedes cambiarlo cuando quieras fuera de un reto en curso. Imágenes de héroes y fondo de equipo pendientes, con fallback por código.</p>
+      <p class="intro">Cada héroe cuesta 2 estrellas. Solo actúa la habilidad del héroe activo; puedes cambiarlo cuando quieras fuera de un reto en curso. Voltix y Fractia con imagen real; resto con fallback por código.</p>
       <div class="heroes">${tarjetas}</div>
       <div class="acciones"><button class="accion" type="button" data-nav="mapa">Volver al mapa</button>
       <button type="button" data-nav="progreso">Mi progreso</button></div>
@@ -631,7 +640,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       <h2 id="titulo-vista" tabindex="-1">Villanos de zona</h2>${avisos()}
       <p class="saldo">⚔️ ${villanosGanados(p)} de 6 ganados · ⭐ ${p.economia.estrellasSaldo} estrellas · ⚡ ${p.economia.creditosEnergia} créditos</p>
       ${corazonesHtml(p)}${heroeActivoHtml(p)}
-      <p class="intro">Cada villano se desbloquea al completar todos los temas de su zona. Combate de ${PREGUNTAS_COMBATE} preguntas: gana acertando la mayoría y consigue 1 estrella una sola vez. Imágenes de villanos y fondo de combate pendientes, con fallback por código.</p>
+      <p class="intro">Cada villano se desbloquea al completar todos los temas de su zona. Combate de ${PREGUNTAS_COMBATE} preguntas: gana acertando la mayoría y consigue 1 estrella una sola vez. Caos Numérico con imagen real; resto con fallback por código.</p>
       <div class="villanos">${tarjetas}</div>
       <div class="acciones"><button class="accion" type="button" data-nav="mapa">Volver al mapa</button>
       <button type="button" data-nav="progreso">Mi progreso</button></div>

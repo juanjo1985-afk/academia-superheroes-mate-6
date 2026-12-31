@@ -18,8 +18,11 @@ describe('S6 héroes y habilidades', () => {
   it('catálogo 6 héroes ligados a zonas e imágenes pendientes', () => {
     expect(HEROES.map((h) => h.nombre)).toEqual(['Voltix', 'Fractia', 'Quantor', 'Metrón', 'Geometrix', 'Nébula']);
     expect(HEROES.map((h) => h.zona)).toEqual(['zona-1', 'zona-2', 'zona-3', 'zona-4', 'zona-5', 'zona-6']);
-    for (const h of HEROES) expect(IMAGENES_HEROE[h.id]).toMatchObject({ ancho: 1024, alto: 1536, src: null });
-    expect(FONDO_EQUIPO_ESCRITORIO).toMatchObject({ ancho: 1920, alto: 1080, src: null });
+    for (const h of HEROES) expect(IMAGENES_HEROE[h.id]).toMatchObject({ ancho: 1024, alto: 1536 });
+    expect(IMAGENES_HEROE.voltix.src).toMatch(/^data:image\/webp;base64,/);
+    expect(IMAGENES_HEROE.fractia.src).toMatch(/^data:image\/webp;base64,/);
+    expect(FONDO_EQUIPO_ESCRITORIO).toMatchObject({ ancho: 1920, alto: 1080 });
+    expect(FONDO_EQUIPO_ESCRITORIO.src).toMatch(/^data:image\/webp;base64,/);
     expect(FONDO_EQUIPO_MOVIL).toMatchObject({ ancho: 1080, alto: 1920, src: null });
   });
 

@@ -1,7 +1,6 @@
 # Imágenes S7 — villanos y combate
 
-Pendientes de Juanjo: 8. Total pendiente S3-S7: 26 (S3: 1, S4: 4, S5: 5,
-S6: 8, S7: 8). Sin las ya entregadas e integradas de S1, S2 y 4 de S3.
+Pendientes de Juanjo: 7. Total pendiente S6+S7: 12 (S6: 5, S7: 7). Caos Numérico integrado el 31-12-2026. S1-S5 completos.
 
 | Archivo | Tamaño | Qué es |
 |---|---:|---|

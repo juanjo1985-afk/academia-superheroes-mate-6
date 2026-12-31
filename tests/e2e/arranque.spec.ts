@@ -216,7 +216,7 @@ test('S5 corazones, bloqueo sin corazones y repaso con recompensa diaria', async
   const respuestas = ['7000', '6.000 + 40 + 0,2 + 0,008', '3,09 < 3,109 < 3,9', 'No: 0,45 < 0,50.', '6000'];
   for (const [indice, respuesta] of respuestas.entries()) {
     await page.getByLabel('Tu respuesta').fill(respuesta);
-    await page.getByRole('button', { name: 'Comprobar respuesta' }).click();
+    await page.getByLabel('Tu respuesta').press('Enter'); // envío por teclado, mismo formulario
     await expect(page.getByText('¡Correcto! Error superado.')).toBeVisible();
     await page.getByRole('button', { name: indice === respuestas.length - 1 ? 'Ver resultado del repaso' : 'Siguiente pregunta' }).click();
   }

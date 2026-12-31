@@ -40,19 +40,19 @@ try {
   await captura('8. Reto, primera pregunta', 'Fondo del reto real, respuesta escrita, 3 intentos y progreso de la sesión.');
   await pagina.getByLabel('Tu respuesta').fill('999');
   await pagina.getByRole('button', { name: 'Comprobar respuesta' }).click();
-  await captura('9. Fallo con ayuda progresiva', 'Pista suave y −1 corazón tras el fallo; imagen de fallo pendiente.');
+  await captura('9. Fallo con ayuda progresiva', 'Pista suave y −1 corazón tras el fallo; imagen de fallo amable real.');
   const respuestas = ['7000','6.000 + 40 + 0,2 + 0,008','3,09 < 3,109 < 3,9','No: 0,45 < 0,50.','6000','8.000 + 30 + 0,4 + 0,006.','2,053 < 2,305 < 2,35.','80000','700.000 + 9.000 + 300 + 6','90.099 < 90.909 < 99.009'];
   for (const [indice, respuesta] of respuestas.entries()) {
     await pagina.getByLabel('Tu respuesta').fill(respuesta);
     await pagina.getByRole('button', { name: 'Comprobar respuesta' }).click();
-    if (indice === 0) await captura('10. Acierto', 'Feedback de acierto; imagen pendiente con fallback.');
+    if (indice === 0) await captura('10. Acierto', 'Feedback de acierto con imagen real.');
     await pagina.getByRole('button', { name: indice === respuestas.length - 1 ? 'Ver resultado' : 'Siguiente pregunta' }).click();
   }
-  await captura('11. Tema completado y estrella', 'Mayoría superada y 1 estrella ganada.');
+  await captura('11. Tema completado y estrella', 'Mayoría superada, 1 estrella ganada e imagen de tema completado real.');
   await pagina.getByRole('button', { name: 'Volver a la zona' }).click();
   await captura('12. Zona con progreso', 'MAT-01 completado, MAT-02 abierto, 9 % de la zona.');
   await pagina.getByRole('button', { name: 'Mi progreso' }).click();
-  await captura('13. Mi progreso', 'Porcentaje, estrellas, créditos, zonas e historial.');
+  await captura('13. Mi progreso', 'Fondo de progreso real, porcentaje, estrellas, créditos, zonas e historial.');
   await pagina.getByRole('button', { name: 'Ir al repaso' }).click();
   await captura('14. Repaso, introducción', 'Errores propios primero, refuerzo después, sin pérdida de corazones y recompensa diaria.');
   await pagina.getByRole('button', { name: 'Empezar el repaso' }).click();
@@ -70,7 +70,7 @@ try {
   await pagina.getByRole('button', { name: 'Entrar como Nova' }).click();
   await captura('16. Mapa sin corazones', 'Saldo sintético de 10 estrellas y 0 de 5 corazones: retos nuevos bloqueados, repaso y teoría abiertos.');
   await pagina.getByRole('button', { name: 'Equipo', exact: true }).click();
-  await captura('16b. Equipo de héroes', '6 héroes ligados a zonas, 2 estrellas cada uno, habilidades del activo e imágenes pendientes con fallback.');
+  await captura('16b. Equipo de héroes', '6 héroes ligados a zonas, 2 estrellas cada uno, habilidades del activo; Voltix y Fractia con imagen real y resto con fallback.');
   await pagina.locator('[data-reclutar-heroe="voltix"]').click();
   await captura('16c. Confirmar reclutamiento', 'Coste 2 estrellas, saldo actual y resultante antes de reclutar.');
   await pagina.getByRole('button', { name: 'Reclutar héroe' }).click();
@@ -86,16 +86,16 @@ try {
   await captura('18. Repaso con errores pendientes', '5 errores propios en la sesión.');
   await pagina.getByRole('button', { name: 'Empezar el repaso' }).click();
   await pagina.getByLabel('Tu respuesta').fill('999');
-  await pagina.getByRole('button', { name: 'Comprobar respuesta' }).click();
+  await pagina.getByLabel('Tu respuesta').press('Enter');
   await captura('19. Fallo en repaso sin perder corazón', 'Ayuda progresiva y corazones intactos.');
   const respuestasRepaso = ['7000','6.000 + 40 + 0,2 + 0,008','3,09 < 3,109 < 3,9','No: 0,45 < 0,50.','6000'];
   for (const [indice, respuesta] of respuestasRepaso.entries()) {
     await pagina.getByLabel('Tu respuesta').fill(respuesta);
-    await pagina.getByRole('button', { name: 'Comprobar respuesta' }).click();
+    await pagina.getByLabel('Tu respuesta').press('Enter');
     if (indice === 0) await captura('20. Acierto en repaso', 'Error superado.');
     await pagina.getByRole('button', { name: indice === respuestasRepaso.length - 1 ? 'Ver resultado del repaso' : 'Siguiente pregunta' }).click();
   }
-  await captura('21. Repaso completado', '+1 corazón y 1 estrella una vez al día; errores resueltos.');
+  await captura('21. Repaso completado', 'Fondo de repaso y corazón recuperado reales; +1 corazón y 1 estrella una vez al día.');
 
   await pagina.evaluate(async () => {
     const bd = await new Promise((resolve, reject) => { const q = indexedDB.open('academia-superheroes-mate-6', 2); q.onsuccess = () => resolve(q.result); q.onerror = () => reject(q.error); });
@@ -109,7 +109,7 @@ try {
   await pagina.getByRole('button', { name: 'Entrar como Nova' }).click();
   await captura('21b. Mapa con villano disponible', 'Zona 1 completada en datos sintéticos: Caos Numérico disponible en su tarjeta; resto bloqueados.');
   await pagina.getByRole('button', { name: 'Villanos', exact: true }).click();
-  await captura('21c. Villanos de zona', '6 villanos con estado bloqueado, disponible o ganado e imágenes pendientes con fallback.');
+  await captura('21c. Villanos de zona', '6 villanos con estado bloqueado, disponible o ganado; Caos Numérico con imagen real y resto con fallback.');
   await pagina.locator('[data-villano="caos-numerico"]').click();
   await captura('21d. Detalle del villano', 'Reglas del combate: 10 preguntas, mayoría 6, 3 intentos y corazones.');
   await pagina.getByRole('button', { name: 'Empezar el combate' }).click();
@@ -167,7 +167,7 @@ const secciones = capturas
 const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Recorrido Sprint 7 — Academia de Superhéroes Mate 6.º</title>
 <style>body{font-family:system-ui,sans-serif;margin:0;background:#eef6ff;color:#10233f}main{width:min(1100px,calc(100% - 2rem));margin:auto;padding:2rem 0}section{background:#fff;border:2px solid #b9d4ef;border-radius:1.2rem;padding:1.2rem;margin:1.2rem 0}img{width:100%;height:auto;border:1px solid #b9d4ef;border-radius:.8rem}h1{font-size:clamp(2rem,6vw,4rem)}</style></head>
-<body><main><h1>Recorrido del Sprint 7</h1><p>Capturas reales de la aplicación en Chromium con datos sintéticos. Pasa por todas las pantallas y estados de S7: villanos bloqueados, disponible y ganado, combate de 10 preguntas con corazones y estrella única, además de equipo de héroes, corazones y repaso. Integradas las 8 imágenes de S2 (fondo del mapa escritorio/móvil y zonas 1-6) y fondo del reto escritorio/móvil, acierto y fallo amable de S3; las 26 restantes de S3-S7 se muestran con fallback por código. Omega y JSON son sprints futuros y no se fingen. Accesorios en standby.</p>${secciones}</main></body></html>`;
+<body><main><h1>Recorrido del Sprint 7</h1><p>Capturas reales de la aplicación en Chromium con datos sintéticos. Pasa por todas las pantallas y estados de S7: villanos bloqueados, disponible y ganado, combate de 10 preguntas con corazones y estrella única, además de equipo de héroes, corazones y repaso. Imágenes S1-S5 completas e integradas; las 12 restantes de S6-S7 se muestran con fallback por código. Omega y JSON son sprints futuros y no se fingen. Accesorios en standby.</p>${secciones}</main></body></html>`;
 writeFileSync(new URL('../docs/recorrido-s7.html', import.meta.url), html);
 mkdirSync('/home/hatch/workspace/your_files/academia-superheroes-mate-6-s7', { recursive: true });
 writeFileSync('/home/hatch/workspace/your_files/academia-superheroes-mate-6-s7/recorrido-s7.html', html);

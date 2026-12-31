@@ -7,6 +7,7 @@ import {
   perderCorazon,
   seleccionarRepaso,
 } from '../../src/dominio/corazones';
+import { FONDO_REPASO_ESCRITORIO, FONDO_REPASO_MOVIL, IMAGEN_CORAZON_LLENO, IMAGEN_CORAZON_RECUPERADO, IMAGEN_CORAZON_VACIO } from '../../src/activos/imagenes-s5';
 
 describe('S5 corazones y repaso', () => {
   it('banco de refuerzo completo: 108 ejercicios NO_VALIDADO', () => {
@@ -86,5 +87,13 @@ describe('S5 corazones y repaso', () => {
     expect(cierre.resultado.completado).toBe(false);
     expect(cierre.perfil.corazones.actuales).toBe(0);
     expect(cierre.perfil.economia.estrellasSaldo).toBe(0);
+  });
+
+  it('imágenes S5 completas integradas en WebP', () => {
+    for (const img of [IMAGEN_CORAZON_LLENO, IMAGEN_CORAZON_VACIO, IMAGEN_CORAZON_RECUPERADO, FONDO_REPASO_ESCRITORIO, FONDO_REPASO_MOVIL]) {
+      expect(img.src).toMatch(/^data:image\/webp;base64,/);
+    }
+    expect([FONDO_REPASO_ESCRITORIO.ancho, FONDO_REPASO_ESCRITORIO.alto]).toEqual([1920, 1080]);
+    expect([FONDO_REPASO_MOVIL.ancho, FONDO_REPASO_MOVIL.alto]).toEqual([1080, 1920]);
   });
 });

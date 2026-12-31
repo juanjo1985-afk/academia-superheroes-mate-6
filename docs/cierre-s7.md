@@ -24,7 +24,7 @@ tras aceptar S6.
   el arranque de preguntas según los combates jugados.
 - Esquema de perfil y exportación v6 con `combates` por villano;
   migración v1-v5 que completa villanos ausentes y conserva derrotados.
-- Huecos de imagen S7 con fallback: 8 pendientes; 26 en total S3-S7.
+- Huecos de imagen S7 con fallback: 7 pendientes; 12 en total S6+S7 tras integrar el 31-12-2026 S3-S5 completos, Voltix, Fractia, fondo equipo escritorio y Caos Numérico.
 
 ## Evidencia
 
@@ -45,7 +45,7 @@ tras aceptar S6.
 | Igual que reto: 3 intentos y corazones | Cumplido | Con habilidades del activo |
 | Ganar: estrella y créditos | Cumplido | Estrella una sola vez, idempotente |
 | Repetir: créditos reducidos | Cumplido | 2 por acierto, sin estrella nueva |
-| Imágenes S7 | Pendiente de Juanjo | 8 huecos; 26 con S3-S6 |
+| Imágenes S7 | Pendiente de Juanjo | 7 huecos; 12 con S6 |
 | Accesibilidad | Parcial | Falta lector de pantalla y dispositivos |
 | GitHub y CI | Pendiente de verificación tras subida | No declarar verde sin ejecución real |
 

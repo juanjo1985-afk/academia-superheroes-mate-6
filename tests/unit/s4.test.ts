@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { crearPerfilSintetico } from '../../src/dominio/modelo';
 import { cerrarSesion } from '../../src/dominio/motor';
 import { resumenProgreso } from '../../src/dominio/progreso';
+import { FONDO_PROGRESO_ESCRITORIO, FONDO_PROGRESO_MOVIL, IMAGEN_CREDITOS, IMAGEN_ZONA_COMPLETADA } from '../../src/activos/imagenes-s4';
 
 describe('S4 progreso y economía', () => {
   it('da 10 créditos por acierto la primera vez', () => {
@@ -27,5 +28,13 @@ describe('S4 progreso y economía', () => {
       zonasAbiertas: 1, zonasCompletadas: 0,
       estrellasSaldo: 1, estrellasHistoricas: 1, creditosEnergia: 60,
     });
+  });
+
+  it('imágenes S4 completas integradas en WebP', () => {
+    for (const img of [FONDO_PROGRESO_ESCRITORIO, FONDO_PROGRESO_MOVIL, IMAGEN_CREDITOS, IMAGEN_ZONA_COMPLETADA]) {
+      expect(img.src).toMatch(/^data:image\/webp;base64,/);
+    }
+    expect([FONDO_PROGRESO_ESCRITORIO.ancho, FONDO_PROGRESO_ESCRITORIO.alto]).toEqual([1920, 1080]);
+    expect([FONDO_PROGRESO_MOVIL.ancho, FONDO_PROGRESO_MOVIL.alto]).toEqual([1080, 1920]);
   });
 });
