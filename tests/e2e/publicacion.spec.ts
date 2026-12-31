@@ -9,7 +9,7 @@ test('S10 muestra NO_VALIDADO, privacidad e idioma y vista de publicación acces
   await expect(page.getByRole('heading', { name: 'Publicación y estado del contenido' })).toBeVisible();
   await expect(page.getByText('/academia-superheroes-mate-6/')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Sin cuentas' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: '4 pendientes' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '2 pendientes' })).toBeVisible();
   await expect(page.getByText('MIT solo código')).toBeVisible();
   const resultados = await new AxeBuilder({ page }).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
   expect(resultados.violations).toEqual([]);

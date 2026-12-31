@@ -24,7 +24,7 @@ tras aceptar S7.
 - Esquema de perfil y exportación v7 con `combates`, `mejorAciertos`
   y `derrotadoEn` en Omega y sin mascota; migración v1-v6 que
   conserva victoria, insignia y recompensa previas.
-- Huecos de imagen S8 con fallback: 4 pendientes; 16 en total
+- Huecos de imagen S8 con fallback: 2 pendientes; 16 en total
   S6+S7+S8.
 
 ## Evidencia

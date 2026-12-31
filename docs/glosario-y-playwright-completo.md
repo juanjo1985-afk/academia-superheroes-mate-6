@@ -77,4 +77,4 @@ Distorsión, Polígono X y Señor Entropía. Pendientes: 4 (S8). S7 completo. Vi
   `.github/workflows/ci.yml` local ya lo incluye, pero la app de GitHub no
   tiene permiso de workflows y hay que subirlo a mano o por navegador.
 - Validación docente del glosario, banco y explicaciones; catalán humano;
-  lector de pantalla y dispositivos físicos; 4 imágenes S8 con fallback (S6 completo: 6 héroes y fondos de equipo).
+  lector de pantalla y dispositivos físicos; 2 fondos S8 con fallback; Omega Prime e insignia integrados (S6 completo: 6 héroes y fondos de equipo).

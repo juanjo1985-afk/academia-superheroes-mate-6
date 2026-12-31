@@ -1,6 +1,6 @@
 # Imágenes S8 — Omega Prime
 
-Pendientes de Juanjo: 4 de S8. Total pendiente: 16 (S6: 5, S7: 7, S8: 4).
+Pendientes de Juanjo: 2 de S8 (fondos Omega). Omega Prime e insignia integrados el 31-12-2026.
 S1-S5 completos; Voltix, Fractia, fondo equipo escritorio y Caos
 Numérico integrados el 31-12-2026.
 
