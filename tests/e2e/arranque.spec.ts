@@ -97,7 +97,7 @@ test('S2 mapa, zona, temas en orden y gasto de estrellas', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Centro de Poder Numérico' })).toBeVisible();
   await expect(page.getByText('0 % · 0 de 11 temas completados.')).toBeVisible();
   await page.getByRole('button', { name: 'Empezar MAT-01' }).click();
-  await expect(page.getByText('Explicación breve')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Explicación', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Volver al mapa' }).click();
 
   // Saldo sintético de prueba: ganar estrellas es S4.
@@ -124,15 +124,15 @@ test('S2 mapa, zona, temas en orden y gasto de estrellas', async ({ page }) => {
   await page.reload();
   await page.getByRole('button', { name: 'Entrar como Nova' }).click();
   await expect(page.getByText('⭐ 10 estrellas')).toBeVisible();
-  await page.getByRole('button', { name: 'Abrir por 5 estrellas' }).click();
-  await expect(page.getByRole('dialog')).toContainText('te quedarán 5');
+  await page.getByRole('button', { name: 'Abrir por 2 estrellas' }).click();
+  await expect(page.getByRole('dialog')).toContainText('te quedarán 8');
   await page.getByRole('button', { name: 'Abrir zona' }).click();
   await expect(page.getByRole('heading', { name: 'Laboratorio de Fracciones', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Volver al mapa' }).click();
-  await expect(page.getByText('⭐ 5 estrellas')).toBeVisible();
+  await expect(page.getByText('⭐ 8 estrellas')).toBeVisible();
   await page.reload();
   await page.getByRole('button', { name: 'Entrar como Nova' }).click();
-  await expect(page.getByText('⭐ 5 estrellas')).toBeVisible();
+  await expect(page.getByText('⭐ 8 estrellas')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Entrar en Laboratorio de Fracciones' })).toBeVisible();
 });
 
@@ -140,13 +140,13 @@ test('S3 reto con intentos, ayuda, mayoría y estrella', async ({ page }) => {
   await crearPrimerPerfil(page);
   await page.getByRole('button', { name: 'Entrar en Centro de Poder Numérico' }).click();
   await page.getByRole('button', { name: 'Empezar MAT-01' }).click();
-  await expect(page.getByText('Explicación breve')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Explicación', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Empezar el reto' }).click();
   await expect(page.getByText('Pregunta 1 de 10')).toBeVisible();
   await page.getByLabel('Tu respuesta').fill('999');
   await page.getByRole('button', { name: 'Comprobar respuesta' }).click();
   await expect(page.getByText(/Te quedan 2 intentos/)).toBeVisible();
-  await expect(page.getByText(/Pista suave/)).toBeVisible();
+  await expect(page.getByText(/Orientación/)).toBeVisible();
   const respuestas = ['7000', '6.000 + 40 + 0,2 + 0,008', '3,09 < 3,109 < 3,9', 'No: 0,45 < 0,50.', '6000', '8.000 + 30 + 0,4 + 0,006.', '2,053 < 2,305 < 2,35.', '80000', '700.000 + 9.000 + 300 + 6', '90.099 < 90.909 < 99.009'];
   for (const [indice, respuesta] of respuestas.entries()) {
     await page.getByLabel('Tu respuesta').fill(respuesta);
@@ -209,7 +209,7 @@ test('S5 corazones, bloqueo sin corazones y repaso con recompensa diaria', async
   await expect(page.getByText('0 de 5 corazones')).toBeVisible();
   await page.getByRole('button', { name: 'Entrar en Centro de Poder Numérico' }).click();
   await page.getByRole('button', { name: 'Empezar MAT-01' }).click();
-  await expect(page.getByText('Explicación breve')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Explicación', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Empezar el reto' })).toBeDisabled();
   await page.getByRole('button', { name: 'Ir al repaso' }).click();
   await expect(page.getByRole('heading', { name: 'Repaso de errores y refuerzo' })).toBeVisible();
@@ -229,7 +229,7 @@ test('S5 corazones, bloqueo sin corazones y repaso con recompensa diaria', async
   await expect(page.getByText('Errores pendientes:')).toBeVisible();
 });
 
-test('S6 equipo: recluta por 2 estrellas, cambia activo y persiste', async ({ page }) => {
+test('S6 equipo: recluta por 1 estrella, cambia activo y persiste', async ({ page }) => {
   await crearPrimerPerfil(page);
   await page.evaluate(async () => {
     const bd = await new Promise<IDBDatabase>((resolve, reject) => {
@@ -254,9 +254,9 @@ test('S6 equipo: recluta por 2 estrellas, cambia activo y persiste', async ({ pa
   await expect(page.getByRole('heading', { name: 'Tu equipo de héroes' })).toBeVisible();
   await expect(page.getByRole('heading', { name: /Voltix/ })).toBeVisible();
   await page.locator('[data-reclutar-heroe="voltix"]').click();
-  await expect(page.getByRole('dialog')).toContainText('Cuesta 2 estrellas');
+  await expect(page.getByRole('dialog')).toContainText('Cuesta 1 estrellas');
   await page.getByRole('button', { name: 'Reclutar héroe' }).click();
-  await expect(page.getByText(/Voltix reclutado por 2 estrellas/)).toBeVisible();
+  await expect(page.getByText(/Voltix reclutado por 1 estrellas/)).toBeVisible();
   await expect(page.getByText('Héroe activo: Voltix')).toBeVisible();
   await page.locator('[data-reclutar-heroe="quantor"]').click();
   await page.getByRole('button', { name: 'Reclutar héroe' }).click();
@@ -523,4 +523,27 @@ test('S9 accesibilidad axe WCAG 2.2 AA y teclado en diálogo', async ({ page }) 
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.getByRole('button', { name: 'Publicación' }).click();
   await sinViolacionesAxe(page, 'ruta');
+});
+
+test('P0 ajustes sin PIN, TTS, explicación real y economía solvente', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Ajustes' }).click();
+  await expect(page.getByRole('heading', { name: 'Ajustes' })).toBeVisible();
+  await expect(page.getByText('Sin PIN')).toBeVisible();
+  await expect(page.getByLabel(/Lectura en voz alta/)).toBeChecked();
+  await expect(page.getByRole('button', { name: 'Probar la voz' })).toBeVisible();
+  const axe = await new AxeBuilder({ page }).include('#contenido').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+  expect(axe.violations).toEqual([]);
+  await crearPrimerPerfil(page);
+  await expect(page.getByText(/no hace falta farmear/)).toBeVisible();
+  await page.getByRole('button', { name: 'Entrar en Centro de Poder Numérico' }).click();
+  await page.getByRole('button', { name: 'Empezar MAT-01' }).click();
+  await expect(page.getByText(/Idea clave:/)).toBeVisible();
+  await expect(page.getByText(/Nota: explicación escrita por Muse y pendiente de validación docente/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Escuchar la explicación' })).toBeVisible();
+  await page.getByRole('button', { name: 'Empezar el reto' }).click();
+  await expect(page.getByRole('button', { name: 'Escuchar la pregunta' })).toBeVisible();
+  await page.getByLabel('Tu respuesta').fill('999');
+  await page.getByRole('button', { name: 'Comprobar respuesta' }).click();
+  await expect(page.getByText(/Orientación \(MAT-01\)/)).toBeVisible();
 });

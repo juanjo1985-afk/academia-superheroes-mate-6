@@ -11,12 +11,14 @@ export interface AjustesGlobales {
   contrasteAlto: boolean;
   textoGrande: boolean;
   sonido: boolean;
+  lecturaVoz: boolean;
 }
 export const AJUSTES_DEFECTO: AjustesGlobales = {
   movimientoReducido: false,
   contrasteAlto: false,
   textoGrande: false,
   sonido: false,
+  lecturaVoz: true,
 };
 
 function abrirBd(): Promise<IDBDatabase> {

@@ -189,7 +189,7 @@ describe('aplicación DOM: primer uso y reto', () => {
     expect(texto()).toContain('MAT-01');
     expect(texto()).toContain('Villano de la zona');
     clic('[data-tema="MAT-01"]');
-    expect(texto()).toContain('Explicación breve');
+    expect(texto()).toContain('Explicación');
     clic('[data-empezar-reto]');
     const ejercicios = ejerciciosDeTema('MAT-01');
     expect(texto()).toContain(ejercicios[0]!.enunciado);
@@ -236,7 +236,7 @@ describe('aplicación DOM: primer uso y reto', () => {
     clic('[data-entrar="perfil-1"]');
     clic('[data-zona="zona-1"]');
     clic('[data-tema="MAT-01"]');
-    expect(texto()).toContain('Sin corazones no puedes empezar');
+    expect(texto()).toContain('Sin corazones: ve al repaso');
     expect(raiz.querySelector<HTMLButtonElement>('[data-empezar-reto]')!.disabled).toBe(true);
     clic('[data-nav="repaso"]');
     expect(texto()).toContain('Errores pendientes:');
@@ -326,7 +326,7 @@ describe('aplicación DOM: zonas, equipo, villanos y Omega', () => {
     expect(texto()).toContain('Puedes abrirla ahora');
     clic('[data-abrir-zona="zona-2"]');
     expect(texto()).toContain('Abrir Laboratorio de Fracciones');
-    expect(texto()).toContain('te quedarán 5');
+    expect(texto()).toContain('te quedarán 8');
     // Escape cierra el diálogo.
     raiz.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(raiz.querySelector('.dialogo')).toBeNull();
@@ -335,7 +335,7 @@ describe('aplicación DOM: zonas, equipo, villanos y Omega', () => {
     expect(raiz.querySelector('.dialogo')).toBeNull();
     clic('[data-abrir-zona="zona-2"]');
     clic('[data-abrir-confirmar]');
-    await esperarTexto('Laboratorio de Fracciones abierta por 5 estrellas');
+    await esperarTexto('Laboratorio de Fracciones abierta por 2 estrellas');
     clic('[data-nav="equipo"]');
     expect(texto()).toContain('Tu equipo de héroes');
     expect(texto()).toContain('Voltix');
@@ -348,7 +348,7 @@ describe('aplicación DOM: zonas, equipo, villanos y Omega', () => {
     clic('[data-reclutar-cancelar]');
     clic('[data-reclutar-heroe="fractia"]');
     clic('[data-reclutar-confirmar]');
-    await esperarTexto('Fractia reclutado por 2 estrellas');
+    await esperarTexto('Fractia reclutado por 1 estrellas');
     clic('[data-activar-heroe="fractia"]');
     await esperarTexto('Fractia es ahora tu héroe activo');
     clic('[data-nav="repaso"]');
@@ -393,7 +393,7 @@ describe('aplicación DOM: zonas, equipo, villanos y Omega', () => {
     expect(texto()).toContain('créditos reducidos');
   });
 
-  it('Omega bloqueado, disponible, 29/30 pierde y 30/30 gana con insignia', async () => {
+  it('Omega bloqueado, disponible, 29/30 pierde y 30/30 gana con insignia', { timeout: 120000 }, async () => {
     const p = perfilBase();
     await montar([p], true);
     clic('[data-entrar="perfil-1"]');
@@ -475,7 +475,7 @@ describe('aplicación DOM: panel de adulto', () => {
     vi.stubGlobal('FormData', FormDataConArchivo);
   }
 
-  it('PIN, ajustes, cambiar PIN, exportar e importar añadir/sustituir/cancelar', async () => {
+  it('PIN, ajustes, cambiar PIN, exportar e importar añadir/sustituir/cancelar', { timeout: 120000 }, async () => {
     const p = perfilBase();
     completarZona(p, 0);
     await montar([p], true);

@@ -147,3 +147,10 @@ Todas las decisiones siguientes fueron tomadas por Juanjo el **30 de diciembre d
 | D-S10-05 | Juanjo firma como responsable | «Firmo yo como responsable» | Acta preparada, sin revisión externa |
 | D-S10-06 | Repo público también | «Repo público también» | Cambio manual de Juanjo |
 | D-S10-07 | Empezar S10 y publicar | «Autorizo S10 y publicar» | Autorizada |
+
+| D-P0-01 | Corazones: repaso + 30 min | «Mandan a repaso, pero no recupera hasta 30 minutos» | Implementada |
+| D-P0-02 | Equivalentes correctos | «ha de darlo por bueno» | Implementada |
+| D-P0-03 | Explicaciones Muse con nota | «Pendientes de validar, pero que quede como nota a pie de pagina» | Implementada, NO_VALIDADO |
+| D-P0-04 | Ayudas específicas | «Ayudas específicas por ejercicio» | Implementada 440 |
+| D-P0-05 | Ajustes sin PIN + TTS | «Ajustes sin PIN + TTS» | Implementada |
+| D-P0-06 | Economía inversa | «Tendria que ser a la inversa» / «Hazlo asi» | Implementada solvente |

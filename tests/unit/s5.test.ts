@@ -24,13 +24,13 @@ describe('S5 corazones y repaso', () => {
     expect(perfil.erroresPendientes).toEqual(['EJ-MAT01-T01']);
   });
 
-  it('recupera 1 cada 60 minutos también offline y no supera el máximo', () => {
+  it('recupera 1 cada 30 minutos también offline y no supera el máximo', () => {
     const perfil = crearPerfilSintetico(new Date('2026-12-30T10:00:00'));
     perfil.corazones.actuales = 1;
     perfil.corazones.ultimaRecuperacionEn = new Date('2026-12-30T10:00:00').toISOString();
     const dos = aplicarRecuperacion(perfil, new Date('2026-12-30T12:30:00'));
-    expect(dos.recuperados).toBe(2);
-    expect(dos.perfil.corazones.actuales).toBe(3);
+    expect(dos.recuperados).toBe(4);
+    expect(dos.perfil.corazones.actuales).toBe(5);
     const lleno = aplicarRecuperacion(dos.perfil, new Date('2026-12-31T12:30:00'));
     expect(lleno.perfil.corazones.actuales).toBe(5);
   });
@@ -72,7 +72,7 @@ describe('S5 corazones y repaso', () => {
     expect(primera.perfil.erroresPendientes).toEqual([]);
     const segunda = cerrarRepaso(primera.perfil, 5, 5, [], new Date('2026-12-30T12:00:00'));
     expect(segunda.resultado.recompensaYaDadaHoy).toBe(true);
-    expect(segunda.perfil.corazones.actuales).toBe(2); // +1 por tiempo, no por repaso
+    expect(segunda.perfil.corazones.actuales).toBe(3); // +2 por tiempo (30 min), no por repaso
     expect(segunda.perfil.economia.estrellasSaldo).toBe(1);
     const otroDia = cerrarRepaso(segunda.perfil, 5, 3, [], new Date('2026-12-31T09:00:00'));
     expect(otroDia.resultado.estrellaGanada).toBe(true);

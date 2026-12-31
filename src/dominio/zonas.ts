@@ -6,7 +6,7 @@ export interface Zona {
   nombre: string;
   desde: string;
   hasta: string;
-  /** Coste provisional S2, pendiente de equilibrado en S4 cuando se ganen estrellas. */
+  /** Coste P0 solvente: completar temas da más estrellas de las que cuesta avanzar, sin farmear. */
   costeEstrellas: number;
   icono: string;
   claseColor: string;
@@ -75,7 +75,7 @@ export const ZONAS: Zona[] = [
     "nombre": "Laboratorio de Fracciones",
     "desde": "MAT-12",
     "hasta": "MAT-18",
-    "costeEstrellas": 5,
+    "costeEstrellas": 2,
     "icono": "🧪",
     "claseColor": "zona-color-2",
     "temas": [
@@ -114,7 +114,7 @@ export const ZONAS: Zona[] = [
     "nombre": "Centro de Recursos",
     "desde": "MAT-19",
     "hasta": "MAT-23",
-    "costeEstrellas": 8,
+    "costeEstrellas": 3,
     "icono": "🧭",
     "claseColor": "zona-color-3",
     "temas": [
@@ -145,7 +145,7 @@ export const ZONAS: Zona[] = [
     "nombre": "Estación de Medidas",
     "desde": "MAT-24",
     "hasta": "MAT-30",
-    "costeEstrellas": 11,
+    "costeEstrellas": 4,
     "icono": "📏",
     "claseColor": "zona-color-4",
     "temas": [
@@ -184,7 +184,7 @@ export const ZONAS: Zona[] = [
     "nombre": "Laboratorio Geométrico",
     "desde": "MAT-31",
     "hasta": "MAT-39",
-    "costeEstrellas": 14,
+    "costeEstrellas": 5,
     "icono": "📐",
     "claseColor": "zona-color-5",
     "temas": [
@@ -231,7 +231,7 @@ export const ZONAS: Zona[] = [
     "nombre": "Cámara del Desafío Supremo",
     "desde": "MAT-40",
     "hasta": "MAT-54",
-    "costeEstrellas": 18,
+    "costeEstrellas": 6,
     "icono": "🏆",
     "claseColor": "zona-color-6",
     "temas": [

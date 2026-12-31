@@ -4,7 +4,7 @@ import { heroeActivo, maxCorazones, msPorCorazon } from './heroes';
 import { mayoria } from './motor';
 
 export const MAX_CORAZONES = 5;
-export const MS_POR_CORAZON = 60 * 60 * 1000;
+export const MS_POR_CORAZON = 30 * 60 * 1000;
 export { maxCorazones, msPorCorazon };
 export const PREGUNTAS_REPASO = 5;
 
@@ -14,7 +14,7 @@ export function fechaLocal(ahora = new Date()): string {
   return `${ahora.getFullYear()}-${mes}-${dia}`;
 }
 
-/** Recupera 1 corazón por cada 60 min transcurridos, también con la web cerrada. */
+/** Recupera 1 corazón por cada 30 min transcurridos, también con la web cerrada. */
 export function aplicarRecuperacion(
   perfil: PerfilAlumno,
   ahora = new Date(),
@@ -174,6 +174,19 @@ export function cerrarRepaso(
   let estrellaGanada = false;
   if (completado) {
     copia.marcasDiarias.repasosCompletados += 1;
+    // P0: a 0 corazones, completar el repaso siempre desbloquea (+1),
+    // aunque la recompensa diaria de estrella ya se hubiera dado.
+    if (yaDada && copia.corazones.actuales === 0) {
+      copia.corazones.actuales = 1;
+      corazonGanado = true;
+      corazonesGanados = 1;
+      copia.historial.push({
+        id: crypto.randomUUID(),
+        tipo: 'repaso-desbloqueo',
+        fecha: ahora.toISOString(),
+        detalle: 'Repaso completo a 0 corazones: +1 corazón para poder seguir',
+      });
+    }
     if (!yaDada) {
       copia.marcasDiarias.primerRepasoCompletado = true;
       copia.economia.operacionesAplicadas.push(operacion);

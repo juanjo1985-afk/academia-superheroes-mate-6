@@ -25,16 +25,16 @@ describe('S6 héroes y habilidades', () => {
     expect(FONDO_EQUIPO_MOVIL.src).toMatch(/^data:image\/webp;base64,/);
   });
 
-  it('recluta por 2 estrellas, idempotente, y activa el primero', () => {
+  it('recluta por 1 estrella, idempotente, y activa el primero', () => {
     const perfil = crearPerfilSintetico();
-    perfil.economia.estrellasSaldo = 1;
+    perfil.economia.estrellasSaldo = 0;
     expect(reclutarHeroe(perfil, 'voltix').ok).toBe(false);
     perfil.economia.estrellasSaldo = 5;
     const r = reclutarHeroe(perfil, 'voltix');
-    expect(r.ok && r.valor.economia.estrellasSaldo).toBe(3);
+    expect(r.ok && r.valor.economia.estrellasSaldo).toBe(4);
     expect(r.ok && heroeActivo(r.valor)?.id).toBe('voltix');
     expect(r.ok && reclutarHeroe(r.valor, 'voltix').ok).toBe(false);
-    expect(r.ok && r.valor.historial.at(-1)?.detalle).toContain('reclutado por 2 estrellas');
+    expect(r.ok && r.valor.historial.at(-1)?.detalle).toContain('reclutado por 1 estrellas');
   });
 
   it('migra v4 a v7 sin héroe activo y conserva reclutado válido', () => {
@@ -69,7 +69,7 @@ describe('S6 héroes y habilidades', () => {
     expect(primera.perfil.corazones.actuales).toBe(3);
     const segunda = cerrarRepaso(primera.perfil, 5, 5, [], new Date('2026-12-30T10:30:00'));
     expect(segunda.resultado.corazonesGanados).toBe(0);
-    expect(segunda.perfil.corazones.actuales).toBe(3);
+    expect(segunda.perfil.corazones.actuales).toBe(4); // +1 por tiempo a los 30 min
   });
 
   it('Quantor +50 % créditos también en repetición', () => {
@@ -80,12 +80,12 @@ describe('S6 héroes y habilidades', () => {
     expect(repetido.resultado.creditosGanados).toBe(30);
   });
 
-  it('Metrón recupera cada 45 minutos', () => {
+  it('Metrón recupera cada 20 minutos', () => {
     const perfil = conHeroe('metron');
     perfil.corazones.actuales = 3;
     perfil.corazones.ultimaRecuperacionEn = new Date('2026-12-30T10:00:00').toISOString();
-    expect(aplicarRecuperacion(perfil, new Date('2026-12-30T10:44:00')).recuperados).toBe(0);
-    expect(aplicarRecuperacion(perfil, new Date('2026-12-30T10:45:00')).recuperados).toBe(1);
+    expect(aplicarRecuperacion(perfil, new Date('2026-12-30T10:19:00')).recuperados).toBe(0);
+    expect(aplicarRecuperacion(perfil, new Date('2026-12-30T10:20:00')).recuperados).toBe(1);
   });
 
   it('Geometrix evita solo la primera pérdida del día', () => {

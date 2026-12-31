@@ -29,7 +29,7 @@ describe('S3 motor matemático', () => {
   it('ayuda progresiva en tres niveles', () => {
     const ayudas = ayudasProgresivas(base);
     expect(ayudas).toHaveLength(3);
-    expect(ayudas[0]).toContain('mitades');
+    expect(ayudas[1]).toContain('mitades');
   });
 
   it('completa acertando la mayoría y da 1 estrella una sola vez', () => {

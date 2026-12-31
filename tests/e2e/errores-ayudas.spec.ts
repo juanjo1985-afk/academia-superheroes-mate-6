@@ -11,7 +11,7 @@ import { ZONAS } from '../../src/dominio/zonas';
  * 31 dic 2026; se ejecuta en el proyecto huawei-mate-8.
  *
  * Corazones: cada fallo en reto cuesta 1 corazón (máx. 5). Para no
- * detener la sesión se adelanta el reloj emulado 60 min antes de cada
+ * detener la sesión se adelanta el reloj emulado 30 min antes de cada
  * fallo salvo el primero, usando la recuperación real del diseño
  * (+1 corazón por hora): quedan siempre 4 tras cada fallo.
  * En repaso no se pierden corazones, por diseño.

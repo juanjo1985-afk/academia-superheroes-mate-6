@@ -260,7 +260,7 @@ test('completo: juego básico, equipo, repaso, villanos y Omega bloqueados', asy
 
   // Diálogo abrir zona con saldo sintético.
   await sembrar(page, { estrellas: 5 });
-  await page.getByRole('button', { name: 'Abrir por 5 estrellas' }).click();
+  await page.getByRole('button', { name: 'Abrir por 2 estrellas' }).click();
   await expect(page.getByRole('dialog')).toContainText('Laboratorio de Fracciones');
   await pantalla(page, 'diálogo abrir zona');
   await page.getByRole('button', { name: 'Cancelar' }).click();
@@ -268,7 +268,7 @@ test('completo: juego básico, equipo, repaso, villanos y Omega bloqueados', asy
   await page.getByRole('button', { name: 'Entrar en Centro de Poder Numérico' }).click();
   await pantalla(page, 'zona 1 temas en orden');
   await page.getByRole('button', { name: 'Empezar MAT-01' }).click();
-  await expect(page.getByText('Explicación breve')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Explicación', exact: true })).toBeVisible();
   await pantalla(page, 'tema explicación');
   await page.getByRole('button', { name: 'Glosario de MAT-01' }).click();
   await expect(page.getByText(`2 de ${GLOSARIO.length} términos`)).toBeVisible();
@@ -279,7 +279,7 @@ test('completo: juego básico, equipo, repaso, villanos y Omega bloqueados', asy
   await page.getByRole('button', { name: 'Empezar el reto' }).click();
   await pantalla(page, 'reto primera pregunta');
   await responderMal(page, 1);
-  await expect(page.getByText(/Pista suave/)).toBeVisible();
+  await expect(page.getByText(/Orientación/)).toBeVisible();
   await pantalla(page, 'reto fallo con ayuda');
   const ejercicios = ejerciciosDeTema('MAT-01');
   for (const [i, ej] of ejercicios.entries()) {
@@ -417,8 +417,8 @@ for (const zona of ZONAS) {
     for (const [indiceTema, tema] of temasParte.entries()) {
       await page.getByRole('button', { name: `Repasar ${tema.codigo}` }).click();
       await expect(page.getByRole('heading', { name: tema.titulo })).toBeVisible();
-      await expect(page.getByText('Explicación breve')).toBeVisible();
-      await expect(page.getByText(/Explicación provisional/)).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Explicación', exact: true })).toBeVisible();
+      await expect(page.getByText(/pendiente de validación docente/)).toBeVisible();
       explicaciones += 1;
       await sinDesbordamiento(page, `explicación ${tema.codigo}`);
       if (indiceTema === 0) await pantalla(page, `explicación ${tema.codigo} con axe`);

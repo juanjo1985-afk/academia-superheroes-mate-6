@@ -25,18 +25,18 @@ describe('S2 mapa y zonas', () => {
     const abierta = abrirZona(perfil, 'zona-2');
     expect(abierta.ok).toBe(true);
     if (!abierta.ok) return;
-    expect(abierta.valor.economia.estrellasSaldo).toBe(5);
+    expect(abierta.valor.economia.estrellasSaldo).toBe(8);
     expect(zonaAbierta(abierta.valor, 'zona-2')).toBe(true);
     const otra = abrirZona(abierta.valor, 'zona-2');
-    expect(otra.ok && otra.valor.economia.estrellasSaldo).toBe(5);
+    expect(otra.ok && otra.valor.economia.estrellasSaldo).toBe(8);
   });
 
   it('sin saldo no abre y dice cuántas faltan', () => {
     const perfil = crearPerfilSintetico();
-    perfil.economia.estrellasSaldo = 3;
+    perfil.economia.estrellasSaldo = 1;
     const resultado = abrirZona(perfil, 'zona-2');
     expect(resultado.ok).toBe(false);
-    if (!resultado.ok) expect(resultado.mensaje).toContain('faltan 2');
+    if (!resultado.ok) expect(resultado.mensaje).toContain('faltan 1');
   });
 
   it('temas en orden y progreso con porcentaje', () => {
