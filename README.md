@@ -101,3 +101,13 @@ respuesta antes que los apoyos secundarios, siguiente tema único y
 leyenda de estados icono+texto en mapa y zona, glosario enlazado con
 el tema en ambos sentidos y cabecera compacta móvil Mate 8.
 Detalle en `docs/cierre-ux-c.md`. Contenido NO_VALIDADO.
+
+## Sprint UX-D
+
+Profundidad según PDF UX/UI: revelación progresiva del metajuego (Equipo
+al completar la primera zona, Villanos al cerrar una zona, Omega al
+desbloquearlo; día 1 sin ellos en nav ni mapa), empty states con CTA,
+contraste sobre fondos, economía unificada en «energía» con «¿Qué es
+esto?», toggles con estado explícito y diálogos con retorno de foco y
+botones a ancho completo en móvil. Detalle en `docs/cierre-ux-d.md`.
+Contenido NO_VALIDADO.

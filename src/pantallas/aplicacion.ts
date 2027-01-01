@@ -27,6 +27,7 @@ import {
 } from '../datos/indexeddb';
 import type { AvatarPerfil, BaseAvatar, IdHeroe, IdVillano, IdZona, PerfilAlumno, TonoPiel } from '../dominio/modelo';
 import { ZONAS, abrirZona, estadoTema, progresoZona, siguienteTema, zonaAbierta, zonaPorId } from '../dominio/zonas';
+import { dominioRevelado, equipoRevelado, omegaRevelado, villanosRevelados } from '../dominio/revelacion';
 import { GLOSARIO, buscarGlosario, terminosDeTema } from '../dominio/glosario';
 import { NOTA_EXPLICACIONES, explicacionDeTema } from '../dominio/explicaciones';
 import { MAX_PERFILES, PEINADOS, TRAJES, crearPerfil, normalizarAlias, reiniciarProgreso, validarAlias, validarAvatar } from '../dominio/perfiles';
@@ -156,13 +157,18 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
   };
 
   function cabecera(): string {
+    const p = activo();
+    // UX-11: Equipo, Villanos y Omega aparecen en la nav al desbloquearse.
+    const navEquipo = p && equipoRevelado(p) ? `<button type="button" data-nav="equipo" ${estado.vista === 'equipo' ? 'aria-current="page"' : ''}>Equipo</button>` : '';
+    const navVillanos = p && villanosRevelados(p) ? `<button type="button" data-nav="villanos" ${['villanos','villano','combate','combate-resultado'].includes(estado.vista) ? 'aria-current="page"' : ''}>Villanos</button>` : '';
+    const navOmega = p && omegaRevelado(p) ? `<button type="button" data-nav="omega" ${['omega','omega-combate','omega-resultado'].includes(estado.vista) ? 'aria-current="page"' : ''}>Omega</button>` : '';
     return `<header class="cabecera">
       <img class="escudo" src="${IMAGENES.escudo}" alt="Escudo hexagonal de la Academia con una A dorada" />
       <div><p class="marca">Academia de Superhéroes</p><h1>Mate 6.º</h1>
       <p>Sin cuentas: todo queda en este dispositivo.</p></div>
     </header>
     <nav class="nav" aria-label="Navegación principal">
-      ${estado.activoId ? `<button type="button" data-nav="mapa" ${['mapa','zona','tema','reto','resultado'].includes(estado.vista) ? 'aria-current="page"' : ''}>Mapa</button><button type="button" data-nav="progreso" ${estado.vista === 'progreso' ? 'aria-current="page"' : ''}>Mi progreso</button><button type="button" data-nav="equipo" ${estado.vista === 'equipo' ? 'aria-current="page"' : ''}>Equipo</button><button type="button" data-nav="repaso" ${['repaso','repaso-reto','repaso-resultado'].includes(estado.vista) ? 'aria-current="page"' : ''}>Repaso</button><button type="button" data-nav="villanos" ${['villanos','villano','combate','combate-resultado'].includes(estado.vista) ? 'aria-current="page"' : ''}>Villanos</button><button type="button" data-nav="omega" ${['omega','omega-combate','omega-resultado'].includes(estado.vista) ? 'aria-current="page"' : ''}>Omega</button>` : ''}
+      ${estado.activoId ? `<button type="button" data-nav="mapa" ${['mapa','zona','tema','reto','resultado'].includes(estado.vista) ? 'aria-current="page"' : ''}>Mapa</button><button type="button" data-nav="progreso" ${estado.vista === 'progreso' ? 'aria-current="page"' : ''}>Mi progreso</button>${navEquipo}<button type="button" data-nav="repaso" ${['repaso','repaso-reto','repaso-resultado'].includes(estado.vista) ? 'aria-current="page"' : ''}>Repaso</button>${navVillanos}${navOmega}` : ''}
       <button type="button" data-nav="glosario" ${estado.vista === 'glosario' ? 'aria-current="page"' : ''}>Glosario</button>
       <button type="button" data-nav="ajustes" ${estado.vista === 'ajustes' ? 'aria-current="page"' : ''}>Ajustes</button>
       <button type="button" data-nav="selector" ${estado.vista === 'selector' ? 'aria-current="page"' : ''}>Perfiles</button>
@@ -208,10 +214,10 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
   }
 
   function controlesAjustes(): string {
-    const ajuste = (clave: keyof AjustesGlobales, etiqueta: string) =>
-      `<label class="confirmar"><input type="checkbox" data-ajuste="${clave}" ${estado.ajustes[clave] ? 'checked' : ''} /> ${etiqueta}</label>`;
+    const ajuste = (clave: keyof AjustesGlobales, etiqueta: string, femenino = false) =>
+      `<label class="confirmar"><input type="checkbox" data-ajuste="${clave}" ${estado.ajustes[clave] ? 'checked' : ''} /> ${etiqueta}: <strong>${estado.ajustes[clave] ? (femenino ? 'activada' : 'activado') : (femenino ? 'desactivada' : 'desactivado')}</strong></label>`;
     return `${ajuste('movimientoReducido', 'Movimiento reducido')}${ajuste('contrasteAlto', 'Contraste alto')}
-      ${ajuste('textoGrande', 'Texto grande')}${ajuste('lecturaVoz', 'Lectura en voz alta (botones Escuchar)')}
+      ${ajuste('textoGrande', 'Texto grande')}${ajuste('lecturaVoz', 'Lectura en voz alta (botones Escuchar)', true)}
       ${ajuste('sonido', 'Sonido')}${ajuste('modoSimple', 'Modo simple (sin fondos y menos distracciones)')}`;
   }
 
@@ -372,15 +378,15 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
           <button class="peligro" type="button" data-borrar="${p.id}" aria-label="Borrar perfil de ${esc(p.alias)}">Borrar perfil</button></div></article>`,
       )
       .join('');
-    const ajuste = (clave: keyof AjustesGlobales, etiqueta: string) =>
-      `<label class="confirmar"><input type="checkbox" data-ajuste="${clave}" ${estado.ajustes[clave] ? 'checked' : ''} /> ${etiqueta}</label>`;
+    const ajuste = (clave: keyof AjustesGlobales, etiqueta: string, femenino = false) =>
+      `<label class="confirmar"><input type="checkbox" data-ajuste="${clave}" ${estado.ajustes[clave] ? 'checked' : ''} /> ${etiqueta}: <strong>${estado.ajustes[clave] ? (femenino ? 'activada' : 'activado') : (femenino ? 'desactivada' : 'desactivado')}</strong></label>`;
     return `<section aria-labelledby="titulo-vista"><p class="eyebrow">Sesión de adulto abierta 10 minutos</p>
       <h2 id="titulo-vista" tabindex="-1">Panel de adulto</h2>${avisos()}
       <h3>Perfiles (${estado.perfiles.length}/${MAX_PERFILES})</h3><div class="filas">${filas || '<p>No hay perfiles.</p>'}</div>
       ${estado.perfiles.length < MAX_PERFILES ? '<p><button class="accion" type="button" data-crear>Crear otro perfil</button></p>' : ''}
       ${vistaPreviaImportacion()}
       ${estado.perfiles.map((p) => { const r = resumenProgreso(p); return `<article class="tarjeta"><h3>Progreso de ${esc(p.alias)}</h3>
-        <p>${r.porcentaje} % · ${r.temasCompletados} de ${r.temasTotal} temas · ⭐ ${r.estrellasSaldo} en saldo (${r.estrellasHistoricas} ganadas) · ⚡ ${r.creditosEnergia} créditos · ❤️ ${p.corazones.actuales}/${maxCorazones(p)} corazones · Héroe activo: ${heroeActivo(p) ? esc(heroeActivo(p)!.nombre) : 'ninguno'} (${HEROES.filter((h) => p.heroes[h.id].reclutado).length}/6 reclutados) · Villanos ganados: ${villanosGanados(p)}/6 · Omega Prime: ${estadoOmega(p) === 'ganado' ? 'ganado, insignia conseguida' : estadoOmega(p) === 'disponible' ? 'disponible' : 'bloqueado'} (${p.omega.combates} combates, mejor ${p.omega.mejorAciertos} de ${PREGUNTAS_OMEGA}) · ${p.erroresPendientes.length} errores pendientes de repaso</p>
+        <p>${r.porcentaje} % · ${r.temasCompletados} de ${r.temasTotal} temas · ⭐ ${r.estrellasSaldo} en saldo (${r.estrellasHistoricas} ganadas) · ⚡ ${r.creditosEnergia} de energía · ❤️ ${p.corazones.actuales}/${maxCorazones(p)} corazones · Héroe activo: ${heroeActivo(p) ? esc(heroeActivo(p)!.nombre) : 'ninguno'} (${HEROES.filter((h) => p.heroes[h.id].reclutado).length}/6 reclutados) · Villanos ganados: ${villanosGanados(p)}/6 · Omega Prime: ${estadoOmega(p) === 'ganado' ? 'ganado, insignia conseguida' : estadoOmega(p) === 'disponible' ? 'disponible' : 'bloqueado'} (${p.omega.combates} combates, mejor ${p.omega.mejorAciertos} de ${PREGUNTAS_OMEGA}) · ${p.erroresPendientes.length} errores pendientes de repaso</p>
         ${barraProgreso(r.porcentaje, `Progreso total de ${p.alias}: ${r.porcentaje} por ciento`)}
         <ul>${ZONAS.map((z) => { const pz = progresoZona(p, z); const v = villanoDeZona(z.id); const ev = estadoVillano(p, v.id); return `<li>${esc(z.nombre)}: ${pz.porcentaje} % (${pz.completados}/${pz.total}) · Villano ${esc(v.nombre)}: ${ev === 'ganado' ? 'ganado' : ev === 'disponible' ? 'disponible' : 'bloqueado'} (${p.villanos[v.id].combates} combates)</li>`; }).join('')}</ul>
         <details><summary>Detalle por temas</summary><ul>${ZONAS.flatMap((z) => z.temas.map((t) => { const pt = p.progresoTemas[t.codigo]; return `<li>${t.codigo} ${esc(t.titulo)}: ${pt ? `${pt.estado}, ${pt.aciertos} aciertos, ${pt.intentos} intentos` : 'sin empezar'}</li>`; })).join('')}</ul></details>
@@ -424,7 +430,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       <p><strong>${esc(previa.perfil.alias)}</strong> · ${esc(descripcionAvatar(previa.perfil.avatar))}</p>
       <ul>
         <li>Temas completados: ${previa.temasCompletados} de ${previa.temasTotal}</li>
-        <li>Estrellas en saldo: ${previa.estrellasSaldo} · Créditos de Energía: ${previa.creditosEnergia}</li>
+        <li>Estrellas en saldo: ${previa.estrellasSaldo} · Energía: ${previa.creditosEnergia}</li>
         <li>Héroes reclutados: ${previa.heroesReclutados} de 6 · Villanos ganados: ${previa.villanosGanados} de 6</li>
         <li>Omega Prime: ${previa.omegaGanado ? 'ganado, con insignia' : 'sin ganar'}</li>
         <li>Versión del archivo: ${previa.versionOrigen} · Exportado: ${esc(previa.exportadoEn.slice(0, 10))}</li>
@@ -456,9 +462,30 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
 
   function heroeActivoHtml(p: PerfilAlumno): string {
     const h = heroeActivo(p);
-    return h
-      ? `<p class="heroe-activo">${h.icono} Héroe activo: <strong>${esc(h.nombre)}</strong> · ${esc(h.habilidad)}</p>`
-      : '<p class="heroe-activo">Sin héroe activo. Recluta uno en Equipo por 1 estrella.</p>';
+    if (h) return `<p class="heroe-activo">${h.icono} Héroe activo: <strong>${esc(h.nombre)}</strong> · ${esc(h.habilidad)}</p>`;
+    // UX-11: sin Equipo revelado no se presenta el metajuego el día 1.
+    if (!equipoRevelado(p)) return '';
+    return '<p class="heroe-activo">Sin héroe activo. Recluta uno en Equipo por 1 estrella.</p>';
+  }
+
+  // UX-18: empty state = 1 frase de qué falta + 1 CTA al siguiente paso.
+  function vacioHtml(titulo: string, frase: string, cta: string): string {
+    return `<article class="tarjeta vacio"><p class="estado">🔒 Todavía no</p><h3>${esc(titulo)}</h3><p>${frase}</p><div class="acciones">${cta}</div></article>`;
+  }
+
+  // UX-12: economía en un solo término alumno (energía) y «¿Qué es esto?».
+  function queEsEstoHtml(p: PerfilAlumno): string {
+    const heroe = equipoRevelado(p)
+      ? '🦸 <strong>Héroe:</strong> te ayuda con una habilidad. Solo actúa el héroe activo.'
+      : '🦸 <strong>Héroe:</strong> aparecerá cuando completes la primera zona.';
+    const villano = villanosRevelados(p)
+      ? '⚔️ <strong>Villano:</strong> combate de 10 preguntas al completar su zona.'
+      : '⚔️ <strong>Villano:</strong> aparecerá cuando completes una zona entera.';
+    return `<article class="tarjeta"><h3>¿Qué es esto?</h3><ul class="que-es-esto">
+      <li>❤️ <strong>Corazón:</strong> cada fallo cuesta 1. El repaso te ayuda a recuperarlos.</li>
+      <li>⭐ <strong>Estrella:</strong> abre zonas nuevas y recluta héroes. Completar temas da más de las que cuesta avanzar.</li>
+      <li>⚡ <strong>Energía:</strong> se gana acertando (10 por acierto) y se gasta en la ayuda extra de las preguntas.</li>
+      <li>${heroe}</li><li>${villano}</li></ul></article>`;
   }
 
   function corazonesHtml(p: PerfilAlumno): string {
@@ -514,7 +541,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
             ? `<button class="accion" type="button" data-zona="${zona.id}">Entrar en ${esc(zona.nombre)}</button>`
             : `<p>Cuesta <strong>${zona.costeEstrellas} estrellas</strong>.${faltan > 0 ? ` Te faltan ${faltan}.` : ' Puedes abrirla ahora.'}</p>
                <button class="accion" type="button" data-abrir-zona="${zona.id}" ${faltan > 0 ? 'disabled aria-describedby="motivo-zona-' + zona.id + '"' : ''}>Abrir por ${zona.costeEstrellas} estrellas</button>${faltan > 0 ? `<small id="motivo-zona-${zona.id}">Deshabilitado: te faltan ${faltan} estrellas. Completa temas para ganarlas.</small>` : ''}`}
-          ${(() => { const v = villanoDeZona(zona.id); const ev = estadoVillano(p, v.id); return `<p>Villano: <strong>${v.icono} ${esc(v.nombre)}</strong> · ${ev === 'ganado' ? '✓ Ganado' : ev === 'disponible' ? '⚔️ Disponible' : '🔒 Bloqueado hasta completar la zona'}</p>`; })()}
+          ${(() => { const v = villanoDeZona(zona.id); const ev = estadoVillano(p, v.id); return ev === 'bloqueado' ? '' : `<p>Villano: <strong>${v.icono} ${esc(v.nombre)}</strong> · ${ev === 'ganado' ? '✓ Ganado' : '⚔️ Disponible'}</p>`; })()}
           <span class="sr-solo">Estado: ${estadoZona}</span>
         </div></article>`;
     }).join('');
@@ -526,11 +553,11 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
         <h2 id="titulo-vista" tabindex="-1">Hola, ${esc(p.alias)}</h2>
         <p class="saldo" aria-label="Saldos">⭐ ${p.economia.estrellasSaldo} estrellas · ⚡ ${p.economia.creditosEnergia} de energía</p>${corazonesHtml(p)}${heroeActivoHtml(p)}</div>
       </div>${avisos()}
-      ${(() => { const abierta = ZONAS.find((z) => zonaAbierta(p, z.id) && siguienteTema(p, z)); const sig = abierta ? siguienteTema(p, abierta) : null; return sig && abierta ? `<article class="tarjeta siguiente-paso"><p class="estado">▶ Siguiente tema</p><h3>${sig.codigo} · ${esc(sig.titulo)}</h3><p>${esc(abierta.nombre)}. Un solo paso: empieza por aquí.</p><button class="accion" type="button" data-tema="${sig.codigo}">▶ Empezar ${sig.codigo} ahora</button></article>` : '<article class="tarjeta siguiente-paso"><p class="estado">✓ Todos los temas completados</p><p>Ya no queda siguiente tema: repasa, domina temas o ve a por Omega Prime.</p></article>'; })()}
+      ${(() => { const abierta = ZONAS.find((z) => zonaAbierta(p, z.id) && siguienteTema(p, z)); const sig = abierta ? siguienteTema(p, abierta) : null; return sig && abierta ? `<article class="tarjeta siguiente-paso"><p class="estado">▶ Siguiente tema</p><h3>${sig.codigo} · ${esc(sig.titulo)}</h3><p>${esc(abierta.nombre)}. Un solo paso: empieza por aquí.</p><button class="accion" type="button" data-tema="${sig.codigo}">▶ Empezar ${sig.codigo} ahora</button></article>` : '<article class="tarjeta siguiente-paso"><p class="estado">✓ Todos los temas completados</p><p>Ya no queda siguiente tema: repasa y domina temas.</p></article>'; })()}
       ${leyendaEstados()}
-      <p class="intro">La primera zona está abierta. Las demás se abren gastando estrellas; ganas estrellas completando temas, el repaso diario y derrotando al villano de cada zona completada. Cada fallo cuesta 1 corazón y el repaso te ayuda a recuperarlos. En Equipo reclutas héroes por 1 estrella. Completar temas da más estrellas de las que cuesta avanzar: no hace falta farmear.</p>
+      <p class="intro">La primera zona está abierta. Las demás se abren gastando estrellas; ganas estrellas completando temas${villanosRevelados(p) ? ', el repaso diario y derrotando al villano de cada zona completada' : ' y con el repaso diario'}. Cada fallo cuesta 1 corazón y el repaso te ayuda a recuperarlos.${equipoRevelado(p) ? ' En Equipo reclutas héroes por 1 estrella.' : ' Al completar la primera zona aparecerá tu Equipo de héroes.'} Completar temas da más estrellas de las que cuesta avanzar: no hace falta farmear.</p>
       <div class="zonas">${tarjetas}</div>
-      ${(() => { const eo = estadoOmega(p); const po = progresoOmega(p); return `<article class="tarjeta omega-tarjeta ${eo}"><h3>${OMEGA.icono} Omega Prime, desafío final</h3><p>Estado: <strong>${eo === 'ganado' ? '✓ Ganado, insignia Omega conseguida' : eo === 'disponible' ? '⚔️ Disponible: 30 preguntas, solo se gana con 30 de 30' : `🔒 Bloqueado: completa los 54 temas (${po.temasCompletados}/${po.temasTotal}) y gana los 6 villanos (${po.villanosGanados}/${po.villanosTotal})`}</strong></p><button class="accion" type="button" data-nav="omega">Ver a Omega Prime</button></article>`; })()}
+      ${omegaRevelado(p) ? (() => { const eo = estadoOmega(p); const po = progresoOmega(p); return `<article class="tarjeta omega-tarjeta ${eo}"><h3>${OMEGA.icono} Omega Prime, desafío final</h3><p>Estado: <strong>${eo === 'ganado' ? '✓ Ganado, insignia Omega conseguida' : eo === 'disponible' ? '⚔️ Disponible: 30 preguntas, solo se gana con 30 de 30' : `🔒 Bloqueado: completa los 54 temas (${po.temasCompletados}/${po.temasTotal}) y gana los 6 villanos (${po.villanosGanados}/${po.villanosTotal})`}</strong></p><button class="accion" type="button" data-nav="omega">Ver a Omega Prime</button></article>`; })() : vacioHtml('Algo grande te espera al final', 'Completa temas y zonas: el desafío final aparecerá cuando estés listo.', '<button class="accion" type="button" data-nav="progreso">Ver mi progreso</button>')}
       <div class="acciones"><button type="button" data-editar="${p.id}">Editar avatar</button>
       <button type="button" data-nav="selector">Cambiar de perfil</button>
       <button type="button" data-nav="ajustes" ${estado.vista === 'ajustes' ? 'aria-current="page"' : ''}>Ajustes</button></div>
@@ -560,7 +587,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       <h2 id="titulo-vista" tabindex="-1">${esc(zona.nombre)}</h2>${avisos()}
       <p class="intro">${progreso.porcentaje} % · ${progreso.completados} de ${progreso.total} temas completados.</p>
       ${barraProgreso(progreso.porcentaje, `Progreso de ${zona.nombre}: ${progreso.porcentaje} por ciento`)}
-      ${(() => { const v = villanoDeZona(zona.id); const ev = estadoVillano(p, v.id); return `<article class="tarjeta"><h3>${v.icono} Villano de la zona: ${esc(v.nombre)}</h3><p>${esc(v.descripcion)}</p><p>Estado: <strong>${ev === 'ganado' ? '✓ Ganado' : ev === 'disponible' ? '⚔️ Disponible para combatir' : `🔒 Bloqueado: completa los ${progreso.total} temas de la zona (${progreso.completados}/${progreso.total})`}</strong></p><button class="accion" type="button" data-villano="${v.id}">Ver a ${esc(v.nombre)}</button></article>`; })()}
+      ${(() => { const v = villanoDeZona(zona.id); const ev = estadoVillano(p, v.id); return ev === 'bloqueado' ? vacioHtml('Al final de esta zona hay un combate', `Completa los ${progreso.total} temas de ${esc(zona.nombre)} (${progreso.completados}/${progreso.total}) y se revelará quién te espera.`, siguiente ? `<button class="accion" type="button" data-tema="${siguiente.codigo}">▶ Empezar ${siguiente.codigo} ahora</button>` : '<button class="accion" type="button" data-nav="mapa">Volver al mapa</button>') : `<article class="tarjeta"><h3>${v.icono} Villano de la zona: ${esc(v.nombre)}</h3><p>${esc(v.descripcion)}</p><p>Estado: <strong>${ev === 'ganado' ? '✓ Ganado' : '⚔️ Disponible para combatir'}</strong></p><button class="accion" type="button" data-villano="${v.id}">Ver a ${esc(v.nombre)}</button></article>`; })()}
       ${siguiente ? `<article class="tarjeta siguiente-paso"><p class="estado">▶ Siguiente tema</p><h3>${siguiente.codigo} · ${esc(siguiente.titulo)}</h3><button class="accion" type="button" data-tema="${siguiente.codigo}">▶ Empezar ${siguiente.codigo} ahora</button></article>` : '<p class="resultado" role="status">✓ Zona completada: ya no queda siguiente tema en esta zona.</p>'}
       ${leyendaEstados()}
       <p class="nota">Temas en orden: completa uno para abrir el siguiente. Contenido bruto no validado todavía.</p>
@@ -674,7 +701,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       <h2 id="titulo-vista" tabindex="-1">Mi progreso</h2>${avisos()}
       <div class="rejilla">
         <article class="tarjeta"><h3>Temas</h3><p class="saldo">${r.porcentaje} %</p>
-        <p>${r.temasCompletados} de ${r.temasTotal} temas completados · ★ ${r.temasDominados} dominados (80 % a primer intento)</p>
+        <p>${r.temasCompletados} de ${r.temasTotal} temas completados${dominioRevelado(p) ? ` · ★ ${r.temasDominados} dominados (80 % a primer intento)` : ''}</p>
         ${barraProgreso(r.porcentaje, `Progreso total: ${r.porcentaje} por ciento`)}</article>
         <article class="tarjeta"><h3>Estrellas</h3><p class="saldo">⭐ ${r.estrellasSaldo}</p>
         <p>${r.estrellasHistoricas} ganadas en total. Abrir zonas las gasta.</p></article>
@@ -685,11 +712,12 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
         <button class="accion" type="button" data-nav="repaso">Ir al repaso</button></article>
         <article class="tarjeta"><h3>Zonas</h3>${zonaCompleta}<p>${r.zonasAbiertas} de 6 abiertas · ${r.zonasCompletadas} completadas</p>
         <ul>${ZONAS.map((z) => { const pz = progresoZona(p, z); return `<li>${esc(z.nombre)}: ${pz.porcentaje} % (${pz.completados}/${pz.total})</li>`; }).join('')}</ul></article>
-        <article class="tarjeta"><h3>Villanos</h3><p class="saldo">⚔️ ${r.villanosGanados} de 6 ganados</p>
+        ${villanosRevelados(p) ? `<article class="tarjeta"><h3>Villanos</h3><p class="saldo">⚔️ ${r.villanosGanados} de 6 ganados</p>
         <ul>${VILLANOS.map((v) => { const ev = estadoVillano(p, v.id); return `<li>${v.icono} ${esc(v.nombre)}: ${ev === 'ganado' ? '✓ ganado' : ev === 'disponible' ? '⚔️ disponible' : '🔒 bloqueado'}</li>`; }).join('')}</ul>
-        <button class="accion" type="button" data-nav="villanos">Ir a villanos</button></article>
-        ${(() => { const eo = estadoOmega(p); const po = progresoOmega(p); return `<article class="tarjeta omega-tarjeta ${eo}"><h3>${OMEGA.icono} Omega Prime</h3>${imagenInsigniaOmega(p)}<p class="saldo">${eo === 'ganado' ? '✓ Ganado' : eo === 'disponible' ? '⚔️ Disponible' : '🔒 Bloqueado'}</p><p>${po.temasCompletados}/${po.temasTotal} temas · ${po.villanosGanados}/${po.villanosTotal} villanos · ${p.omega.combates} combates · mejor ${p.omega.mejorAciertos} de ${PREGUNTAS_OMEGA}${p.omega.insigniaOmega ? ' · Insignia Omega conseguida' : ''}</p><button class="accion" type="button" data-nav="omega">Ir a Omega Prime</button></article>`; })()}
+        <button class="accion" type="button" data-nav="villanos">Ir a villanos</button></article>` : vacioHtml('Villanos', 'Completa una zona entera y aparecerá su villano.', '<button class="accion" type="button" data-nav="mapa">Ir al mapa</button>')}
+        ${omegaRevelado(p) ? (() => { const eo = estadoOmega(p); const po = progresoOmega(p); return `<article class="tarjeta omega-tarjeta ${eo}"><h3>${OMEGA.icono} Omega Prime</h3>${imagenInsigniaOmega(p)}<p class="saldo">${eo === 'ganado' ? '✓ Ganado' : eo === 'disponible' ? '⚔️ Disponible' : '🔒 Bloqueado'}</p><p>${po.temasCompletados}/${po.temasTotal} temas · ${po.villanosGanados}/${po.villanosTotal} villanos · ${p.omega.combates} combates · mejor ${p.omega.mejorAciertos} de ${PREGUNTAS_OMEGA}${p.omega.insigniaOmega ? ' · Insignia Omega conseguida' : ''}</p><button class="accion" type="button" data-nav="omega">Ir a Omega Prime</button></article>`; })() : vacioHtml('Desafío final', 'Completa los 54 temas y gana los 6 villanos para revelarlo.', '<button class="accion" type="button" data-nav="mapa">Ir al mapa</button>')}
       </div>
+      ${queEsEstoHtml(p)}
       <article class="tarjeta"><h3>Tu aprendizaje</h3><p>${r.temasDominados > 0 ? `Ya dominas ${r.temasDominados} tema(s) al 80 % a primer intento. Dominar vale más que completar deprisa.` : 'Todavía no dominas ningún tema: dominado es completar con el 80 % a primer intento. Repasar errores es el camino.'}</p><p class="nota">Antes de repetir, piensa: ¿qué estrategia te funcionó y qué error quieres evitar? Repetir vale lo mismo que la primera vez.</p></article>
       <article class="tarjeta"><h3>Qué ve el adulto</h3>
       <p>En el panel de adulto se ven tu alias, avatar, temas completados y dominados, estrellas, energía, corazones, héroe activo, villanos, Omega, errores pendientes e historial de movimientos. No se ven tus respuestas escritas una a una ni tu PIN de perfil. Todo queda en este dispositivo, sin cuentas.</p></article>
@@ -743,7 +771,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       ${estado.repaso.mostrarSolucion ? `<div class="resultado"><p>Respuesta correcta: <strong>${esc(ejercicio.respuesta)}</strong></p><p>${esc(explicacionBreveSolucion(ejercicio))}</p><p class="nota">${esc(NOTA_EXPLICACIONES)}</p></div>` : ''}
       ${resuelta ? `<p><button class="accion" type="button" data-siguiente-repaso>${estado.repaso.indice + 1 >= estado.repaso.ejercicios.length ? 'Ver resultado del repaso' : 'Siguiente ejercicio'}</button> <button type="button" data-nav="mapa">Volver al mapa</button></p>` : ''}
       </article>
-      <p><button type="button" data-nav="equipo" ${estado.vista === 'equipo' ? 'aria-current="page"' : ''}>Equipo</button><button type="button" data-nav="repaso">Salir del repaso</button></p>
+      <p>${equipoRevelado(p) ? '<button type="button" data-nav="equipo">Equipo</button>' : ''}<button type="button" data-nav="repaso">Salir del repaso</button></p>
     </section>`;
   }
 
@@ -764,7 +792,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       ${corazonesHtml(p)}
       <p>Errores pendientes: <strong>${p.erroresPendientes.length}</strong> · Saldos: <strong>⭐ ${p.economia.estrellasSaldo} estrellas · ⚡ ${p.economia.creditosEnergia} de energía</strong></p>
       <div class="acciones"><button class="accion" type="button" data-nav="mapa">Volver al mapa</button>
-      <button type="button" data-nav="equipo" ${estado.vista === 'equipo' ? 'aria-current="page"' : ''}>Equipo</button><button type="button" data-nav="repaso">Otro repaso</button></div>
+      ${equipoRevelado(p) ? '<button type="button" data-nav="equipo">Equipo</button>' : ''}<button type="button" data-nav="repaso">Otro repaso</button></div>
     </section>`;
   }
 
@@ -779,6 +807,12 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
   function vistaEquipo(): string {
     const p = activo();
     if (!p) return vistaSelector();
+    if (!equipoRevelado(p)) {
+      return `<section aria-labelledby="titulo-vista"><p class="eyebrow">${esc(p.alias)} · Equipo</p>
+      <h2 id="titulo-vista" tabindex="-1">Tu equipo de héroes</h2>${avisos()}
+      ${vacioHtml('Aún sin héroes', 'Completa la primera zona (Centro de Poder Numérico) para reclutar tu primer héroe.', '<button class="accion" type="button" data-nav="mapa">Ir al mapa</button>')}
+      </section>`;
+    }
     const tarjetas = HEROES.map((heroe) => {
       const reclutado = p.heroes[heroe.id].reclutado;
       const esActivo = p.heroeActivo === heroe.id;
@@ -794,8 +828,8 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
             ? '<button type="button" disabled aria-label="Activo ahora, héroe activo">Activo ahora</button>'
             : reclutado
               ? `<button class="accion" type="button" data-activar-heroe="${heroe.id}">Activar a ${esc(heroe.nombre)}</button>`
-              : `<p>Cuesta <strong>${COSTE_HEROE_ESTRELLAS} estrellas</strong>.${faltan > 0 ? ` Te faltan ${faltan}.` : ''}</p>
-                 <button class="accion" type="button" data-reclutar-heroe="${heroe.id}" ${faltan > 0 ? 'disabled' : ''}>Reclutar por ${COSTE_HEROE_ESTRELLAS} estrellas</button>`}
+              : `<p>Cuesta <strong>${COSTE_HEROE_ESTRELLAS} estrella</strong>.${faltan > 0 ? ` Te faltan ${faltan}.` : ''}</p>
+                 <button class="accion" type="button" data-reclutar-heroe="${heroe.id}" ${faltan > 0 ? 'disabled' : ''}>Reclutar por ${COSTE_HEROE_ESTRELLAS} estrella</button>`}
         </div></article>`;
     }).join('');
     const fondo = FONDO_EQUIPO_ESCRITORIO.src
@@ -805,7 +839,8 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       <h2 id="titulo-vista" tabindex="-1">Tu equipo de héroes</h2>${avisos()}
       <p class="saldo">⭐ ${p.economia.estrellasSaldo} estrellas · ⚡ ${p.economia.creditosEnergia} de energía</p>
       ${corazonesHtml(p)}${heroeActivoHtml(p)}
-      <p class="intro">Cada héroe cuesta 1 estrella. Solo actúa la habilidad del héroe activo; puedes cambiarlo cuando quieras fuera de un reto en curso. Voltix y Fractia con imagen real; resto con fallback por código.</p>
+      <p class="intro">Cada héroe cuesta 1 estrella. Solo actúa la habilidad del héroe activo; puedes cambiarlo cuando quieras fuera de un reto en curso.</p>
+      ${HEROES.every((h) => !p.heroes[h.id].reclutado) ? vacioHtml('Aún sin héroes en tu equipo', p.economia.estrellasSaldo >= COSTE_HEROE_ESTRELLAS ? 'Ya puedes reclutar tu primer héroe por 1 estrella: elige uno de abajo.' : 'Completa temas para ganar tu primera estrella y reclutar un héroe.', p.economia.estrellasSaldo >= COSTE_HEROE_ESTRELLAS ? '<button class="accion" type="button" data-reclutar-heroe-cta="voltix">Reclutar a Voltix por 1 estrella</button>' : '<button class="accion" type="button" data-nav="mapa">Ir al mapa a ganar estrellas</button>') : ''}
       <div class="heroes">${tarjetas}</div>
       <div class="acciones"><button class="accion" type="button" data-nav="mapa">Volver al mapa</button>
       <button type="button" data-nav="progreso">Mi progreso</button></div>
@@ -828,6 +863,12 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
   function vistaVillanos(): string {
     const p = activo();
     if (!p) return vistaSelector();
+    if (!villanosRevelados(p)) {
+      return `<section aria-labelledby="titulo-vista"><p class="eyebrow">${esc(p.alias)} · Villanos</p>
+      <h2 id="titulo-vista" tabindex="-1">Villanos de zona</h2>${avisos()}
+      ${vacioHtml('Aún sin villanos', 'Completa una zona entera y aparecerá su villano para combatir.', '<button class="accion" type="button" data-nav="mapa">Ir al mapa</button>')}
+      </section>`;
+    }
     const tarjetas = VILLANOS.map((villano) => {
       const ev = estadoVillano(p, villano.id);
       const zona = zonaPorId(villano.zona);
@@ -849,7 +890,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       <h2 id="titulo-vista" tabindex="-1">Villanos de zona</h2>${avisos()}
       <p class="saldo">⚔️ ${villanosGanados(p)} de 6 ganados · ⭐ ${p.economia.estrellasSaldo} estrellas · ⚡ ${p.economia.creditosEnergia} de energía</p>
       ${corazonesHtml(p)}${heroeActivoHtml(p)}
-      <p class="intro">Cada villano se desbloquea al completar todos los temas de su zona. Combate de ${PREGUNTAS_COMBATE} preguntas: gana acertando la mayoría y consigue 1 estrella una sola vez. Caos Numérico con imagen real; resto con fallback por código.</p>
+      <p class="intro">Cada villano se desbloquea al completar todos los temas de su zona. Combate de ${PREGUNTAS_COMBATE} preguntas: gana acertando la mayoría y consigue 1 estrella una sola vez.</p>
       <div class="villanos">${tarjetas}</div>
       <div class="acciones"><button class="accion" type="button" data-nav="mapa">Volver al mapa</button>
       <button type="button" data-nav="progreso">Mi progreso</button></div>
@@ -975,6 +1016,13 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
   function vistaOmega(): string {
     const p = activo();
     if (!p) return vistaSelector();
+    if (!omegaRevelado(p)) {
+      const po = progresoOmega(p);
+      return `<section aria-labelledby="titulo-vista"><p class="eyebrow">Desafío final de la Academia</p>
+      <h2 id="titulo-vista" tabindex="-1">Omega Prime</h2>${avisos()}
+      ${vacioHtml('Omega Prime aún no se ha revelado', `Completa los 54 temas (${po.temasCompletados}/${po.temasTotal}) y gana los 6 villanos (${po.villanosGanados}/${po.villanosTotal}) para desbloquear el desafío final.`, '<button class="accion" type="button" data-nav="mapa">Ir al mapa</button>')}
+      </section>`;
+    }
     const eo = estadoOmega(p);
     const po = progresoOmega(p);
     return `<section class="omega-vista" aria-labelledby="titulo-vista"${fondoOmega()}>
@@ -1069,7 +1117,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       <p class="intro"><strong>NO_VALIDADO:</strong> ${GLOSARIO.length} términos derivados de los 54 temas, pendientes de revisión docente. Busca por palabra o filtra por zona y tema.</p>
       <form id="form-glosario" class="glosario-controles" role="search">
         <label class="campo">Buscar en el glosario
-          <input name="consulta" type="search" aria-label="Buscar en el glosario" value="${esc(estado.glosarioConsulta)}" autocomplete="off" placeholder="Ej.: fracción, perímetro, MAT-29" aria-describedby="glosario-resultados" />
+          <input name="consulta" type="search" aria-label="Buscar en el glosario" value="${esc(estado.glosarioConsulta)}" autocomplete="off" placeholder="Busca una palabra de mates" aria-describedby="glosario-resultados" />
         </label>
         <label class="campo">Zona
           <select name="zona" aria-label="Zona">
@@ -1086,7 +1134,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
         <div class="acciones"><button type="button" data-glosario-limpiar>Limpiar filtros</button></div>
       </form>
       <p id="glosario-resultados" role="status">${resultados.length} de ${GLOSARIO.length} términos</p>
-      ${resultados.length === 0 ? '<p class="error" role="alert">Sin resultados para esa búsqueda. Prueba con otra palabra o limpia los filtros.</p>' : grupos}
+      ${resultados.length === 0 ? vacioHtml('Sin resultados', 'Ninguna palabra coincide con esa búsqueda. Prueba con otra palabra de mates o limpia los filtros.', '<button class="accion" type="button" data-glosario-limpiar>Limpiar filtros y ver todo</button>') : grupos}
       <div class="acciones"><button type="button" data-nav="mapa">Volver al mapa</button>
       <button type="button" data-nav="selector">Perfiles</button></div>
     </section>`;
@@ -1160,7 +1208,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
     const restante = p.economia.estrellasSaldo - COSTE_HEROE_ESTRELLAS;
     return `<div class="fondo-dialogo"><div class="dialogo" role="dialog" aria-modal="true" aria-labelledby="dialogo-titulo">
       <h2 id="dialogo-titulo">Reclutar a ${esc(heroe.nombre)}</h2>
-      <p>Cuesta <strong>${COSTE_HEROE_ESTRELLAS} estrellas</strong>. Tienes ${p.economia.estrellasSaldo} y te quedarán ${restante}. Las estrellas se gastan y no se devuelven.</p>
+      <p>Cuesta <strong>${COSTE_HEROE_ESTRELLAS} estrella</strong>. Tienes ${p.economia.estrellasSaldo} y te quedarán ${restante}. Las estrellas se gastan y no se devuelven.</p>
       <p>${esc(heroe.habilidad)} Solo actúa si es tu héroe activo.</p>
       <div class="acciones"><button type="button" data-reclutar-cancelar>Cancelar</button>
       <button class="accion" type="button" data-reclutar-confirmar>Reclutar héroe</button></div>
@@ -1201,8 +1249,8 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       <h2 id="titulo-pin-alumno">PIN de ${esc(p?.alias ?? 'perfil')}</h2>${avisos()}
       <form id="form-pin-alumno" class="formulario-estrecho">
       <label class="campo">Tu PIN de 4 dígitos<input name="pin" inputmode="numeric" autocomplete="off" pattern="[0-9]{4}" maxlength="4" required type="password" /></label>
-      <button class="accion" type="submit">Entrar</button>
-      <button type="button" data-pin-alumno-cancelar>Cancelar</button></form></div></div>`;
+      <div class="acciones"><button class="accion" type="submit">Entrar</button>
+      <button type="button" data-pin-alumno-cancelar>Cancelar</button></div></form></div></div>`;
   }
   function pintar(moverFoco = true): void {
     aplicarAjustes();
@@ -1258,6 +1306,17 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
   }
 
   let navegandoAtras = false;
+  // UX-15: al cerrar un diálogo, el foco vuelve al control que lo abrió.
+  let aperturaDialogo: string | null = null;
+  function cerrarDialogo(): void {
+    estado.sensible = null; estado.abrirZonaId = null; estado.reclutarHeroeId = null;
+    estado.exportarPerfilId = null; estado.salidaPendiente = null; estado.pinAlumnoPerfilId = null;
+    estado.error = '';
+    pintar(false);
+    const destino = aperturaDialogo ? raiz.querySelector<HTMLElement>(aperturaDialogo) : null;
+    aperturaDialogo = null;
+    (destino ?? raiz.querySelector<HTMLElement>('#titulo-vista'))?.focus();
+  }
   function ir(vista: Vista, mensaje = '', error = ''): void {
     if (!navegandoAtras && vista !== estado.vista) {
       estado.historialVistas.push(estado.vista);
@@ -1329,9 +1388,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       if (!dialogo) return;
       if (e.key === 'Escape') {
         e.preventDefault();
-        estado.sensible = null; estado.abrirZonaId = null; estado.reclutarHeroeId = null; estado.exportarPerfilId = null;
-        pintar(false);
-        raiz.querySelector<HTMLElement>('#titulo-vista')?.focus();
+        cerrarDialogo();
         return;
       }
       if (e.key !== 'Tab') return;
@@ -1343,7 +1400,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       if (e.shiftKey && document.activeElement === primero) { e.preventDefault(); ultimo.focus(); }
       else if (!e.shiftKey && document.activeElement === ultimo) { e.preventDefault(); primero.focus(); }
     };
-    raiz.querySelector<HTMLButtonElement>('[data-salida-seguir]')?.addEventListener('click', () => { estado.salidaPendiente = null; pintar(false); });
+    raiz.querySelector<HTMLButtonElement>('[data-salida-seguir]')?.addEventListener('click', () => cerrarDialogo());
     raiz.querySelector<HTMLButtonElement>('[data-salida-confirmar]')?.addEventListener('click', () => {
       const destino = estado.salidaPendiente ?? 'mapa';
       estado.salidaPendiente = null;
@@ -1363,7 +1420,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       estado.mensaje = gasto.mensaje; estado.error = '';
       pintar(false);
     });
-    raiz.querySelector<HTMLButtonElement>('[data-pin-alumno-cancelar]')?.addEventListener('click', () => { estado.pinAlumnoPerfilId = null; estado.error=''; pintar(false); });
+    raiz.querySelector<HTMLButtonElement>('[data-pin-alumno-cancelar]')?.addEventListener('click', () => cerrarDialogo());
     const formPinAlumno = raiz.querySelector<HTMLFormElement>('#form-pin-alumno');
     formPinAlumno?.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -1389,6 +1446,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
         }
         if (enSesion() && destino !== estado.vista) {
           estado.salidaPendiente = destino;
+          aperturaDialogo = `[data-nav="${destino}"]`;
           pintar(false);
           return;
         }
@@ -1405,7 +1463,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       b.addEventListener('click', () => {
         const perfil = estado.perfiles.find((x) => x.id === b.dataset.entrar);
         if (!perfil) return;
-        if (perfil.pinAlumno) { estado.pinAlumnoPerfilId = perfil.id; estado.error=''; pintar(false); return; }
+        if (perfil.pinAlumno) { estado.pinAlumnoPerfilId = perfil.id; estado.error=''; aperturaDialogo = `[data-entrar="${perfil.id}"]`; pintar(false); return; }
         entrarPerfil(perfil);
       }),
     );
@@ -1837,13 +1895,11 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       b.addEventListener('click', () => {
         estado.abrirZonaId = (b.dataset.abrirZona as IdZona) ?? null;
         estado.error = '';
+        aperturaDialogo = `[data-abrir-zona="${b.dataset.abrirZona}"]`;
         pintar();
       }),
     );
-    raiz.querySelector<HTMLButtonElement>('[data-abrir-cancelar]')?.addEventListener('click', () => {
-      estado.abrirZonaId = null;
-      pintar();
-    });
+    raiz.querySelector<HTMLButtonElement>('[data-abrir-cancelar]')?.addEventListener('click', () => cerrarDialogo());
     raiz.querySelector<HTMLButtonElement>('[data-abrir-confirmar]')?.addEventListener('click', async () => {
       const perfil = activo();
       if (!perfil || !estado.abrirZonaId) return;
@@ -1857,17 +1913,16 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       estado.zonaId = zona.id;
       ir('zona', `${zona.nombre} abierta por ${zona.costeEstrellas} estrellas.`);
     });
-    raiz.querySelectorAll<HTMLButtonElement>('[data-reclutar-heroe]').forEach((b) =>
+    raiz.querySelectorAll<HTMLButtonElement>('[data-reclutar-heroe], [data-reclutar-heroe-cta]').forEach((b) =>
       b.addEventListener('click', () => {
-        estado.reclutarHeroeId = (b.dataset.reclutarHeroe as IdHeroe) ?? null;
+        const idHeroe = b.dataset.reclutarHeroe ?? b.dataset.reclutarHeroeCta;
+        estado.reclutarHeroeId = (idHeroe as IdHeroe) ?? null;
         estado.error = '';
+        aperturaDialogo = b.dataset.reclutarHeroe ? `[data-reclutar-heroe="${idHeroe}"]` : `[data-reclutar-heroe-cta="${idHeroe}"]`;
         pintar();
       }),
     );
-    raiz.querySelector<HTMLButtonElement>('[data-reclutar-cancelar]')?.addEventListener('click', () => {
-      estado.reclutarHeroeId = null;
-      pintar();
-    });
+    raiz.querySelector<HTMLButtonElement>('[data-reclutar-cancelar]')?.addEventListener('click', () => cerrarDialogo());
     raiz.querySelector<HTMLButtonElement>('[data-reclutar-confirmar]')?.addEventListener('click', async () => {
       const perfil = activo();
       if (!perfil || !estado.reclutarHeroeId) return;
@@ -1878,7 +1933,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       const guardado = await guardarPerfil(resultado.valor);
       if (!guardado.ok) return ir('equipo', '', guardado.mensaje);
       estado.perfiles = estado.perfiles.map((x) => (x.id === perfil.id ? resultado.valor : x));
-      ir('equipo', `${heroe.nombre} reclutado por ${COSTE_HEROE_ESTRELLAS} estrellas.${resultado.valor.heroeActivo === heroe.id ? ' Es tu héroe activo.' : ' Actívalo cuando quieras.'}`);
+      ir('equipo', `${heroe.nombre} reclutado por ${COSTE_HEROE_ESTRELLAS} estrella.${resultado.valor.heroeActivo === heroe.id ? ' Es tu héroe activo.' : ' Actívalo cuando quieras.'}`);
     });
     raiz.querySelectorAll<HTMLButtonElement>('[data-activar-heroe]').forEach((b) =>
       b.addEventListener('click', async () => {
@@ -2152,15 +2207,11 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       b.addEventListener('click', () => {
         estado.exportarPerfilId = b.dataset.exportar ?? null;
         estado.error = '';
+        aperturaDialogo = `[data-exportar="${b.dataset.exportar}"]`;
         pintar();
       }),
     );
-    raiz.querySelector<HTMLButtonElement>('[data-exportar-cancelar]')?.addEventListener('click', () => {
-      const id = estado.exportarPerfilId;
-      estado.exportarPerfilId = null;
-      pintar(false);
-      raiz.querySelector<HTMLButtonElement>(`[data-exportar="${id}"]`)?.focus();
-    });
+    raiz.querySelector<HTMLButtonElement>('[data-exportar-cancelar]')?.addEventListener('click', () => cerrarDialogo());
     const formExportar = raiz.querySelector<HTMLFormElement>('#form-exportar');
     formExportar?.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -2239,6 +2290,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       if (perfil) {
         estado.sensible = { tipo, perfil, paso: 1 };
         estado.error = '';
+        aperturaDialogo = `[data-${tipo === 'borrar' ? 'borrar' : 'reiniciar'}="${perfil.id}"]`;
         pintar();
       }
     };
@@ -2248,10 +2300,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
     raiz.querySelectorAll<HTMLButtonElement>('[data-reiniciar]').forEach((b) =>
       b.addEventListener('click', () => abrirSensible('reiniciar', b.dataset.reiniciar)),
     );
-    raiz.querySelector<HTMLButtonElement>('[data-sensible-cancelar]')?.addEventListener('click', () => {
-      estado.sensible = null;
-      pintar();
-    });
+    raiz.querySelector<HTMLButtonElement>('[data-sensible-cancelar]')?.addEventListener('click', () => cerrarDialogo());
     raiz.querySelector<HTMLButtonElement>('[data-sensible-paso2]')?.addEventListener('click', () => {
       if (estado.sensible) estado.sensible.paso = 2;
       pintar();

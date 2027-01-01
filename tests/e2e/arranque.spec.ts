@@ -253,6 +253,10 @@ test('S6 equipo: recluta por 1 estrella, cambia activo y persiste', async ({ pag
       q.onsuccess = () => resolve(q.result); q.onerror = () => reject(q.error);
     });
     perfiles[0].economia.estrellasSaldo = 5;
+    for (let i = 1; i <= 11; i += 1) {
+      const codigo = `MAT-${String(i).padStart(2, '0')}`;
+      perfiles[0].progresoTemas[codigo] = { codigoMat: codigo, estado: 'completado', intentos: 10, aciertos: 10, estrellaGanada: true, actualizadoEn: new Date().toISOString() };
+    }
     await new Promise<void>((resolve, reject) => {
       const tx = bd.transaction('perfiles', 'readwrite');
       tx.objectStore('perfiles').put(perfiles[0]);
@@ -266,9 +270,9 @@ test('S6 equipo: recluta por 1 estrella, cambia activo y persiste', async ({ pag
   await expect(page.getByRole('heading', { name: 'Tu equipo de héroes' })).toBeVisible();
   await expect(page.getByRole('heading', { name: /Voltix/ })).toBeVisible();
   await page.locator('[data-reclutar-heroe="voltix"]').click();
-  await expect(page.getByRole('dialog')).toContainText('Cuesta 1 estrellas');
+  await expect(page.getByRole('dialog')).toContainText('Cuesta 1 estrella');
   await page.getByRole('button', { name: 'Reclutar héroe' }).click();
-  await expect(page.getByText(/Voltix reclutado por 1 estrellas/)).toBeVisible();
+  await expect(page.getByText(/Voltix reclutado por 1 estrella/)).toBeVisible();
   await expect(page.getByText('Héroe activo: Voltix')).toBeVisible();
   await page.locator('[data-reclutar-heroe="quantor"]').click();
   await page.getByRole('button', { name: 'Reclutar héroe' }).click();
@@ -283,12 +287,11 @@ test('S6 equipo: recluta por 1 estrella, cambia activo y persiste', async ({ pag
 
 test('S7 villano bloqueado, combate ganado con estrella y persiste', async ({ page }) => {
   await crearPrimerPerfil(page);
-  await page.getByRole('button', { name: 'Villanos', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Villanos de zona' })).toBeVisible();
-  await expect(page.getByText('0 de 6 ganados')).toBeVisible();
-  await page.locator('[data-villano="caos-numerico"]').click();
-  await expect(page.getByRole('heading', { name: /Caos Numérico/ })).toBeVisible();
-  await expect(page.getByText(/Bloqueado: completa los 11 temas/)).toBeVisible();
+  // UX-11 día 1: sin Equipo/Villanos/Omega en la nav.
+  await expect(page.getByRole('button', { name: 'Villanos', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Equipo', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Omega', exact: true })).toHaveCount(0);
+  await expect(page.getByText('Algo grande te espera al final')).toBeVisible();
 
   // Estado sintético: zona 1 completada para desbloquear al villano.
   await page.evaluate(async () => {
@@ -340,15 +343,17 @@ test('S7 villano bloqueado, combate ganado con estrella y persiste', async ({ pa
   await page.reload();
   await page.getByRole('button', { name: 'Entrar como Nova' }).click();
   await expect(page.getByText(/Caos Numérico.*Ganado/)).toBeVisible();
-  await page.getByRole('button', { name: 'Mi progreso' }).click();
+  await page.getByRole('button', { name: 'Mi progreso', exact: true }).click();
   await expect(page.getByText('1 de 6 ganados')).toBeVisible();
 });
 
 test('S8 Omega bloqueado, combate final 30 de 30 con insignia y persiste', async ({ page }) => {
   await crearPrimerPerfil(page);
-  await page.getByRole('button', { name: 'Omega', exact: true }).click();
-  await expect(page.getByRole('heading', { name: /Omega Prime/ })).toBeVisible();
-  await expect(page.getByText(/Bloqueado: completa los 54 temas \(0\/54\) y gana los 6 villanos \(0\/6\)/)).toBeVisible();
+  // UX-11: Omega no se revela hasta 54 temas y 6 villanos.
+  await expect(page.getByRole('button', { name: 'Omega', exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Mi progreso', exact: true }).click();
+  await expect(page.getByText('Desafío final')).toBeVisible();
+  await expect(page.getByText('¿Qué es esto?')).toBeVisible();
 
   // Estado sintético: 54 temas completados y 6 villanos ganados.
   await page.evaluate(async () => {
@@ -511,16 +516,18 @@ test('S9 accesibilidad axe WCAG 2.2 AA y teclado en diálogo', async ({ page }) 
   await sinViolacionesAxe(page, 'tema');
   await page.getByRole('button', { name: 'Empezar el reto' }).click();
   await sinViolacionesAxe(page, 'reto');
-  await page.getByRole('button', { name: 'Mi progreso' }).click();
+  await page.getByRole('button', { name: 'Mi progreso', exact: true }).click();
+  await page.getByRole('button', { name: 'Salir y reanudar luego' }).click();
   await sinViolacionesAxe(page, 'progreso');
-  await page.getByRole('button', { name: 'Equipo', exact: true }).click();
-  await sinViolacionesAxe(page, 'equipo');
+  // UX-11 día 1: Equipo/Villanos/Omega ocultos; empty states en progreso.
+  await expect(page.getByRole('button', { name: 'Equipo', exact: true })).toHaveCount(0);
+  await expect(page.getByText('¿Qué es esto?')).toBeVisible();
   await page.getByRole('button', { name: 'Repaso', exact: true }).click();
   await sinViolacionesAxe(page, 'repaso');
-  await page.getByRole('button', { name: 'Villanos', exact: true }).click();
-  await sinViolacionesAxe(page, 'villanos');
-  await page.getByRole('button', { name: 'Omega', exact: true }).click();
-  await sinViolacionesAxe(page, 'omega');
+  await page.getByRole('button', { name: 'Ajustes', exact: true }).click();
+  await expect(page.getByText(/Contraste alto:/)).toBeVisible();
+  await expect(page.getByText(/desactivado/).first()).toBeVisible();
+  await sinViolacionesAxe(page, 'ajustes toggles con estado');
   await page.locator('.nav-mas summary').click();
   await page.getByRole('button', { name: 'Panel de adulto' }).first().click();
   await sinViolacionesAxe(page, 'panel adulto');
@@ -542,7 +549,12 @@ test('S9 accesibilidad axe WCAG 2.2 AA y teclado en diálogo', async ({ page }) 
   await expect(page.getByLabel('PIN de adulto para exportar')).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await page.locator('.nav-mas summary').click();
+  // UX-15: el foco vuelve al botón que abrió el diálogo.
+  await expect(page.getByRole('button', { name: 'Exportar JSON de Nova' })).toBeFocused();
+  // En panel, «Más» ya viene abierto: solo abrirlo si Publicación está oculta.
+  if (!(await page.getByRole('button', { name: 'Publicación' }).isVisible())) {
+    await page.locator('.nav-mas summary').click();
+  }
   await page.getByRole('button', { name: 'Publicación' }).click();
   await sinViolacionesAxe(page, 'ruta');
 });

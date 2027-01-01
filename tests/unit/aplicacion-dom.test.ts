@@ -200,7 +200,8 @@ describe('aplicación DOM: primer uso y reto', () => {
     expect(texto()).toContain('Hola, Nova');
     clic('[data-zona="zona-1"]');
     expect(texto()).toContain('MAT-01');
-    expect(texto()).toContain('Villano de la zona');
+    expect(texto()).toContain('Al final de esta zona hay un combate');
+    expect(texto()).not.toContain('Caos Numérico');
     clic('[data-tema="MAT-01"]');
     expect(texto()).toContain('Explicación');
     clic('[data-empezar-reto]');
@@ -213,9 +214,8 @@ describe('aplicación DOM: primer uso y reto', () => {
     responder('form-reto', ejercicios[0]!, false);
     await esperarTexto('−1 corazón; te quedan 4');
     expect(texto()).toContain('Ayudas');
-    // Cambiar de héroe durante el reto está bloqueado.
-    clic('[data-nav="equipo"]');
-    // Sigue en el reto: no se puede cambiar de héroe en curso.
+    // UX-11 día 1: Equipo ni siquiera aparece en la nav durante el reto.
+    expect(raiz.querySelector('[data-nav="equipo"]')).toBeNull();
     expect(texto()).toContain('Pregunta 1 de');
     expect(texto()).not.toContain('Tu equipo de héroes');
     // Acierta esta y el resto.
@@ -344,9 +344,12 @@ describe('aplicación DOM: zonas, equipo, villanos y Omega', () => {
     // Escape cierra el diálogo.
     raiz.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(raiz.querySelector('.dialogo')).toBeNull();
+    // UX-15: el foco vuelve al control que abrió el diálogo.
+    expect(document.activeElement).toBe(raiz.querySelector('[data-abrir-zona="zona-2"]'));
     clic('[data-abrir-zona="zona-2"]');
     clic('[data-abrir-cancelar]');
     expect(raiz.querySelector('.dialogo')).toBeNull();
+    expect(document.activeElement).toBe(raiz.querySelector('[data-abrir-zona="zona-2"]'));
     clic('[data-abrir-zona="zona-2"]');
     clic('[data-abrir-confirmar]');
     await esperarTexto('Laboratorio de Fracciones abierta por 2 estrellas');
@@ -362,7 +365,7 @@ describe('aplicación DOM: zonas, equipo, villanos y Omega', () => {
     clic('[data-reclutar-cancelar]');
     clic('[data-reclutar-heroe="fractia"]');
     clic('[data-reclutar-confirmar]');
-    await esperarTexto('Fractia reclutado por 1 estrellas');
+    await esperarTexto('Fractia reclutado por 1 estrella');
     clic('[data-activar-heroe="fractia"]');
     await esperarTexto('Fractia es ahora tu héroe activo');
     clic('[data-nav="repaso"]');
@@ -373,12 +376,12 @@ describe('aplicación DOM: zonas, equipo, villanos y Omega', () => {
     const p = perfilBase();
     await montar([p], true);
     clic('[data-entrar="perfil-1"]');
-    clic('[data-nav="villanos"]');
-    expect(texto()).toContain('Villanos de zona');
-    expect(texto()).toContain('Caos Numérico');
-    clic('[data-villano="caos-numerico"]');
-    expect(texto()).toContain('Bloqueado: completa los');
-    clic('[data-nav="mapa"]');
+    // UX-11 día 1: Villanos no aparece en la nav ni en el mapa.
+    expect(raiz.querySelector('[data-nav="villanos"]')).toBeNull();
+    expect(raiz.querySelector('[data-nav="equipo"]')).toBeNull();
+    expect(raiz.querySelector('[data-nav="omega"]')).toBeNull();
+    expect(texto()).toContain('Algo grande te espera al final');
+    expect(texto()).not.toContain('Caos Numérico');
 
     const q = perfilBase('Luna', 'perfil-2');
     completarZona(q, 0);
@@ -411,9 +414,12 @@ describe('aplicación DOM: zonas, equipo, villanos y Omega', () => {
     const p = perfilBase();
     await montar([p], true);
     clic('[data-entrar="perfil-1"]');
-    clic('[data-nav="omega"]');
-    expect(texto()).toContain('Omega Prime');
-    expect(texto()).toContain('Bloqueado: completa los 54 temas');
+    // UX-11: Omega no se revela hasta 54 temas y 6 villanos.
+    expect(raiz.querySelector('[data-nav="omega"]')).toBeNull();
+    clic('[data-nav="progreso"]');
+    expect(texto()).toContain('Desafío final');
+    expect(texto()).toContain('¿Qué es esto?');
+    expect(texto()).toContain('Energía:');
 
     const q = perfilBase('Sol', 'perfil-3');
     completarTodo(q);

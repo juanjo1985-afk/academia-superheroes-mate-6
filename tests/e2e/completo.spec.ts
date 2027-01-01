@@ -31,7 +31,14 @@ async function sinDesbordamiento(page: Page, nombre: string, soloPregunta = fals
       const estilo = getComputedStyle(el);
       if (estilo.display === 'none' || estilo.visibility === 'hidden' || r.width === 0) continue;
       if (el.classList.contains('sr-solo') || el.classList.contains('saltar')) continue;
-      if (r.right > ancho + 1.5 || r.left < -1.5) {
+      // UX-C: la nav móvil es una fila desplazable a propósito; sus botones
+      // fuera del viewport no son desbordamiento de página.
+      let enDesplazable = false;
+      for (let p = el.parentElement; p; p = p.parentElement) {
+        const ep = getComputedStyle(p);
+        if ((ep.overflowX === 'auto' || ep.overflowX === 'scroll') && p.scrollWidth > p.clientWidth + 1) { enDesplazable = true; break; }
+      }
+      if (!enDesplazable && (r.right > ancho + 1.5 || r.left < -1.5)) {
         salida.push(`${el.tagName}.${String(el.className).slice(0, 40)} ${Math.round(r.left)}..${Math.round(r.right)} "${(el.textContent ?? '').trim().slice(0, 40)}"`);
       }
       if (el instanceof HTMLElement && el.tagName === 'BUTTON' && el.scrollWidth > el.clientWidth + 2 && estilo.overflowX === 'hidden') {
@@ -300,6 +307,9 @@ test('completo: juego básico, equipo, repaso, villanos y Omega bloqueados', asy
 
   await page.getByRole('button', { name: 'Mi progreso' }).click();
   await pantalla(page, 'mi progreso');
+  // UX-11: Equipo se revela al completar la primera zona.
+  await expect(page.getByRole('button', { name: 'Equipo', exact: true })).toHaveCount(0);
+  await sembrar(page, { temasCompletados: 11 });
   await page.getByRole('button', { name: 'Equipo', exact: true }).click();
   await pantalla(page, 'equipo sin reclutar');
   await page.locator('[data-reclutar-heroe="voltix"]').click();
@@ -342,11 +352,13 @@ test('completo: juego básico, equipo, repaso, villanos y Omega bloqueados', asy
   await pantalla(page, 'repaso resultado completado');
 
   await page.getByRole('button', { name: 'Villanos', exact: true }).click();
-  await pantalla(page, 'villanos bloqueados');
+  await pantalla(page, 'villanos revelados tras zona 1');
   await page.locator('[data-villano="caos-numerico"]').click();
-  await pantalla(page, 'villano bloqueado detalle');
-  await page.getByRole('button', { name: 'Omega', exact: true }).click();
-  await pantalla(page, 'omega bloqueado');
+  await pantalla(page, 'villano disponible detalle');
+  // UX-11: Omega aún no se revela.
+  await expect(page.getByRole('button', { name: 'Omega', exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Mi progreso' }).click();
+  await pantalla(page, 'omega sin revelar en progreso');
 
   // Sin corazones: teoría y glosario abiertos, reto bloqueado.
   await sembrar(page, { corazones: 0 });
