@@ -342,3 +342,31 @@ body.modo-simple .nav-mas{display:none}
 .contenido-clave{min-height:calc(100dvh - 2rem);display:grid;place-items:center}
 .clave-ineludible{width:min(680px,100%);margin-inline:auto}
 .clave-ineludible .accion{min-width:min(320px,100%)}
+
+/* UX-C: jerarquía de pregunta, estados, glosario↔tema, cabecera compacta */
+.pregunta-etiqueta{margin:0;color:#075985;font-weight:900;letter-spacing:.07em;text-transform:uppercase;font-size:.85rem}
+.pregunta .enunciado{font-size:clamp(1.45rem,4.5vw,1.9rem);line-height:1.3;margin:.35rem 0 .6rem}
+.escuchar-pregunta{margin:.2rem 0 .4rem}
+.pregunta form .accion{min-width:min(320px,100%)}
+.apoyos-secundarios{display:grid;gap:.6rem;margin-top:1rem;border-top:2px dashed var(--borde);padding-top:.8rem}
+.leyenda-estados{display:flex;flex-wrap:wrap;gap:.45rem;margin:.8rem 0}
+.leyenda-estados span{border:2px solid var(--borde);border-radius:999px;background:#fff;padding:.25rem .65rem;font-weight:800;font-size:.9rem}
+.siguiente-paso{border-color:var(--dorado);background:#fffbeb;margin:1rem 0}
+.tema.siguiente{border-color:var(--dorado);box-shadow:0 0 0 3px rgb(245 185 33 / .35)}
+.glosario-tema .acciones,.glosario-tema p button{margin-right:.45rem}
+@media (max-width:480px){
+  #app{width:calc(100% - 1rem);padding:.6rem 0 1.2rem}
+  .cabecera{flex-direction:row;align-items:center;gap:.7rem;padding:.7rem .9rem;border-radius:1rem;border-width:3px}
+  .escudo{width:46px}
+  .marca{font-size:.68rem}
+  .cabecera h1{font-size:1.55rem;margin:0}
+  .cabecera p:last-child{display:none}
+  .nav{flex-wrap:nowrap;overflow-x:auto;padding-bottom:.35rem;margin:.6rem 0;scrollbar-width:thin}
+  .nav button,.nav-mas summary{flex:0 0 auto;min-height:44px;padding:.5rem .75rem}
+  .nav-mas[open]{flex-basis:auto}
+  .estas-aqui{font-size:.9rem;margin:.15rem 0 .5rem}
+  .contenido{padding:.9rem;border-radius:1rem}
+  h2{font-size:1.65rem}
+  .pregunta .enunciado{font-size:1.4rem}
+  .pregunta form .accion{width:100%}
+}

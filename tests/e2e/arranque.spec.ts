@@ -106,7 +106,7 @@ test('S2 mapa, zona, temas en orden y gasto de estrellas', async ({ page }) => {
   await page.getByRole('button', { name: 'Entrar en Centro de Poder Numérico' }).click();
   await expect(page.getByRole('heading', { name: 'Centro de Poder Numérico' })).toBeVisible();
   await expect(page.getByText('0 % · 0 de 11 temas completados.')).toBeVisible();
-  await page.getByRole('button', { name: 'Empezar MAT-01' }).click();
+  await page.getByRole('button', { name: 'Empezar MAT-01', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Explicación', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Volver al mapa' }).click();
 
@@ -149,7 +149,7 @@ test('S2 mapa, zona, temas en orden y gasto de estrellas', async ({ page }) => {
 test('S3 reto con intentos, ayuda, mayoría y estrella', async ({ page }) => {
   await crearPrimerPerfil(page);
   await page.getByRole('button', { name: 'Entrar en Centro de Poder Numérico' }).click();
-  await page.getByRole('button', { name: 'Empezar MAT-01' }).click();
+  await page.getByRole('button', { name: 'Empezar MAT-01', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Explicación', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Empezar el reto' }).click();
   await expect(page.getByText('Pregunta 1 de 10')).toBeVisible();
@@ -186,7 +186,7 @@ test('S5 corazones, bloqueo sin corazones y repaso con recompensa diaria', async
   await crearPrimerPerfil(page);
   await expect(page.getByText('5 de 5 corazones')).toBeVisible();
   await page.getByRole('button', { name: 'Entrar en Centro de Poder Numérico' }).click();
-  await page.getByRole('button', { name: 'Empezar MAT-01' }).click();
+  await page.getByRole('button', { name: 'Empezar MAT-01', exact: true }).click();
   await page.getByRole('button', { name: 'Empezar el reto' }).click();
   await page.getByLabel('Tu respuesta').fill('999');
   await page.getByRole('button', { name: /Comprobar respuesta|Probar otra vez/ }).click();
@@ -220,7 +220,7 @@ test('S5 corazones, bloqueo sin corazones y repaso con recompensa diaria', async
   await page.getByRole('button', { name: 'Entrar como Nova' }).click();
   await expect(page.getByText('0 de 5 corazones')).toBeVisible();
   await page.getByRole('button', { name: 'Entrar en Centro de Poder Numérico' }).click();
-  await page.getByRole('button', { name: 'Empezar MAT-01' }).click();
+  await page.getByRole('button', { name: 'Empezar MAT-01', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Explicación', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Empezar el reto' })).toBeDisabled();
   await page.getByRole('button', { name: 'Ir al repaso' }).click();
@@ -507,7 +507,7 @@ test('S9 accesibilidad axe WCAG 2.2 AA y teclado en diálogo', async ({ page }) 
   await sinViolacionesAxe(page, 'mapa');
   await page.getByRole('button', { name: 'Entrar en Centro de Poder Numérico' }).click();
   await sinViolacionesAxe(page, 'zona');
-  await page.getByRole('button', { name: 'Empezar MAT-01' }).click();
+  await page.getByRole('button', { name: 'Empezar MAT-01', exact: true }).click();
   await sinViolacionesAxe(page, 'tema');
   await page.getByRole('button', { name: 'Empezar el reto' }).click();
   await sinViolacionesAxe(page, 'reto');
@@ -559,7 +559,7 @@ test('P0 ajustes sin PIN, TTS, explicación real y economía solvente', async ({
   await crearPrimerPerfil(page);
   await expect(page.getByText(/no hace falta farmear/)).toBeVisible();
   await page.getByRole('button', { name: 'Entrar en Centro de Poder Numérico' }).click();
-  await page.getByRole('button', { name: 'Empezar MAT-01' }).click();
+  await page.getByRole('button', { name: 'Empezar MAT-01', exact: true }).click();
   await expect(page.getByText(/Idea clave:/)).toBeVisible();
   await expect(page.getByText(/Nota: explicación escrita por Muse y pendiente de validación docente/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Escuchar la explicación' })).toBeVisible();
@@ -580,7 +580,7 @@ test('P1 modo simple, apoyo, salir y reanudar, PIN de perfil', async ({ page }) 
   await expect(page.getByText(/PIN de perfil guardado/)).toBeVisible();
   await page.getByRole('button', { name: 'Mapa' }).click();
   await page.getByRole('button', { name: 'Entrar en Centro de Poder Numérico' }).click();
-  await page.getByRole('button', { name: 'Empezar MAT-01' }).click();
+  await page.getByRole('button', { name: 'Empezar MAT-01', exact: true }).click();
   await expect(page.getByText(/Dominado.*80 % a primer intento/)).toBeVisible();
   await page.getByRole('button', { name: 'Empezar el reto' }).click();
   await expect(page.locator('.formato-respuesta')).toBeVisible();
@@ -589,7 +589,7 @@ test('P1 modo simple, apoyo, salir y reanudar, PIN de perfil', async ({ page }) 
   await page.getByRole('button', { name: 'Salir del reto' }).click();
   await expect(page.getByRole('dialog')).toContainText('reanudar donde lo dejaste');
   await page.getByRole('button', { name: 'Salir y reanudar luego' }).click();
-  await page.getByRole('button', { name: 'Empezar MAT-01' }).click();
+  await page.getByRole('button', { name: 'Empezar MAT-01', exact: true }).click();
   await page.getByRole('button', { name: /Continuar el reto/ }).click();
   await expect(page.getByText(/Pregunta 1 de/)).toBeVisible();
   const axe = await new AxeBuilder({ page }).include('#contenido').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
@@ -608,7 +608,7 @@ test('Seguridad+P2/P3 privacidad, glosario en pregunta y PIN 6-8', async ({ page
   await expect(page.getByText(/Deshabilitado: te faltan/).first()).toBeVisible();
   await page.getByRole('button', { name: 'Entrar en Centro de Poder Numérico' }).click();
   await expect(page.getByText(/Completa el tema anterior para abrirlo/).first()).toBeVisible();
-  await page.getByRole('button', { name: 'Empezar MAT-01' }).click();
+  await page.getByRole('button', { name: 'Empezar MAT-01', exact: true }).click();
   await page.getByRole('button', { name: 'Empezar el reto' }).click();
   await expect(page.getByText('Palabras de este tema (glosario)')).toBeVisible();
   await page.getByText('Palabras de este tema (glosario)').click();
@@ -641,4 +641,38 @@ test('UX-B nav por rol, PIN al entrar en adulto, clave ineludible y corazones po
   await expect(page.getByRole('button', { name: 'Continuar' })).toBeEnabled();
   await page.getByRole('button', { name: 'Continuar' }).click();
   await expect(page.getByRole('heading', { name: 'Panel de adulto' })).toBeVisible();
+});
+
+test('UX-C jerarquía pregunta, siguiente tema, glosario↔tema y cabecera compacta', async ({ page }) => {
+  await crearPrimerPerfil(page);
+  // Mapa: siguiente tema único + leyenda icono+texto
+  await expect(page.locator('.siguiente-paso')).toContainText('▶ Siguiente tema');
+  await expect(page.locator('.leyenda-estados')).toContainText('★ Dominado');
+  await expect(page.locator('.leyenda-estados')).toContainText('🔒 Bloqueado');
+  // Cabecera compacta Mate 8: sin desborde horizontal
+  const desborde = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(desborde).toBeLessThanOrEqual(0);
+  const altoCabecera = await page.locator('.cabecera').evaluate((el) => el.getBoundingClientRect().height);
+  expect(altoCabecera).toBeLessThan(140);
+  await page.getByRole('button', { name: '▶ Empezar MAT-01 ahora' }).click();
+  await expect(page.getByRole('button', { name: 'Glosario de MAT-01' })).toBeVisible();
+  await page.getByRole('button', { name: 'Empezar el reto' }).click();
+  // Jerarquía: enunciado antes que respuesta, apoyos secundarios después del formulario
+  const orden = await page.evaluate(() => {
+    const y = (sel: string) => document.querySelector(sel)?.getBoundingClientRect().top ?? -1;
+    return { enunciado: y('.pregunta .enunciado'), respuesta: y('#form-reto'), apoyos: y('.apoyos-secundarios') };
+  });
+  expect(orden.enunciado).toBeGreaterThanOrEqual(0);
+  expect(orden.enunciado).toBeLessThan(orden.respuesta);
+  expect(orden.respuesta).toBeLessThan(orden.apoyos);
+  await expect(page.getByText('Palabras de este tema (glosario)')).toBeVisible();
+  // Glosario completo desde la pregunta y vuelta al tema
+  await page.getByText('Palabras de este tema (glosario)').click();
+  await page.getByRole('button', { name: 'Ver MAT-01 en el glosario completo' }).click();
+  await expect(page.getByRole('heading', { name: 'Glosario', exact: true })).toBeVisible();
+  await expect(page.locator('#glosario-resultados')).toContainText('de 108 términos');
+  await page.getByRole('button', { name: 'Ir al tema MAT-01' }).click();
+  await expect(page.getByRole('button', { name: 'Glosario de MAT-01' })).toBeVisible();
+  const axe = await new AxeBuilder({ page }).include('#contenido').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+  expect(axe.violations).toEqual([]);
 });

@@ -93,3 +93,11 @@ adulto creado al entrar en la zona de adulto, clave de recuperación
 ineludible a pantalla completa con checkbox obligatorio y copy
 positivo de corazones («El repaso te ayuda a recuperar corazones»).
 Detalle en `docs/cierre-ux-b.md`. Contenido NO_VALIDADO.
+
+## Sprint UX-C
+
+Aprendizaje y mapa según PDF UX/UI: jerarquía de pregunta con la
+respuesta antes que los apoyos secundarios, siguiente tema único y
+leyenda de estados icono+texto en mapa y zona, glosario enlazado con
+el tema en ambos sentidos y cabecera compacta móvil Mate 8.
+Detalle en `docs/cierre-ux-c.md`. Contenido NO_VALIDADO.

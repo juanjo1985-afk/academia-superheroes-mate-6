@@ -275,7 +275,7 @@ test('completo: juego básico, equipo, repaso, villanos y Omega bloqueados', asy
 
   await page.getByRole('button', { name: 'Entrar en Centro de Poder Numérico' }).click();
   await pantalla(page, 'zona 1 temas en orden');
-  await page.getByRole('button', { name: 'Empezar MAT-01' }).click();
+  await page.getByRole('button', { name: 'Empezar MAT-01', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Explicación', exact: true })).toBeVisible();
   await pantalla(page, 'tema explicación');
   await page.getByRole('button', { name: 'Glosario de MAT-01' }).click();
@@ -283,7 +283,7 @@ test('completo: juego básico, equipo, repaso, villanos y Omega bloqueados', asy
   await pantalla(page, 'glosario desde tema');
   await page.getByRole('button', { name: 'Mapa', exact: true }).click();
   await page.getByRole('button', { name: 'Entrar en Centro de Poder Numérico' }).click();
-  await page.getByRole('button', { name: 'Empezar MAT-01' }).click();
+  await page.getByRole('button', { name: 'Empezar MAT-01', exact: true }).click();
   await page.getByRole('button', { name: 'Empezar el reto' }).click();
   await pantalla(page, 'reto primera pregunta');
   await responderMal(page, 1);

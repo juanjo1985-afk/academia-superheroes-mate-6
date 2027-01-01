@@ -239,12 +239,19 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
     else visual = '<div class="cuadricula-apoyo" role="img" aria-label="Cuadrícula esquemática para dibujar o contar">▦<small>cuadrícula de apoyo</small></div>';
     return `<div class="apoyo-visual"><p><strong>Apoyo visual</strong> (esquema, usa los datos del enunciado):</p>${visual}</div>`;
   }
-  function bloqueApoyo(ejercicio: Ejercicio, resuelta: boolean): string {
+  // UX-C jerarquía: enunciado y respuesta primero; apoyos secundarios tras el formulario.
+  function bloqueApoyo(ejercicio: Ejercicio): string {
+    return `<p class="formato-respuesta">💡 ${esc(formatoRespuesta(ejercicio))}</p>${apoyoVisualHtml(ejercicio)}`;
+  }
+  function bloqueApoyoSecundario(ejercicio: Ejercicio, resuelta: boolean): string {
     const p = activo();
-    return `<p class="formato-respuesta">💡 ${esc(formatoRespuesta(ejercicio))}</p>${apoyoVisualHtml(ejercicio)}
-      <details class="bloc"><summary>Palabras de este tema (glosario)</summary><dl>${terminosDeTema(ejercicio.codigoMat).map((g) => `<div><dt><strong>${esc(g.termino)}</strong></dt><dd>${esc(g.definicion)}</dd></div>`).join('') || '<p>Sin términos para este tema.</p>'}</dl><p class="nota">Glosario NO_VALIDADO, pendiente de revisión docente. Consultarlo no abandona la sesión ni cuesta corazones.</p></details>
+    return `<div class="apoyos-secundarios" aria-label="Apoyos de la pregunta">
+      <details class="bloc"><summary>Palabras de este tema (glosario)</summary><dl>${terminosDeTema(ejercicio.codigoMat).map((g) => `<div><dt><strong>${esc(g.termino)}</strong></dt><dd>${esc(g.definicion)}</dd></div>`).join('') || '<p>Sin términos para este tema.</p>'}</dl><p class="nota">Glosario NO_VALIDADO, pendiente de revisión docente. Consultarlo no abandona la sesión ni cuesta corazones.</p><p><button type="button" data-glosario-tema="${ejercicio.codigoMat}">Ver ${ejercicio.codigoMat} en el glosario completo</button></p></details>
       <details class="bloc"><summary>Bloc de notas (no se corrige)</summary><label class="campo">Escribe aquí tus cuentas<textarea rows="3" aria-label="Bloc de notas para cuentas"></textarea></label></details>
-      ${!resuelta && p ? `<p><button type="button" data-ayuda-creditos>⚡ Ayuda extra con ${COSTE_AYUDA_CREDITOS} de energía (tienes ${p.economia.creditosEnergia})</button></p>` : ''}`;
+      ${!resuelta && p ? `<p><button type="button" data-ayuda-creditos>⚡ Ayuda extra con ${COSTE_AYUDA_CREDITOS} de energía (tienes ${p.economia.creditosEnergia})</button></p>` : ''}</div>`;
+  }
+  function leyendaEstados(): string {
+    return `<p class="leyenda-estados" aria-label="Leyenda de estados"><span>▶ Siguiente tema</span><span>● Disponible</span><span>✓ Completado</span><span>★ Dominado</span><span>🔒 Bloqueado</span></p>`;
   }
   function vistaAjustes(): string {
     const p = activo();
@@ -519,6 +526,8 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
         <h2 id="titulo-vista" tabindex="-1">Hola, ${esc(p.alias)}</h2>
         <p class="saldo" aria-label="Saldos">⭐ ${p.economia.estrellasSaldo} estrellas · ⚡ ${p.economia.creditosEnergia} de energía</p>${corazonesHtml(p)}${heroeActivoHtml(p)}</div>
       </div>${avisos()}
+      ${(() => { const abierta = ZONAS.find((z) => zonaAbierta(p, z.id) && siguienteTema(p, z)); const sig = abierta ? siguienteTema(p, abierta) : null; return sig && abierta ? `<article class="tarjeta siguiente-paso"><p class="estado">▶ Siguiente tema</p><h3>${sig.codigo} · ${esc(sig.titulo)}</h3><p>${esc(abierta.nombre)}. Un solo paso: empieza por aquí.</p><button class="accion" type="button" data-tema="${sig.codigo}">▶ Empezar ${sig.codigo} ahora</button></article>` : '<article class="tarjeta siguiente-paso"><p class="estado">✓ Todos los temas completados</p><p>Ya no queda siguiente tema: repasa, domina temas o ve a por Omega Prime.</p></article>'; })()}
+      ${leyendaEstados()}
       <p class="intro">La primera zona está abierta. Las demás se abren gastando estrellas; ganas estrellas completando temas, el repaso diario y derrotando al villano de cada zona completada. Cada fallo cuesta 1 corazón y el repaso te ayuda a recuperarlos. En Equipo reclutas héroes por 1 estrella. Completar temas da más estrellas de las que cuesta avanzar: no hace falta farmear.</p>
       <div class="zonas">${tarjetas}</div>
       ${(() => { const eo = estadoOmega(p); const po = progresoOmega(p); return `<article class="tarjeta omega-tarjeta ${eo}"><h3>${OMEGA.icono} Omega Prime, desafío final</h3><p>Estado: <strong>${eo === 'ganado' ? '✓ Ganado, insignia Omega conseguida' : eo === 'disponible' ? '⚔️ Disponible: 30 preguntas, solo se gana con 30 de 30' : `🔒 Bloqueado: completa los 54 temas (${po.temasCompletados}/${po.temasTotal}) y gana los 6 villanos (${po.villanosGanados}/${po.villanosTotal})`}</strong></p><button class="accion" type="button" data-nav="omega">Ver a Omega Prime</button></article>`; })()}
@@ -538,7 +547,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
     const temas = zona.temas.map((tema, indice) => {
       const estadoT = estadoTema(p, zona, indice);
       const etiqueta = p.progresoTemas[tema.codigo]?.dominado ? '★ Dominado: acertaste casi todo a la primera' : estadoT === 'completado' ? '✓ Completado (sin dominar aún)' : estadoT === 'disponible' ? (siguiente?.codigo === tema.codigo ? '▶ Siguiente tema' : '● Disponible') : '🔒 Bloqueado';
-      return `<li class="tema ${estadoT}">
+      return `<li class="tema ${estadoT}${siguiente?.codigo === tema.codigo && estadoT === 'disponible' ? ' siguiente' : ''}">
         <div><strong>${tema.codigo}</strong><span>${esc(tema.titulo)}</span><em>${etiqueta}</em></div>
         ${estadoT === 'bloqueado'
           ? `<span><button type="button" disabled aria-label="${tema.codigo} bloqueado">Bloqueado</button> <small>Completa el tema anterior para abrirlo.</small></span>`
@@ -552,6 +561,8 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       <p class="intro">${progreso.porcentaje} % · ${progreso.completados} de ${progreso.total} temas completados.</p>
       ${barraProgreso(progreso.porcentaje, `Progreso de ${zona.nombre}: ${progreso.porcentaje} por ciento`)}
       ${(() => { const v = villanoDeZona(zona.id); const ev = estadoVillano(p, v.id); return `<article class="tarjeta"><h3>${v.icono} Villano de la zona: ${esc(v.nombre)}</h3><p>${esc(v.descripcion)}</p><p>Estado: <strong>${ev === 'ganado' ? '✓ Ganado' : ev === 'disponible' ? '⚔️ Disponible para combatir' : `🔒 Bloqueado: completa los ${progreso.total} temas de la zona (${progreso.completados}/${progreso.total})`}</strong></p><button class="accion" type="button" data-villano="${v.id}">Ver a ${esc(v.nombre)}</button></article>`; })()}
+      ${siguiente ? `<article class="tarjeta siguiente-paso"><p class="estado">▶ Siguiente tema</p><h3>${siguiente.codigo} · ${esc(siguiente.titulo)}</h3><button class="accion" type="button" data-tema="${siguiente.codigo}">▶ Empezar ${siguiente.codigo} ahora</button></article>` : '<p class="resultado" role="status">✓ Zona completada: ya no queda siguiente tema en esta zona.</p>'}
+      ${leyendaEstados()}
       <p class="nota">Temas en orden: completa uno para abrir el siguiente. Contenido bruto no validado todavía.</p>
       <ol class="temas">${temas}</ol>
       <p><button type="button" data-nav="mapa">Volver al mapa</button></p>
@@ -614,10 +625,11 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       <h2 id="titulo-vista" tabindex="-1">${esc(tema.titulo)}</h2>
       ${barraProgreso(Math.round((estado.sesion.indice / ejercicios.length) * 100), `Progreso del reto: pregunta ${estado.sesion.indice + 1} de ${ejercicios.length}`)}
       ${heroeActivoHtml(p)}<p>Aciertos: <strong>${estado.sesion.aciertos}</strong> · Intentos en esta pregunta: <strong>${estado.sesion.intentosPregunta} de ${MAX_INTENTOS}</strong></p>${corazonesHtml(p)}
-      <article class="tarjeta pregunta"><h3>${esc(ejercicio.enunciado)}</h3><p>${botonEscuchar(ejercicio.enunciado, 'Escuchar la pregunta')}</p>
-      ${bloqueApoyo(ejercicio, resuelta)}
+      <article class="tarjeta pregunta"><p class="pregunta-etiqueta">Pregunta</p><h3 class="enunciado">${esc(ejercicio.enunciado)}</h3><p class="escuchar-pregunta">${botonEscuchar(ejercicio.enunciado, 'Escuchar la pregunta')}</p>
+      ${bloqueApoyo(ejercicio)}
       <form id="form-reto">${opciones}
       ${resuelta ? '' : `<button class="accion" type="submit">${feedbackFallo ? 'Probar otra vez' : 'Comprobar respuesta'}</button>`}</form>
+      ${bloqueApoyoSecundario(ejercicio, resuelta)}
       ${estado.sesion.feedback ? `<div class="${estado.sesion.feedbackOk ? 'resultado' : 'error'}" role="${estado.sesion.feedbackOk ? 'status' : 'alert'}">${estado.sesion.feedbackOk ? imagenResultado('acierto') : imagenResultado('fallo')}<p>${esc(estado.sesion.feedback)}</p></div>` : ''}
       ${feedbackFallo ? '<p><button type="button" data-pedir-pista>Pedir pista</button></p>' : ''}
       ${ayudas.length && (!resuelta || estado.sesion.mostrarSolucion) ? `<div class="ayudas"><h4 tabindex="-1">Ayudas${heroeActivo(p)?.id === 'nebula' ? ' (con pista extra de Nébula)' : ''}</h4><ol>${ayudas.map((a) => `<li>${esc(a)}</li>`).join('')}</ol></div>` : ''}
@@ -720,10 +732,11 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       ${barraProgreso(Math.round((estado.repaso.indice / estado.repaso.ejercicios.length) * 100), `Progreso del repaso: pregunta ${estado.repaso.indice + 1} de ${estado.repaso.ejercicios.length}`)}
       <p>Aciertos: <strong>${estado.repaso.aciertos}</strong> · Intentos: <strong>${estado.repaso.intentosPregunta} de ${MAX_INTENTOS}</strong> · Sin pérdida de corazones</p>
       ${corazonesHtml(p)}
-      <article class="tarjeta pregunta"><h3>${esc(ejercicio.enunciado)}</h3><p>${botonEscuchar(ejercicio.enunciado, 'Escuchar la pregunta')}</p>
-      ${bloqueApoyo(ejercicio, resuelta)}
+      <article class="tarjeta pregunta"><p class="pregunta-etiqueta">Pregunta</p><h3 class="enunciado">${esc(ejercicio.enunciado)}</h3><p class="escuchar-pregunta">${botonEscuchar(ejercicio.enunciado, 'Escuchar la pregunta')}</p>
+      ${bloqueApoyo(ejercicio)}
       <form id="form-repaso">${opciones}
       ${resuelta ? '' : `<button class="accion" type="submit">${feedbackFallo ? 'Probar otra vez' : 'Comprobar respuesta'}</button>`}</form>
+      ${bloqueApoyoSecundario(ejercicio, resuelta)}
       ${estado.repaso.feedback ? `<div class="${estado.repaso.feedbackOk ? 'resultado' : 'error'}" role="${estado.repaso.feedbackOk ? 'status' : 'alert'}">${estado.repaso.feedbackOk ? imagenResultado('acierto') : imagenResultado('fallo')}<p>${esc(estado.repaso.feedback)}</p></div>` : ''}
       ${feedbackFallo ? '<p><button type="button" data-pedir-pista>Pedir pista</button></p>' : ''}
       ${ayudas.length && (!resuelta || estado.repaso.mostrarSolucion) ? `<div class="ayudas"><h4 tabindex="-1">Ayudas${heroeActivo(p)?.id === 'nebula' ? ' (con pista extra de Nébula)' : ''}</h4><ol>${ayudas.map((a) => `<li>${esc(a)}</li>`).join('')}</ol></div>` : ''}
@@ -890,10 +903,11 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       <h2 id="titulo-vista" tabindex="-1">Contra ${esc(villano.nombre)}</h2>
       ${barraProgreso(Math.round((estado.combate.indice / estado.combate.ejercicios.length) * 100), `Progreso del combate: pregunta ${estado.combate.indice + 1} de ${estado.combate.ejercicios.length}`)}
       ${heroeActivoHtml(p)}<p>Aciertos: <strong>${estado.combate.aciertos}</strong> · Necesitas ${mayoria(estado.combate.ejercicios.length)} para ganar · Intentos en esta pregunta: <strong>${estado.combate.intentosPregunta} de ${MAX_INTENTOS}</strong></p>${corazonesHtml(p)}
-      <article class="tarjeta pregunta"><h3>${esc(ejercicio.enunciado)}</h3><p>${botonEscuchar(ejercicio.enunciado, 'Escuchar la pregunta')}</p>
-      ${bloqueApoyo(ejercicio, resuelta)}
+      <article class="tarjeta pregunta"><p class="pregunta-etiqueta">Pregunta</p><h3 class="enunciado">${esc(ejercicio.enunciado)}</h3><p class="escuchar-pregunta">${botonEscuchar(ejercicio.enunciado, 'Escuchar la pregunta')}</p>
+      ${bloqueApoyo(ejercicio)}
       <form id="form-combate">${opciones}
       ${resuelta ? '' : `<button class="accion" type="submit">${feedbackFallo ? 'Probar otra vez' : 'Comprobar respuesta'}</button>`}</form>
+      ${bloqueApoyoSecundario(ejercicio, resuelta)}
       ${estado.combate.feedback ? `<div class="${estado.combate.feedbackOk ? 'resultado' : 'error'}" role="${estado.combate.feedbackOk ? 'status' : 'alert'}">${estado.combate.feedbackOk ? imagenResultado('acierto') : imagenResultado('fallo')}<p>${esc(estado.combate.feedback)}</p></div>` : ''}
       ${feedbackFallo ? '<p><button type="button" data-pedir-pista>Pedir pista</button></p>' : ''}
       ${ayudas.length && (!resuelta || estado.combate.mostrarSolucion) ? `<div class="ayudas"><h4 tabindex="-1">Ayudas${heroeActivo(p)?.id === 'nebula' ? ' (con pista extra de Nébula)' : ''}</h4><ol>${ayudas.map((a) => `<li>${esc(a)}</li>`).join('')}</ol></div>` : ''}
@@ -1001,10 +1015,11 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       ${imagenOmegaCombate(estado.omegaCombate.indice)}
       ${barraProgreso(Math.round((estado.omegaCombate.indice / estado.omegaCombate.ejercicios.length) * 100), `Progreso del combate final: pregunta ${estado.omegaCombate.indice + 1} de ${estado.omegaCombate.ejercicios.length}`)}
       ${heroeActivoHtml(p)}<p>Aciertos: <strong>${estado.omegaCombate.aciertos}</strong> · Nivel actual: ${nivelOmega(estado.omegaCombate.aciertos)} · Victoria con 30 de 30 · Intentos en esta pregunta: <strong>${estado.omegaCombate.intentosPregunta} de ${MAX_INTENTOS}</strong></p>${corazonesHtml(p)}
-      <article class="tarjeta pregunta"><h3>${esc(ejercicio.enunciado)}</h3><p>${botonEscuchar(ejercicio.enunciado, 'Escuchar la pregunta')}</p>
-      ${bloqueApoyo(ejercicio, resuelta)}
+      <article class="tarjeta pregunta"><p class="pregunta-etiqueta">Pregunta</p><h3 class="enunciado">${esc(ejercicio.enunciado)}</h3><p class="escuchar-pregunta">${botonEscuchar(ejercicio.enunciado, 'Escuchar la pregunta')}</p>
+      ${bloqueApoyo(ejercicio)}
       <form id="form-omega">${opciones}
       ${resuelta ? '' : `<button class="accion" type="submit">${feedbackFallo ? 'Probar otra vez' : 'Comprobar respuesta'}</button>`}</form>
+      ${bloqueApoyoSecundario(ejercicio, resuelta)}
       ${estado.omegaCombate.feedback ? `<div class="${estado.omegaCombate.feedbackOk ? 'resultado' : 'error'}" role="${estado.omegaCombate.feedbackOk ? 'status' : 'alert'}">${estado.omegaCombate.feedbackOk ? imagenResultado('acierto') : imagenResultado('fallo')}<p>${esc(estado.omegaCombate.feedback)}</p></div>` : ''}
       ${feedbackFallo ? '<p><button type="button" data-pedir-pista>Pedir pista</button></p>' : ''}
       ${ayudas.length && (!resuelta || estado.omegaCombate.mostrarSolucion) ? `<div class="ayudas"><h4 tabindex="-1">Ayudas${heroeActivo(p)?.id === 'nebula' ? ' (con pista extra de Nébula)' : ''}</h4><ol>${ayudas.map((a) => `<li>${esc(a)}</li>`).join('')}</ol></div>` : ''}
@@ -1044,7 +1059,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       const temas = zona.temas.map((tema) => {
         const deTema = deZona.filter((t) => t.codigoMat === tema.codigo);
         if (deTema.length === 0) return '';
-        return `<article class="glosario-tema"><h4>${tema.codigo} · ${esc(tema.titulo)}</h4>
+        return `<article class="glosario-tema"><h4>${tema.codigo} · ${esc(tema.titulo)}</h4><p><button type="button" data-tema="${tema.codigo}">Ir al tema ${tema.codigo}</button> <button type="button" data-glosario-tema="${tema.codigo}">Solo palabras de ${tema.codigo}</button></p>
           <dl>${deTema.map((t) => `<div class="glosario-termino"><dt>${esc(t.termino)}</dt><dd>${esc(t.definicion)}</dd></div>`).join('')}</dl></article>`;
       }).join('');
       return `<section class="glosario-zona" aria-labelledby="glosario-${zona.id}"><h3 id="glosario-${zona.id}">${zona.icono} ${esc(zona.nombre)}</h3>${temas}</section>`;
@@ -1403,6 +1418,8 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
     raiz.querySelectorAll<HTMLButtonElement>('[data-tema]').forEach((b) =>
       b.addEventListener('click', () => {
         estado.temaCodigo = b.dataset.tema ?? null;
+        const zonaTema = ZONAS.find((z) => z.temas.some((t) => t.codigo === estado.temaCodigo));
+        if (zonaTema) estado.zonaId = zonaTema.id;
         ir('tema');
       }),
     );
