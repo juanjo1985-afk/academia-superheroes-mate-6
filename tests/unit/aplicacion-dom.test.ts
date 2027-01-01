@@ -128,7 +128,7 @@ beforeEach(() => {
 });
 
 describe('aplicación DOM: primer uso y reto', () => {
-  it('sin perfiles: publicación, panel sin PIN, crear perfil, PIN, clave y mapa', async () => {
+  it('UX-B sin perfiles: publicación, crear perfil al mapa, PIN al entrar en adulto y clave ineludible', async () => {
     await montar();
     expect(texto()).toContain('Elige tu perfil');
     expect(texto()).toContain('Contenido en revisión. Úsalo con un adulto.');
@@ -137,7 +137,9 @@ describe('aplicación DOM: primer uso y reto', () => {
     expect(texto()).toContain('Publicación y estado del contenido');
     expect(texto()).toContain('Catalán desactivado');
     clic('[data-nav="panel"]');
-    expect(texto()).toContain('Primero crea un perfil');
+    expect(texto()).toContain('Crea el PIN de adulto');
+    clic('[data-cancelar]');
+    expect(texto()).toContain('Elige tu perfil');
 
     clic('[data-crear]');
     expect(texto()).toContain('Crea tu héroe o heroína');
@@ -159,6 +161,11 @@ describe('aplicación DOM: primer uso y reto', () => {
     tono.dispatchEvent(new Event('input', { bubbles: true }));
     expect(texto()).toContain('Vista previa');
     enviar('form-perfil');
+    await esperarTexto('Hola, Nova');
+    expect(texto()).toContain('El PIN de adulto se pondrá al entrar en la zona de adulto');
+    expect(raiz.querySelector('.nav-mas summary')?.textContent).toContain('Más');
+    expect(raiz.querySelector('[data-nav="panel"]')?.closest('details')).not.toBeNull();
+    clic('[data-nav="panel"]');
     await esperarTexto('Crea el PIN de adulto');
     // PIN que no coincide.
     await enviarPin('form-pin-inicial', PIN, '1111');
@@ -167,6 +174,9 @@ describe('aplicación DOM: primer uso y reto', () => {
     await esperarTexto('Clave de recuperación');
     const clave = raiz.querySelector('.clave')!.textContent!;
     expect(clave.length).toBeGreaterThan(10);
+    expect(raiz.querySelector('nav')).toBeNull();
+    expect(texto()).toContain('Sin esta clave no podrás recuperar el acceso si olvidas el PIN');
+    expect(texto()).toContain('La he guardado en un sitio seguro');
     const boton = raiz.querySelector<HTMLButtonElement>('[data-clave-ok]')!;
     expect(boton.disabled).toBe(true);
     const casilla = raiz.querySelector<HTMLInputElement>('#clave-guardada')!;
@@ -174,6 +184,8 @@ describe('aplicación DOM: primer uso y reto', () => {
     casilla.dispatchEvent(new Event('change', { bubbles: true }));
     expect(boton.disabled).toBe(false);
     boton.click();
+    await esperarTexto('Panel de adulto');
+    clic('[data-nav="mapa"]');
     await esperarTexto('Hola, Nova');
     expect(texto()).toContain('Centro de Poder Numérico');
     expect(texto()).toContain('5 de 5 corazones');
@@ -237,7 +249,8 @@ describe('aplicación DOM: primer uso y reto', () => {
     clic('[data-entrar="perfil-1"]');
     clic('[data-zona="zona-1"]');
     clic('[data-tema="MAT-01"]');
-    expect(texto()).toContain('Sin corazones: ve al repaso');
+    expect(texto()).toContain('Toca repasar para recuperar corazones');
+    expect(texto()).toContain('El repaso te ayuda a recuperar corazones');
     expect(raiz.querySelector<HTMLButtonElement>('[data-empezar-reto]')!.disabled).toBe(true);
     clic('[data-nav="repaso"]');
     expect(texto()).toContain('Errores pendientes:');
@@ -287,9 +300,9 @@ describe('aplicación DOM: primer uso y reto', () => {
     clic('[data-tema="MAT-01"]');
     clic('[data-empezar-reto]');
     responder('form-reto', ejerciciosDeTema('MAT-01')[0]!, false);
-    await esperarTexto('Has perdido tu último corazón');
+    await esperarTexto('Toca repasar: completar el repaso te devuelve 1 corazón');
     clic('[data-siguiente]');
-    await esperarTexto('Reto detenido sin corazones');
+    await esperarTexto('El repaso te ayuda a recuperar corazones');
 
     const g = perfilBase('Geo', 'perfil-geo');
     g.heroes.geometrix.reclutado = true;

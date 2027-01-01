@@ -37,11 +37,16 @@ async function crearPrimerPerfil(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Crear perfil' }).click();
   await page.getByLabel('Alias inventado').fill('Nova');
   await page.getByRole('button', { name: 'Continuar' }).click();
+  await expect(page.getByRole('heading', { name: 'Hola, Nova' })).toBeVisible();
+  await page.locator('.nav-mas summary').click();
+  await page.getByRole('button', { name: 'Panel de adulto' }).click();
   await page.getByLabel('PIN de adulto de 6 a 8 dígitos', { exact: true }).fill('246810');
   await page.getByLabel('Repite el PIN').fill('246810');
   await page.getByRole('button', { name: 'Crear PIN' }).click();
-  await page.getByLabel('La he guardado en un lugar seguro').check();
-  await page.getByRole('button', { name: 'Terminar' }).click();
+  await page.getByLabel('La he guardado en un sitio seguro').check();
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await expect(page.getByRole('heading', { name: 'Panel de adulto' })).toBeVisible();
+  await page.getByRole('button', { name: 'Mapa', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Hola, Nova' })).toBeVisible();
 }
 

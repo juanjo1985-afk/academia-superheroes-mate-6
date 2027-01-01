@@ -64,13 +64,18 @@ async function crearPrimerPerfil(page: Page): Promise<string> {
   await page.getByRole('button', { name: 'Crear perfil' }).click();
   await page.getByLabel('Alias inventado').fill('Nova');
   await page.getByRole('button', { name: 'Continuar' }).click();
+  await expect(page.getByRole('heading', { name: 'Hola, Nova' })).toBeVisible();
+  await page.locator('.nav-mas summary').click();
+  await page.getByRole('button', { name: 'Panel de adulto' }).click();
   await page.getByLabel('PIN de adulto de 6 a 8 dígitos', { exact: true }).fill('246810');
   await page.getByLabel('Repite el PIN').fill('246810');
   await page.getByRole('button', { name: 'Crear PIN' }).click();
   await expect(page.getByRole('heading', { name: 'Clave de recuperación' })).toBeVisible();
   const clave = (await page.locator('.clave').textContent())?.trim() ?? '';
-  await page.getByLabel('La he guardado en un lugar seguro').check();
-  await page.getByRole('button', { name: 'Terminar' }).click();
+  await page.getByLabel('La he guardado en un sitio seguro').check();
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await expect(page.getByRole('heading', { name: 'Panel de adulto' })).toBeVisible();
+  await page.getByRole('button', { name: 'Mapa', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Hola, Nova' })).toBeVisible();
   return clave;
 }
@@ -185,6 +190,7 @@ test('completo: acceso, glosario, publicación y panel de adulto', async ({ page
   await expect(page.getByText(`2 de ${GLOSARIO.length} términos`)).toBeVisible();
   await pantalla(page, 'glosario filtro tema');
 
+  await page.locator('.nav-mas summary').click();
   await page.getByRole('button', { name: 'Publicación' }).click();
   await expect(page.getByRole('heading', { name: 'Publicación y estado del contenido' })).toBeVisible();
   await pantalla(page, 'publicación');
@@ -194,6 +200,7 @@ test('completo: acceso, glosario, publicación y panel de adulto', async ({ page
   await page.getByRole('button', { name: 'Cambiar de perfil' }).click();
   await pantalla(page, 'selector con perfil');
 
+  await page.locator('.nav-mas summary').click();
   await page.getByRole('button', { name: 'Panel de adulto' }).click();
   await expect(page.getByRole('heading', { name: 'Panel de adulto' })).toBeVisible();
   await pantalla(page, 'panel de adulto');
@@ -237,6 +244,7 @@ test('completo: acceso, glosario, publicación y panel de adulto', async ({ page
 
   // Cerrar sesión, PIN, recuperación y PIN nuevo.
   await page.getByRole('button', { name: 'Cerrar sesión de adulto' }).click();
+  await page.locator('.nav-mas summary').click();
   await page.getByRole('button', { name: 'Panel de adulto' }).click();
   await expect(page.getByRole('heading', { name: 'Introduce el PIN de adulto' })).toBeVisible();
   await pantalla(page, 'entrada PIN');

@@ -5,6 +5,7 @@ test('S10 muestra NO_VALIDADO, privacidad e idioma y vista de publicación acces
   await page.goto('/');
   await expect(page.getByText(/Contenido en revisión\. Úsalo con un adulto\./)).toBeVisible();
   await expect(page.getByText(/Sprint 10/)).toHaveCount(0);
+  await page.locator('.nav-mas summary').click();
   await page.getByRole('button', { name: 'Publicación' }).click();
   await expect(page.getByText(/NO_VALIDADO\. Banco y explicaciones/)).toBeVisible();
   await expect(page.getByText(/catalán desactivado hasta revisión humana/)).toBeVisible();

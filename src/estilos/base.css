@@ -330,3 +330,15 @@ button:disabled { opacity:.65; }
 .chips input:checked + span .muestra-tono{border-color:#fff;box-shadow:0 0 0 2px var(--azul)}
 .aviso-corto{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:space-between;padding:.55rem .9rem}
 .aviso-corto button{min-height:40px;padding:.35rem .8rem}
+
+/* UX-B: nav por rol, clave ineludible */
+.nav-mas{display:inline-block}
+.nav-mas summary{min-height:48px;display:inline-flex;align-items:center;gap:.35rem;border:2px dashed var(--azul);border-radius:999px;padding:.65rem 1rem;font-weight:800;color:var(--azul);background:#fff;cursor:pointer;list-style:none}
+.nav-mas summary::-webkit-details-marker{display:none}
+.nav-mas summary:focus-visible{outline:4px solid var(--foco);outline-offset:3px}
+.nav-mas[open]{flex-basis:100%}
+.nav-mas button{margin:.45rem .45rem 0 0}
+body.modo-simple .nav-mas{display:none}
+.contenido-clave{min-height:calc(100dvh - 2rem);display:grid;place-items:center}
+.clave-ineludible{width:min(680px,100%);margin-inline:auto}
+.clave-ineludible .accion{min-width:min(320px,100%)}

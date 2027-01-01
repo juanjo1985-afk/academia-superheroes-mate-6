@@ -84,3 +84,12 @@ muestra y etiqueta, CTA «Probar otra vez»/«Pedir pista» tras fallo y
 «Siguiente ejercicio» tras acierto, y microcopy de aprendizaje
 (energía como único término alumno). Detalle en `docs/cierre-ux-a.md`.
 Contenido NO_VALIDADO.
+
+## Sprint UX-B
+
+Roles y onboarding según PDF UX/UI: nav alumno con Panel de adulto y
+Publicación bajo «Más 🔒», primer perfil directo al mapa y PIN de
+adulto creado al entrar en la zona de adulto, clave de recuperación
+ineludible a pantalla completa con checkbox obligatorio y copy
+positivo de corazones («El repaso te ayuda a recuperar corazones»).
+Detalle en `docs/cierre-ux-b.md`. Contenido NO_VALIDADO.

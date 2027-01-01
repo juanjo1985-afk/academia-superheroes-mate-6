@@ -19,7 +19,6 @@ import {
   guardarAjustes,
   guardarConfigAdulto,
   guardarPerfil,
-  guardarPrimerPerfilYConfig,
   importarPerfilTransaccional,
   leerAjustes,
   leerConfigAdulto,
@@ -60,7 +59,7 @@ interface Estado {
   editandoId: string | null;
   borradorAlias: string;
   borradorAvatar: AvatarPerfil;
-  pendientePrimerPerfil: PerfilAlumno | null;
+  destinoTrasClave: Vista;
   claveMostrada: string | null;
   destinoTrasPin: Vista;
   sesionHasta: number;
@@ -107,7 +106,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
     editandoId: null,
     borradorAlias: '',
     borradorAvatar: { ...avatarDefecto },
-    pendientePrimerPerfil: null,
+    destinoTrasClave: 'panel',
     claveMostrada: null,
     destinoTrasPin: 'panel',
     sesionHasta: 0,
@@ -163,12 +162,15 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       <p>Sin cuentas: todo queda en este dispositivo.</p></div>
     </header>
     <nav class="nav" aria-label="Navegación principal">
-      <button type="button" data-nav="selector" ${estado.vista === 'selector' ? 'aria-current="page"' : ''}>Perfiles</button>
-      ${estado.activoId ? `<button type="button" data-nav="progreso" ${estado.vista === 'progreso' ? 'aria-current="page"' : ''}>Mi progreso</button><button type="button" data-nav="mapa" ${['mapa','zona','tema','reto','resultado'].includes(estado.vista) ? 'aria-current="page"' : ''}>Mapa</button><button type="button" data-nav="equipo" ${estado.vista === 'equipo' ? 'aria-current="page"' : ''}>Equipo</button><button type="button" data-nav="repaso" ${['repaso','repaso-reto','repaso-resultado'].includes(estado.vista) ? 'aria-current="page"' : ''}>Repaso</button><button type="button" data-nav="villanos" ${['villanos','villano','combate','combate-resultado'].includes(estado.vista) ? 'aria-current="page"' : ''}>Villanos</button><button type="button" data-nav="omega" ${['omega','omega-combate','omega-resultado'].includes(estado.vista) ? 'aria-current="page"' : ''}>Omega</button>` : ''}
+      ${estado.activoId ? `<button type="button" data-nav="mapa" ${['mapa','zona','tema','reto','resultado'].includes(estado.vista) ? 'aria-current="page"' : ''}>Mapa</button><button type="button" data-nav="progreso" ${estado.vista === 'progreso' ? 'aria-current="page"' : ''}>Mi progreso</button><button type="button" data-nav="equipo" ${estado.vista === 'equipo' ? 'aria-current="page"' : ''}>Equipo</button><button type="button" data-nav="repaso" ${['repaso','repaso-reto','repaso-resultado'].includes(estado.vista) ? 'aria-current="page"' : ''}>Repaso</button><button type="button" data-nav="villanos" ${['villanos','villano','combate','combate-resultado'].includes(estado.vista) ? 'aria-current="page"' : ''}>Villanos</button><button type="button" data-nav="omega" ${['omega','omega-combate','omega-resultado'].includes(estado.vista) ? 'aria-current="page"' : ''}>Omega</button>` : ''}
       <button type="button" data-nav="glosario" ${estado.vista === 'glosario' ? 'aria-current="page"' : ''}>Glosario</button>
       <button type="button" data-nav="ajustes" ${estado.vista === 'ajustes' ? 'aria-current="page"' : ''}>Ajustes</button>
-      <button type="button" class="nav-discreto" data-nav="panel">Panel de adulto</button>
-      <button type="button" class="nav-discreto" data-nav="ruta" ${estado.vista === 'ruta' ? 'aria-current="page"' : ''}>Publicación</button>
+      <button type="button" data-nav="selector" ${estado.vista === 'selector' ? 'aria-current="page"' : ''}>Perfiles</button>
+      <details class="nav-mas" ${['panel','ruta','pin','pin-inicial','recuperar','pin-nuevo'].includes(estado.vista) ? 'open' : ''}>
+        <summary aria-label="Más, zona de adulto"><span aria-hidden="true">🔒</span> Más</summary>
+        <button type="button" class="nav-discreto" data-nav="panel" ${estado.vista === 'panel' ? 'aria-current="page"' : ''}>Panel de adulto</button>
+        <button type="button" class="nav-discreto" data-nav="ruta" ${estado.vista === 'ruta' ? 'aria-current="page"' : ''}>Publicación</button>
+      </details>
     </nav>
     <p class="estas-aqui" aria-label="Estás aquí">Estás aquí: <strong>${esc(nombreVista())}</strong></p>`;
   }
@@ -274,7 +276,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
     return `<section aria-labelledby="titulo-vista">
       <p class="eyebrow">¿Quién entra hoy?</p><h2 id="titulo-vista" tabindex="-1">Elige tu perfil</h2>
       ${avisos()}
-      ${estado.perfiles.length === 0 ? '<p class="intro">Todavía no hay perfiles. Crea el primero y un adulto pondrá el PIN.</p>' : ''}
+      ${estado.perfiles.length === 0 ? '<p class="intro">Todavía no hay perfiles. Crea el primero y entra directamente al mapa; el PIN de adulto se pondrá al entrar en la zona de adulto.</p>' : ''}
       <div class="perfiles">${tarjetas}
         ${estado.perfiles.length < MAX_PERFILES ? `<article class="perfil-tarjeta nueva"><span class="mas" aria-hidden="true">+</span><h3>Nuevo perfil</h3><p>${estado.perfiles.length} de ${MAX_PERFILES} perfiles usados.</p><button class="accion" type="button" data-crear>Crear perfil</button></article>` : `<article class="perfil-tarjeta"><h3>Máximo alcanzado</h3><p>Hay ${MAX_PERFILES} perfiles, el máximo en este dispositivo.</p></article>`}
       </div>
@@ -332,14 +334,15 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
   }
 
   function vistaClave(): string {
-    return `<section aria-labelledby="titulo-vista"><p class="eyebrow">Guárdala ahora</p>
-      <h2 id="titulo-vista" tabindex="-1">Clave de recuperación</h2>
-      <p class="intro">Esta clave se muestra <strong>una sola vez</strong>. Guárdala fuera del dispositivo. Sin PIN ni esta clave no se podrán usar las funciones de adulto; no hay puerta trasera.</p>
+    return `<section class="clave-ineludible" aria-labelledby="titulo-vista"><p class="eyebrow">Guárdala ahora: se muestra una sola vez</p>
+      <h2 id="titulo-vista" tabindex="-1">Clave de recuperación</h2>${avisos()}
+      <p class="intro">Sin esta clave no podrás recuperar el acceso si olvidas el PIN. No la guardes en el mismo dispositivo del alumno.</p>
       <p class="clave" aria-label="Clave de recuperación">${esc(estado.claveMostrada ?? '')}</p>
       <div class="acciones"><button type="button" data-copiar-clave>Copiar clave</button>
       <button type="button" data-descargar-clave>Descargar clave (.txt)</button></div>
-      <label class="confirmar"><input type="checkbox" id="clave-guardada" /> La he guardado en un lugar seguro</label>
-      <p><button class="accion" type="button" data-clave-ok disabled>Terminar</button></p></section>`;
+      <label class="confirmar"><input type="checkbox" id="clave-guardada" /> La he guardado en un sitio seguro</label>
+      <p class="nota">Marca la casilla para continuar. No hay puerta trasera: sin PIN ni esta clave no se podrán usar las funciones de adulto.</p>
+      <p><button class="accion" type="button" data-clave-ok disabled>Continuar</button></p></section>`;
   }
 
   function vistaRecuperar(): string {
@@ -459,7 +462,12 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
     const visual = IMAGEN_CORAZON_LLENO.src && IMAGEN_CORAZON_VACIO.src
       ? `<span class="corazones-imagenes" aria-hidden="true">${Array.from({ length: maximo }, (_, i) => `<img class="corazon-imagen" src="${i < p.corazones.actuales ? IMAGEN_CORAZON_LLENO.src : IMAGEN_CORAZON_VACIO.src}" alt="" />`).join('')}</span>`
       : `<span class="corazon-pendiente" role="img" aria-label="Imagen de corazón pendiente de entregar"><span aria-hidden="true">${llenos}${vacios}</span><small>Imagen pendiente</small></span>`;
-    return `<p class="corazones">${visual} <strong>${p.corazones.actuales} de ${maximo} corazones</strong>${minutos ? ` · siguiente en ${minutos} min (1 cada 30 min) o completando el repaso` : ' · si llegas a 0, repaso y recuperación en 30 min'}</p>`;
+    const ayuda = p.corazones.actuales === 0
+      ? ` · El repaso te ayuda a recuperar corazones${minutos ? `. Siguiente corazón en ${minutos} min` : ''}.`
+      : minutos
+        ? ` · El repaso te ayuda a recuperar corazones. Siguiente corazón en ${minutos} min.`
+        : ' · Corazones llenos: a practicar. Si bajan, el repaso te ayuda a recuperarlos.';
+    return `<p class="corazones">${visual} <strong>${p.corazones.actuales} de ${maximo} corazones</strong>${ayuda}</p>`;
   }
 
   function fondoProgreso(): string {
@@ -511,13 +519,12 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
         <h2 id="titulo-vista" tabindex="-1">Hola, ${esc(p.alias)}</h2>
         <p class="saldo" aria-label="Saldos">⭐ ${p.economia.estrellasSaldo} estrellas · ⚡ ${p.economia.creditosEnergia} de energía</p>${corazonesHtml(p)}${heroeActivoHtml(p)}</div>
       </div>${avisos()}
-      <p class="intro">La primera zona está abierta. Las demás se abren gastando estrellas; ganas estrellas completando temas, el repaso diario y derrotando al villano de cada zona completada. Cada fallo cuesta 1 corazón. En Equipo reclutas héroes por 1 estrella. Completar temas da más estrellas de las que cuesta avanzar: no hace falta farmear.</p>
+      <p class="intro">La primera zona está abierta. Las demás se abren gastando estrellas; ganas estrellas completando temas, el repaso diario y derrotando al villano de cada zona completada. Cada fallo cuesta 1 corazón y el repaso te ayuda a recuperarlos. En Equipo reclutas héroes por 1 estrella. Completar temas da más estrellas de las que cuesta avanzar: no hace falta farmear.</p>
       <div class="zonas">${tarjetas}</div>
       ${(() => { const eo = estadoOmega(p); const po = progresoOmega(p); return `<article class="tarjeta omega-tarjeta ${eo}"><h3>${OMEGA.icono} Omega Prime, desafío final</h3><p>Estado: <strong>${eo === 'ganado' ? '✓ Ganado, insignia Omega conseguida' : eo === 'disponible' ? '⚔️ Disponible: 30 preguntas, solo se gana con 30 de 30' : `🔒 Bloqueado: completa los 54 temas (${po.temasCompletados}/${po.temasTotal}) y gana los 6 villanos (${po.villanosGanados}/${po.villanosTotal})`}</strong></p><button class="accion" type="button" data-nav="omega">Ver a Omega Prime</button></article>`; })()}
       <div class="acciones"><button type="button" data-editar="${p.id}">Editar avatar</button>
       <button type="button" data-nav="selector">Cambiar de perfil</button>
-      <button type="button" data-nav="ajustes" ${estado.vista === 'ajustes' ? 'aria-current="page"' : ''}>Ajustes</button>
-      <button type="button" data-nav="panel">Panel de adulto</button></div>
+      <button type="button" data-nav="ajustes" ${estado.vista === 'ajustes' ? 'aria-current="page"' : ''}>Ajustes</button></div>
     </section>`;
   }
 
@@ -580,7 +587,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       <p>${ejercicios.length} preguntas · ${MAX_INTENTOS} intentos por pregunta · ayuda progresiva en cada fallo.</p>
       <p>Completa el tema acertando la mayoría: al menos <strong>${mayoria(ejercicios.length)} de ${ejercicios.length}</strong>. Al completarlo ganas <strong>1 estrella</strong>, una sola vez. <strong>Dominado</strong> es otra cosa: completar con al menos el 80 % a primer intento. Cada fallo cuesta <strong>1 corazón</strong>.</p></article>
       ${corazonesHtml(p)}
-      ${p.corazones.actuales === 0 ? '<p class="error" role="alert">Sin corazones: ve al repaso y lee la explicación. Completar el repaso recupera 1 corazón; si no, se recupera 1 cada 30 minutos.</p>' : ''}
+      ${p.corazones.actuales === 0 ? '<p class="resultado" role="status">Toca repasar para recuperar corazones: lee la explicación y completa el repaso para recuperar 1 corazón. También llega 1 cada 30 minutos.</p>' : ''}
       <div class="acciones"><button class="accion" type="button" data-empezar-reto ${p.corazones.actuales === 0 ? 'disabled' : ''}>${estado.sesion && estado.sesion.codigoMat === tema.codigo && !estado.resultado ? `Continuar el reto (pregunta ${estado.sesion.indice + 1})` : 'Empezar el reto'}</button>
       ${p.corazones.actuales === 0 ? '<button class="accion" type="button" data-nav="repaso">Ir al repaso</button>' : ''}
       <button type="button" data-glosario-tema="${tema.codigo}">Glosario de ${tema.codigo}</button>
@@ -662,7 +669,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
         <article class="tarjeta"><h3>Energía</h3>${creditos}<p class="saldo">⚡ ${r.creditosEnergia}</p>
         <p>10 por acierto, también al repetir: practicar no vale menos. Úsalos en la ayuda extra de las preguntas (${COSTE_AYUDA_CREDITOS} de energía).</p></article>
         <article class="tarjeta"><h3>Corazones y repaso</h3>${corazonesHtml(p)}${heroeActivoHtml(p)}
-        <p>${p.erroresPendientes.length} errores pendientes. A 0 corazones, completar el repaso recupera 1 corazón; la estrella es una vez al día. Recuperación por tiempo: 1 cada 30 minutos.</p>
+        <p>${p.erroresPendientes.length} errores pendientes. El repaso te ayuda a recuperar corazones: a 0, completarlo recupera 1 corazón; la estrella es una vez al día. Siguiente corazón por tiempo en 30 minutos como máximo.</p>
         <button class="accion" type="button" data-nav="repaso">Ir al repaso</button></article>
         <article class="tarjeta"><h3>Zonas</h3>${zonaCompleta}<p>${r.zonasAbiertas} de 6 abiertas · ${r.zonasCompletadas} completadas</p>
         <ul>${ZONAS.map((z) => { const pz = progresoZona(p, z); return `<li>${esc(z.nombre)}: ${pz.porcentaje} % (${pz.completados}/${pz.total})</li>`; }).join('')}</ul></article>
@@ -856,7 +863,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       <p>Gana acertando la mayoría: al menos <strong>${mayoria(PREGUNTAS_COMBATE)} de ${PREGUNTAS_COMBATE}</strong>. ${ev === 'ganado' ? 'Ya lo ganaste: repetir da la misma energía y ninguna estrella nueva.' : 'Al ganar por primera vez consigues <strong>1 estrella</strong> y energía por acierto.'} Actúa la habilidad de tu héroe activo.</p></article>
       ${corazonesHtml(p)}${heroeActivoHtml(p)}
       ${ev === 'bloqueado' ? `<p class="error" role="alert">Bloqueado: completa los ${progreso.total} temas de ${esc(villano.zonaNombre)} para desbloquear a ${esc(villano.nombre)}.</p>` : ''}
-      ${ev !== 'bloqueado' && p.corazones.actuales === 0 ? '<p class="error" role="alert">Sin corazones: ve al repaso. Completarlo recupera 1 corazón; si no, se recupera 1 cada 30 minutos.</p>' : ''}
+      ${ev !== 'bloqueado' && p.corazones.actuales === 0 ? '<p class="resultado" role="status">Toca repasar para recuperar corazones: completar el repaso recupera 1 corazón. También llega 1 cada 30 minutos.</p>' : ''}
       <div class="acciones">
       ${ev === 'bloqueado'
         ? `<button class="accion" type="button" data-zona="${zona.id}">Ir a la zona</button>`
@@ -968,7 +975,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       <p>Niveles con energía al cruzarlos: ${NIVELES_OMEGA.map((n) => `${n.nombre} (${n.aciertos}/30)`).join(' · ')}. La victoria e insignia son con <strong>30 de 30</strong>. ${eo === 'ganado' ? `Ya lo ganaste: repetir y volver a hacer 30 de 30 da <strong>${CREDITOS_REPETICION_OMEGA} de energía</strong>.` : `Al ganar por primera vez consigues <strong>${CREDITOS_PRIMERA_VICTORIA_OMEGA} de energía y la insignia Omega</strong>, una sola vez y sin mascota.`}</p></article>
       ${corazonesHtml(p)}${heroeActivoHtml(p)}
       ${eo === 'bloqueado' ? `<p class="error" role="alert">Bloqueado: completa los 54 temas (${po.temasCompletados}/${po.temasTotal}) y gana los 6 villanos (${po.villanosGanados}/${po.villanosTotal}) para desbloquear a Omega Prime.</p>` : ''}
-      ${eo !== 'bloqueado' && p.corazones.actuales === 0 ? '<p class="error" role="alert">Sin corazones: ve al repaso. Completarlo recupera 1 corazón; si no, se recupera 1 cada 30 minutos.</p>' : ''}
+      ${eo !== 'bloqueado' && p.corazones.actuales === 0 ? '<p class="resultado" role="status">Toca repasar para recuperar corazones: completar el repaso recupera 1 corazón. También llega 1 cada 30 minutos.</p>' : ''}
       <div class="acciones">
       ${eo === 'bloqueado'
         ? '<button class="accion" type="button" data-nav="mapa">Ir al mapa</button><button type="button" data-nav="villanos">Ir a villanos</button>'
@@ -1217,6 +1224,12 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
     const aviso = vistaAdulta
       ? '<p class="aviso-publicacion" role="note"><strong>NO_VALIDADO.</strong> Banco y explicaciones sin validación docente; práctica supervisada. Castellano activo; catalán desactivado hasta revisión humana.</p>'
       : '<p class="aviso-publicacion aviso-corto" role="note">Contenido en revisión. Úsalo con un adulto. <button type="button" data-nav="ruta">Más info</button></p>';
+    if (estado.vista === 'clave') {
+      raiz.innerHTML = `<main id="contenido" class="contenido contenido-clave" tabindex="-1">${contenido}</main>`;
+      enlazar();
+      if (moverFoco) raiz.querySelector<HTMLElement>('#titulo-vista')?.focus();
+      return;
+    }
     raiz.innerHTML = `${cabecera()}${aviso}<main id="contenido" class="contenido" tabindex="-1">${contenido}</main>
       <footer class="pie">Contenido en revisión · Datos solo en este dispositivo · Código MIT · Imágenes y contenido no licenciados</footer>${dialogoSensible()}${dialogoAbrirZona()}${dialogoReclutarHeroe()}${dialogoExportar()}${dialogoSalida()}${dialogoPinAlumno()}`;
     enlazar();
@@ -1242,7 +1255,10 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
   }
   function pedirPin(destino: Vista): void {
     if (!estado.config) {
-      ir('selector', '', 'Primero crea un perfil para configurar el PIN de adulto.');
+      // UX-B: el PIN se crea la primera vez que se entra en adulto.
+      estado.destinoTrasPin = destino;
+      estado.destinoTrasClave = destino;
+      ir('pin-inicial');
       return;
     }
     if (sesionValida() && destino !== 'editor') {
@@ -1444,7 +1460,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
           estado.perfiles = estado.perfiles.map((x) => (x.id === perfil.id ? recuperacion.perfil : x));
         }
         if (recuperacion.perfil.corazones.actuales === 0) {
-          return ir('tema', '', 'Sin corazones no puedes empezar retos nuevos. Haz el repaso o espera a recuperar 1 corazón.');
+          return ir('tema', '', 'Toca repasar para recuperar corazones antes de empezar retos nuevos.');
         }
       }
       if (!estado.sesion || estado.sesion.codigoMat !== estado.temaCodigo || estado.resultado) {
@@ -1497,7 +1513,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
           estado.sesion.feedback = `Casi. Geometrix evitó que perdieras un corazón hoy. Te quedan ${quedan} corazones y ${Math.max(0, MAX_INTENTOS - estado.sesion.intentosPregunta)} intentos.`;
         } else if (quedan === 0) {
           estado.sesion.mostrarSolucion = true;
-          estado.sesion.feedback = 'Casi. Has perdido tu último corazón: el reto se detiene. Lee la teoría o haz el repaso para recuperar 1 corazón.';
+          estado.sesion.feedback = 'Casi. Toca repasar: completar el repaso te devuelve 1 corazón.';
         } else if (estado.sesion.intentosPregunta >= MAX_INTENTOS) {
           estado.sesion.mostrarSolucion = true;
           estado.sesion.feedback = `Se acabaron los intentos de esta pregunta. −1 corazón; te quedan ${quedan}. Mira la respuesta correcta y sigue.`;
@@ -1513,7 +1529,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       if (!perfil || !estado.sesion) return;
       if (perfil.corazones.actuales === 0) {
         estado.sesion = null;
-        return ir('repaso', 'Reto detenido sin corazones. Completa el repaso para recuperar 1 corazón.');
+        return ir('repaso', 'El repaso te ayuda a recuperar corazones: complétalo para recuperar 1 corazón.');
       }
       const ejercicios = ejerciciosDeTema(estado.sesion.codigoMat);
       if (estado.sesion.indice + 1 < ejercicios.length) {
@@ -1615,7 +1631,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
         return ir('villano', '', 'Ese villano sigue bloqueado: completa todos los temas de su zona.');
       }
       if (actual.corazones.actuales === 0) {
-        return ir('villano', '', 'Sin corazones no puedes combatir. Haz el repaso o espera a recuperar 1 corazón.');
+        return ir('villano', '', 'Toca repasar para recuperar corazones antes de combatir.');
       }
       if (!estado.combate || estado.combate.villanoId !== estado.villanoId || estado.resultadoCombate) estado.combate = {
         villanoId: estado.villanoId,
@@ -1666,7 +1682,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
           estado.combate.feedback = `Casi. Geometrix evitó que perdieras un corazón hoy. Te quedan ${quedan} corazones y ${Math.max(0, MAX_INTENTOS - estado.combate.intentosPregunta)} intentos.`;
         } else if (quedan === 0) {
           estado.combate.mostrarSolucion = true;
-          estado.combate.feedback = 'Casi. Has perdido tu último corazón: el combate se detiene. Haz el repaso para recuperar 1 corazón.';
+          estado.combate.feedback = 'Casi. Toca repasar: completar el repaso te devuelve 1 corazón.';
         } else if (estado.combate.intentosPregunta >= MAX_INTENTOS) {
           estado.combate.mostrarSolucion = true;
           estado.combate.feedback = `Se acabaron los intentos de esta pregunta. −1 corazón; te quedan ${quedan}. Mira la respuesta correcta y sigue.`;
@@ -1682,7 +1698,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       if (!perfil || !estado.combate) return;
       if (perfil.corazones.actuales === 0) {
         estado.combate = null;
-        return ir('repaso', 'Combate detenido sin corazones. Completa el repaso para recuperar 1 corazón.');
+        return ir('repaso', 'El repaso te ayuda a recuperar corazones: complétalo para recuperar 1 corazón.');
       }
       if (estado.combate.indice + 1 < estado.combate.ejercicios.length) {
         estado.combate.indice += 1;
@@ -1715,7 +1731,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
         return ir('omega', '', 'Omega Prime sigue bloqueado: completa los 54 temas y gana los 6 villanos.');
       }
       if (actual.corazones.actuales === 0) {
-        return ir('omega', '', 'Sin corazones no puedes combatir. Haz el repaso o espera a recuperar 1 corazón.');
+        return ir('omega', '', 'Toca repasar para recuperar corazones antes de combatir.');
       }
       if (!estado.omegaCombate || estado.resultadoOmega) estado.omegaCombate = {
         ejercicios: seleccionarOmega(actual),
@@ -1765,7 +1781,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
           estado.omegaCombate.feedback = `Casi. Geometrix evitó que perdieras un corazón hoy. Te quedan ${quedan} corazones y ${Math.max(0, MAX_INTENTOS - estado.omegaCombate.intentosPregunta)} intentos.`;
         } else if (quedan === 0) {
           estado.omegaCombate.mostrarSolucion = true;
-          estado.omegaCombate.feedback = 'Casi. Has perdido tu último corazón: el combate final se detiene. Haz el repaso para recuperar 1 corazón.';
+          estado.omegaCombate.feedback = 'Casi. Toca repasar: completar el repaso te devuelve 1 corazón.';
         } else if (estado.omegaCombate.intentosPregunta >= MAX_INTENTOS) {
           estado.omegaCombate.mostrarSolucion = true;
           estado.omegaCombate.feedback = `Se acabaron los intentos de esta pregunta. −1 corazón; te quedan ${quedan}. Mira la respuesta correcta y sigue.`;
@@ -1781,7 +1797,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       if (!perfil || !estado.omegaCombate) return;
       if (perfil.corazones.actuales === 0) {
         estado.omegaCombate = null;
-        return ir('repaso', 'Combate final detenido sin corazones. Completa el repaso para recuperar 1 corazón.');
+        return ir('repaso', 'El repaso te ayuda a recuperar corazones: complétalo para recuperar 1 corazón.');
       }
       if (estado.omegaCombate.indice + 1 < estado.omegaCombate.ejercicios.length) {
         estado.omegaCombate.indice += 1;
@@ -1879,7 +1895,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
         }
       }),
     );
-    raiz.querySelector<HTMLButtonElement>('[data-cancelar]')?.addEventListener('click', () => ir('selector'));
+    raiz.querySelector<HTMLButtonElement>('[data-cancelar]')?.addEventListener('click', () => ir(estado.activoId ? 'mapa' : 'selector'));
     raiz.querySelector<HTMLButtonElement>('[data-recuperar]')?.addEventListener('click', () => ir('recuperar'));
     raiz.querySelector<HTMLButtonElement>('[data-cerrar-sesion]')?.addEventListener('click', () => {
       estado.sesionHasta = 0;
@@ -1904,12 +1920,10 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
     });
     raiz.querySelector<HTMLButtonElement>('[data-clave-ok]')?.addEventListener('click', () => {
       estado.claveMostrada = null;
-      if (estado.pendientePrimerPerfil) {
-        estado.activoId = estado.pendientePrimerPerfil.id;
-        estado.pendientePrimerPerfil = null;
-        ir('mapa', 'Perfil creado y PIN de adulto configurado.');
+      if (estado.destinoTrasClave === 'editor') {
+        abrirEditor(estado.perfiles.find((p) => p.id === estado.editandoId));
       } else {
-        ir('panel', 'PIN nuevo y clave de recuperación nueva guardados.');
+        ir('panel', 'PIN de adulto y clave de recuperación guardados.');
       }
     });
 
@@ -1959,15 +1973,11 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
         }
         if (estado.perfiles.length >= MAX_PERFILES) return ir('selector', '', 'Ya hay 5 perfiles.');
         const perfil = crearPerfil(validado.valor, estado.borradorAvatar);
-        if (!estado.config) {
-          estado.pendientePrimerPerfil = perfil;
-          return ir('pin-inicial');
-        }
         const guardado = await guardarPerfil(perfil);
         if (!guardado.ok) return ir('editor', '', guardado.mensaje);
         estado.perfiles.push(perfil);
         estado.activoId = perfil.id;
-        ir('mapa', 'Perfil creado.');
+        ir('mapa', estado.config ? 'Perfil creado.' : 'Perfil creado. El PIN de adulto se pondrá al entrar en la zona de adulto.');
       });
     }
 
@@ -1979,7 +1989,6 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       if (!pinAdultoValido(pin) || pin !== String(datos.get('pin2') ?? '')) {
         return ir('pin-inicial', '', 'El PIN de adulto debe tener de 6 a 8 dígitos y coincidir en los dos campos.');
       }
-      if (!estado.pendientePrimerPerfil) return ir('selector', '', 'Falta el perfil pendiente.');
       const clave = generarClaveRecuperacion();
       const ahora = new Date().toISOString();
       estado.config = {
@@ -1990,9 +1999,8 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
         creadoEn: ahora,
         actualizadoEn: ahora,
       };
-      const guardado = await guardarPrimerPerfilYConfig(estado.pendientePrimerPerfil, estado.config);
+      const guardado = await guardarConfigAdulto(estado.config);
       if (!guardado.ok) return ir('pin-inicial', '', guardado.mensaje);
-      estado.perfiles.push(estado.pendientePrimerPerfil);
       estado.claveMostrada = clave;
       estado.sesionHasta = Date.now() + SESION_ADULTO_MS;
       ir('clave');
@@ -2057,6 +2065,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
       const guardado = await guardarConfigAdulto(estado.config);
       if (!guardado.ok) return ir('pin-nuevo', '', guardado.mensaje);
       estado.claveMostrada = clave;
+      estado.destinoTrasClave = 'panel';
       estado.sesionHasta = Date.now() + SESION_ADULTO_MS;
       ir('clave');
     });
@@ -2256,6 +2265,11 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
   }
 
   window.addEventListener('popstate', () => {
+    if (estado.vista === 'clave' && estado.claveMostrada) {
+      try { history.pushState({ vista: 'clave' }, '', location.href); } catch { /* sin historial */ }
+      pintar(false);
+      return;
+    }
     const anterior = estado.historialVistas.pop();
     if (!anterior) return;
     navegandoAtras = true;
@@ -2263,7 +2277,7 @@ export async function montarAplicacion(raiz: HTMLElement): Promise<void> {
     navegandoAtras = false;
   });
   window.addEventListener('beforeunload', (e) => {
-    if (enSesion()) { e.preventDefault(); }
+    if (enSesion() || (estado.vista === 'clave' && estado.claveMostrada)) { e.preventDefault(); }
   });
   pintar(false);
 }
